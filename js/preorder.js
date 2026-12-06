@@ -27,7 +27,7 @@ function getValidationIssue(form, order, dates) {
   if (!/^\+[1-9]\d{7,14}$/.test(order.contact)) {
     return [
       fields.contact,
-      "Use an international phone number starting with + and the country code.",
+      "Enter a 10-digit Ghanaian number or an international number with a country code.",
     ];
   }
   return null;
@@ -100,7 +100,9 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     const order = Object.fromEntries(
       Array.from(new FormData(form), ([field, value]) => [field, value.trim()]),
     );
-    order.contact = order.contact.replace(/[\s().-]/g, "");
+    order.contact = order.contact
+      .replace(/[\s().-]/g, "")
+      .replace(/^0([1-9]\d{8})$/, "+233$1");
     const dates = updatePickupOptions();
     const issue = getValidationIssue(form, order, dates);
     clearFieldError();

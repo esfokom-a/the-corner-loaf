@@ -160,15 +160,17 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   const phone = form.getByLabel("Phone number");
   await button.click();
   await expect(inlineError).toHaveText("Enter your phone number.");
-  await phone.fill("0550000000");
+  await phone.fill("++233 24 123 4567");
   await button.click();
-  await expect(inlineError).toContainText("international phone number");
-  await phone.fill("+233 550 000 000");
+  await expect(inlineError).toContainText("10-digit Ghanaian number");
+  await phone.fill("0241234567");
   await phone.press("Enter");
   await expect(feedback).toContainText("Try again");
   await expect(name).toHaveValue("Ada Example");
   await expect(page.locator("#preorder-list li")).toHaveCount(0);
+  expect(submittedContact).toBe("+233241234567");
 
+  await phone.fill("+233 24 123 4567");
   await button.evaluate((submit) => {
     submit.click();
     submit.click();
@@ -178,7 +180,7 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   await expect(page.locator("#preorder-list li")).toHaveCount(1);
   await expect(button).toBeDisabled();
   expect(attempts).toBe(2);
-  expect(submittedContact).toBe("+233550000000");
+  expect(submittedContact).toBe("+233241234567");
   await page.reload();
   await expect(page.locator("#preorder-list li")).toHaveCount(0);
 });

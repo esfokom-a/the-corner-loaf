@@ -178,7 +178,7 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   await expect(feedback).toContainText("5 × Meat Pies");
   await expect(feedback).toContainText("9 December 2026");
   await expect(page.locator("#preorder-list li")).toHaveCount(1);
-  await expect(button).toBeDisabled();
+  await expect(button).toBeEnabled();
   expect(attempts).toBe(2);
   expect(submittedContact).toBe("+233241234567");
   await page.reload();

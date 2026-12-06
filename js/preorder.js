@@ -47,7 +47,6 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const history = document.querySelector(".preorder-history");
   const requestList = history.querySelector("ul");
   let pending = false;
-  let saved = false;
   let invalidField;
   let previousDescription;
   const fieldError = document.createElement("p");
@@ -86,16 +85,11 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   form.addEventListener("input", ({ target }) => {
     if (invalidField && target.name === invalidField.name) clearFieldError();
-    if (saved) {
-      saved = false;
-      submitButton.disabled = false;
-      showFeedback("", "");
-    }
   });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (pending || saved) return;
+    if (pending) return;
 
     const order = Object.fromEntries(
       Array.from(new FormData(form), ([field, value]) => [field, value.trim()]),
@@ -134,11 +128,12 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       entry.textContent = summary;
       requestList.append(entry);
       history.hidden = false;
+      form.reset();
+      updatePickupOptions();
       showFeedback(
         `Preorder summary: ${summary}. Pickup is subject to Marcus’s confirmation.`,
         "success",
       );
-      saved = true;
     } catch {
       showFeedback(
         "We couldn’t prepare your preorder. Your details are still here. Try again.",
@@ -147,7 +142,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     } finally {
       pending = false;
       group.disabled = false;
-      submitButton.disabled = saved;
+      submitButton.disabled = false;
     }
   });
 

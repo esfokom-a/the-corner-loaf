@@ -1,15 +1,15 @@
 # The Corner Loaf
 
-A mobile-first bakery website built with HTML and CSS. Customers can browse Menu today, check prices and opening hours, and request orders and preorders on WhatsApp. The contact section provides WhatsApp and email links.
+A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visitors can browse Menu today, check prices and opening hours, and try the preorder form. The contact section provides WhatsApp and email links for general enquiries.
 
 [View the live website on GitHub Pages](https://esfokom-a.github.io/the-corner-loaf/).
 
 ## Project structure
 
 - `index.html` contains the full page, including today's selection and the usual bake schedule.
-- `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder and contact sections. Each stylesheet keeps its responsive rules beside the relevant styles.
+- `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the photo picker. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos, including the 176 px WebP variants used by `srcset`, plus the favicon and WhatsApp icon.
-- `js/script.js` is a placeholder for the Applied JavaScript lessons. The current page runs with HTML and CSS and has no script reference.
+- `js/script.js` starts the preorder form. `js/preorder.js` handles selection, validation, and feedback, and `js/pickup-dates.js` calculates scheduled pickup dates in Accra time.
 
 Fraunces uses Google Fonts’ `display=swap` setting. Headings render in Georgia or the browser’s serif fallback while the web font loads.
 
@@ -65,11 +65,9 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 ## Project notes
 
-Each **Order now** link opens a WhatsApp draft that names the bake and asks about collection. Customers send the message in WhatsApp to request an order.
+Each menu card links to **Preorder** and selects that bake in the photo picker. The picker shows all six bakes before a customer chooses. Pickup options cover the next four weeks in Accra time. Staples use Monday–Saturday, and the other bakes use their published bake days. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before the published 5 p.m. close. Marcus confirms stock and the collection time.
 
-The **How to order and pick up** guide gives first-time customers three short steps before they open WhatsApp. It explains what to send at least one day ahead, when to wait for confirmation, and where to collect the order. The [EE02 write-up](docs/ee02/write-up.md#further-improvement) explains who it helps and how it was tested.
-
-The live site handles preorders through WhatsApp and enquiries through WhatsApp or email. The forms in the [initial self-audit](docs/ee01/audit.md) were part of an earlier prototype. The [decision log](docs/ee01/decisions.md#forms-to-restore-in-the-javascript-lessons) records what to restore during the JavaScript lessons.
+The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. Requests stay on the current page and clear on reload. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 

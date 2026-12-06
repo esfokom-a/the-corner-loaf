@@ -7,7 +7,7 @@ export default [
     files: ["js/**/*.js"],
     languageOptions: {
       globals: globals.browser,
-      sourceType: "script",
+      sourceType: "module",
     },
   },
 ];

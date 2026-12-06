@@ -1,0 +1,200 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const mondayInAccra = new Date("2026-12-07T00:05:00Z");
+
+test("uses future Accra dates and changes options with the selected bake", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  const pickup = page.getByRole("combobox", { name: "Pickup date" });
+  const quantity = page.getByRole("spinbutton", { name: "Quantity" });
+  const picker = page.getByRole("group", { name: "Choose a bake" });
+  await expect(picker.locator("img")).toHaveCount(6);
+  await expect(picker.getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  const initialQuantityTop = await quantity.evaluate(
+    (field) => field.offsetTop,
+  );
+  const initialPickupTop = await pickup.evaluate((field) => field.offsetTop);
+  await expect(pickup).toBeDisabled();
+  await page.getByRole("link", { name: "Preorder Sourdough Loaf" }).click();
+  await expect(page).toHaveURL(/#preorder$/);
+  await expect(
+    page.getByRole("radio", { name: "Sourdough Loaf" }),
+  ).toBeChecked();
+  expect(await quantity.evaluate((field) => field.offsetTop)).toBe(
+    initialQuantityTop,
+  );
+  expect(await pickup.evaluate((field) => field.offsetTop)).toBe(
+    initialPickupTop,
+  );
+  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
+    "value",
+    "2026-12-08",
+  );
+  await expect(pickup.locator('option[value="2026-12-13"]')).toHaveCount(0);
+  const shortcut = page.getByRole("button", { name: /Tue, 8 Dec/ });
+  await shortcut.click();
+  await expect(shortcut).toHaveAttribute("aria-pressed", "true");
+  await expect(pickup).toHaveValue("2026-12-08");
+
+  await page.getByText("Our other bakes", { exact: true }).click();
+  await page
+    .getByRole("link", { name: "Preorder Butter Croissants" })
+    .press("Enter");
+  await expect(
+    page.getByRole("radio", { name: "Butter Croissants" }),
+  ).toBeChecked();
+  await expect(pickup).toHaveValue("");
+  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
+    "value",
+    "2026-12-12",
+  );
+  await expect(pickup.locator('option[value="2026-12-10"]')).toHaveCount(0);
+  await expect(picker.locator(".bake-option-caption")).toHaveText([
+    "Sourdough Loaf",
+    "Whole Wheat Loaf",
+    "Chin Chin",
+    "Butter Croissants",
+    "Banana Bread",
+    "Meat Pies",
+  ]);
+
+  await page.getByRole("radio", { name: "Banana Bread" }).press("Space");
+  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
+    "value",
+    "2026-12-10",
+  );
+  await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
+  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
+    "value",
+    "2026-12-09",
+  );
+});
+
+test.use({ timezoneId: "America/Los_Angeles" });
+
+test("offers same-day meat pies before the Accra cutoff and keeps croissants advance-only", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-11T14:59:00Z"));
+  await page.goto("/");
+  const pickup = page.getByRole("combobox", { name: "Pickup date" });
+  await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
+  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
+    "value",
+    "2026-12-11",
+  );
+  await pickup.selectOption("2026-12-11");
+  await page.clock.setFixedTime(new Date("2026-12-11T15:00:00Z"));
+  await page.getByRole("button", { name: "Request preorder" }).click();
+  await expect(pickup.locator('option[value="2026-12-11"]')).toHaveCount(0);
+  await expect(page.locator(".field-error")).toHaveText(
+    "Choose an available pickup date for this bake.",
+  );
+
+  await page.clock.setFixedTime(new Date("2026-12-12T00:05:00Z"));
+  await page.getByRole("radio", { name: "Butter Croissants" }).press("Space");
+  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
+    "value",
+    "2026-12-19",
+  );
+});
+
+test("validates, preserves a failed request, and saves a retry once", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  let attempts = 0;
+  let submittedContact;
+  await page.route("**/demo-preorder-test", async (route) => {
+    attempts += 1;
+    submittedContact = route.request().postDataJSON().contact;
+    await route.fulfill({ status: attempts === 1 ? 503 : 204 });
+  });
+  await page.route("**/js/script.js", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `import { setupPreorder } from "./preorder.js";
+      setupPreorder(document.querySelector("#preorder-form"), async (order) => {
+        const response = await fetch("./demo-preorder-test", {
+          method: "POST", body: JSON.stringify(order)
+        });
+        if (!response.ok) throw new Error("Test receiver unavailable");
+      });`,
+    }),
+  );
+  await page.goto("/");
+  const form = page.locator("#preorder-form");
+  const button = form.getByRole("button", { name: "Request preorder" });
+  const name = form.getByLabel("Your name");
+  const feedback = form.locator("#preorder-feedback");
+  const inlineError = form.locator(".field-error");
+
+  await button.click();
+  await expect(inlineError).toHaveText(
+    "Choose a bake to see its pickup dates.",
+  );
+  await expect(
+    form.getByRole("radio", { name: "Sourdough Loaf" }),
+  ).toBeFocused();
+  await form.getByRole("radio", { name: "Meat Pies" }).press("Space");
+  await form
+    .getByRole("combobox", { name: "Pickup date" })
+    .selectOption("2026-12-09");
+  for (let count = 1; count < 5; count += 1) {
+    await form.getByRole("button", { name: "Increase quantity" }).click();
+  }
+  await expect(form.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
+    "5",
+  );
+  await name.fill("   ");
+  await button.click();
+  await expect(inlineError).toHaveText("Enter your name.");
+  await expect(name).toBeFocused();
+  expect(attempts).toBe(0);
+
+  await name.fill("Ada Example");
+  const phone = form.getByLabel("Phone number");
+  await button.click();
+  await expect(inlineError).toHaveText("Enter your phone number.");
+  await phone.fill("++233 24 123 4567");
+  await button.click();
+  await expect(inlineError).toContainText("10-digit Ghanaian number");
+  await phone.fill("0241234567");
+  await phone.press("Enter");
+  await expect(feedback).toContainText("Try again");
+  await expect(name).toHaveValue("Ada Example");
+  await expect(page.locator("#preorder-list li")).toHaveCount(0);
+  expect(submittedContact).toBe("+233241234567");
+
+  await phone.fill("+233 24 123 4567");
+  await button.evaluate((submit) => {
+    submit.click();
+    submit.click();
+  });
+  await expect(feedback).toContainText("5 × Meat Pies");
+  await expect(feedback).toContainText("9 December 2026");
+  await expect(page.locator("#preorder-list li")).toHaveCount(1);
+  await expect(button).toBeEnabled();
+  expect(attempts).toBe(2);
+  expect(submittedContact).toBe("+233241234567");
+  await page.reload();
+  await expect(page.locator("#preorder-list li")).toHaveCount(0);
+});
+
+test("passes mobile accessibility checks with an active preorder form", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Banana Bread" }).press("Space");
+  const { violations } = await new AxeBuilder({ page })
+    .include("#preorder")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(violations).toEqual([]);
+});

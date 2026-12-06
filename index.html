@@ -16,9 +16,14 @@
     />
     <link href="css/styles.css?v=about-marcus-photo" rel="stylesheet" />
     <link href="css/header-footer.css?v=ee03-footer-icons" rel="stylesheet" />
-    <link href="css/bakes.css?v=ee02-layout" rel="stylesheet" />
+    <link href="css/bakes.css?v=ee04-preorder-picker" rel="stylesheet" />
     <link href="css/visit.css?v=ee03-opening-hours-layout" rel="stylesheet" />
-    <link href="css/preorder-contact.css?v=ee03-footer" rel="stylesheet" />
+    <link
+      href="css/preorder-contact.css?v=ee04-photo-picker"
+      rel="stylesheet"
+    />
+    <link href="css/preorder-picker.css?v=ee04-photo-cards" rel="stylesheet" />
+    <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   </head>
   <body id="top">
@@ -61,15 +66,14 @@
         <ul class="nav-list">
           <li><a class="nav-link" href="#bakes">Menu today</a></li>
           <li><a class="nav-link" href="#visit">Location &amp; hours</a></li>
-          <li><a class="nav-link" href="#faq">Preorder FAQs</a></li>
           <li><a class="nav-link" href="#preorder">Preorder</a></li>
+          <li><a class="nav-link" href="#faq">Preorder FAQs</a></li>
           <li><a class="nav-link" href="#about">About Marcus</a></li>
           <li><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
       </nav>
     </header>
 
-    <!-- Contact number: 233551000000. Keep it consistent in every wa.me link. -->
     <main id="main" class="container" tabindex="-1">
       <!-- Update the opening status manually. The status text carries the opening
          information; the coloured dot is decorative. -->
@@ -102,7 +106,12 @@
           </p>
         </div>
         <ul class="product-list">
-          <li class="product" id="bake-sourdough">
+          <li
+            class="product"
+            id="bake-sourdough"
+            data-preorder-bake
+            data-preview="assets/sourdough-loaf.webp"
+          >
             <img
               class="product-image"
               src="assets/sourdough-loaf.webp"
@@ -119,6 +128,12 @@
             <div class="product-copy">
               <h3>Sourdough Loaf</h3>
               <p class="product-price">GH&#8373; 35.00</p>
+              <a
+                class="card-preorder"
+                href="#preorder"
+                aria-label="Preorder Sourdough Loaf"
+                >Preorder</a
+              >
             </div>
             <div class="product-description">
               <p>Crusty, soft and chewy.</p>
@@ -132,15 +147,13 @@
                   butter.
                 </p>
               </details>
-              <a
-                class="product-order"
-                href="https://wa.me/233551000000?text=Hi%20Marcus%2C%20I%27d%20like%20to%20order%20Sourdough%20Loaf%20for%20collection%20today.%20Is%20it%20available%3F"
-                aria-label="Order now: Sourdough Loaf on WhatsApp"
-                >Order now <span aria-hidden="true">&rarr;</span></a
-              >
             </div>
           </li>
-          <li class="product">
+          <li
+            class="product"
+            data-preorder-bake
+            data-preview="assets/whole-wheat-loaf.webp"
+          >
             <img
               class="product-image"
               src="assets/whole-wheat-loaf.webp"
@@ -157,6 +170,12 @@
             <div class="product-copy">
               <h3>Whole Wheat Loaf</h3>
               <p class="product-price">GH&#8373; 28.00</p>
+              <a
+                class="card-preorder"
+                href="#preorder"
+                aria-label="Preorder Whole Wheat Loaf"
+                >Preorder</a
+              >
             </div>
             <div class="product-description">
               <p>Hearty with a nutty flavour.</p>
@@ -170,15 +189,13 @@
                   with your favourite spread.
                 </p>
               </details>
-              <a
-                class="product-order"
-                href="https://wa.me/233551000000?text=Hi%20Marcus%2C%20I%27d%20like%20to%20order%20Whole%20Wheat%20Loaf%20for%20collection%20today.%20Is%20it%20available%3F"
-                aria-label="Order now: Whole Wheat Loaf on WhatsApp"
-                >Order now <span aria-hidden="true">&rarr;</span></a
-              >
             </div>
           </li>
-          <li class="product">
+          <li
+            class="product"
+            data-preorder-bake
+            data-preview="assets/chin-chin.webp"
+          >
             <img
               class="product-image"
               src="assets/chin-chin.webp"
@@ -195,6 +212,12 @@
             <div class="product-copy">
               <h3>Chin Chin</h3>
               <p class="product-price">GH&#8373; 20.00</p>
+              <a
+                class="card-preorder"
+                href="#preorder"
+                aria-label="Preorder Chin Chin"
+                >Preorder</a
+              >
             </div>
             <div class="product-description">
               <p>Crunchy, lightly sweet bites.</p>
@@ -208,41 +231,55 @@
                   200g.
                 </p>
               </details>
-              <a
-                class="product-order"
-                href="https://wa.me/233551000000?text=Hi%20Marcus%2C%20I%27d%20like%20to%20order%20Chin%20Chin%20for%20collection%20today.%20Is%20it%20available%3F"
-                aria-label="Order now: Chin Chin on WhatsApp"
-                >Order now <span aria-hidden="true">&rarr;</span></a
-              >
             </div>
           </li>
         </ul>
         <details class="other-bakes">
           <summary>Our other bakes</summary>
           <p class="other-bakes-note">
-            Baked on selected days. Message us to arrange your next collection.
+            Baked on selected days. Check each bake for upcoming pickup dates.
           </p>
           <ul class="other-bakes-list">
-            <li class="other-bake">
+            <li
+              class="other-bake"
+              data-preorder-bake
+              data-bake-days="6"
+              data-preview="assets/butter-croissants.webp"
+            >
               <div class="other-bake-heading">
                 <h3>Butter Croissants</h3>
-                <p class="other-bake-price">GH&#8373; 18.00</p>
+                <div class="other-bake-order">
+                  <p class="other-bake-price">GH&#8373; 18.00</p>
+                  <a
+                    class="card-preorder"
+                    href="#preorder"
+                    aria-label="Preorder Butter Croissants"
+                    >Preorder</a
+                  >
+                </div>
               </div>
               <p class="bake-schedule">Usually baked: Saturday mornings</p>
               <p class="other-bake-description">
                 Buttery, flaky croissants, baked in the morning only.
               </p>
-              <a
-                class="product-order"
-                href="https://wa.me/233551000000?text=Hi%20Marcus%2C%20I%27d%20like%20to%20order%20Butter%20Croissants%20for%20your%20next%20bake.%20When%20can%20I%20collect%20it%3F"
-                aria-label="Order now: Butter Croissants on WhatsApp"
-                >Order now <span aria-hidden="true">&rarr;</span></a
-              >
             </li>
-            <li class="other-bake">
+            <li
+              class="other-bake"
+              data-preorder-bake
+              data-bake-days="4 6"
+              data-preview="assets/banana-bread.webp"
+            >
               <div class="other-bake-heading">
                 <h3>Banana Bread</h3>
-                <p class="other-bake-price">GH&#8373; 15.00</p>
+                <div class="other-bake-order">
+                  <p class="other-bake-price">GH&#8373; 15.00</p>
+                  <a
+                    class="card-preorder"
+                    href="#preorder"
+                    aria-label="Preorder Banana Bread"
+                    >Preorder</a
+                  >
+                </div>
               </div>
               <p class="bake-schedule">
                 Usually baked: Thursday &amp; Saturday
@@ -251,29 +288,31 @@
                 Moist banana bread with a light sweetness. Price shown is for
                 one slice.
               </p>
-              <a
-                class="product-order"
-                href="https://wa.me/233551000000?text=Hi%20Marcus%2C%20I%27d%20like%20to%20order%20Banana%20Bread%20for%20your%20next%20bake.%20When%20can%20I%20collect%20it%3F"
-                aria-label="Order now: Banana Bread on WhatsApp"
-                >Order now <span aria-hidden="true">&rarr;</span></a
-              >
             </li>
-            <li class="other-bake">
+            <li
+              class="other-bake"
+              data-preorder-bake
+              data-bake-days="3 5"
+              data-same-day
+              data-preview="assets/meat-pies.webp"
+            >
               <div class="other-bake-heading">
                 <h3>Meat Pies</h3>
-                <p class="other-bake-price">GH&#8373; 12.00</p>
+                <div class="other-bake-order">
+                  <p class="other-bake-price">GH&#8373; 12.00</p>
+                  <a
+                    class="card-preorder"
+                    href="#preorder"
+                    aria-label="Preorder Meat Pies"
+                    >Preorder</a
+                  >
+                </div>
               </div>
               <p class="bake-schedule">Usually baked: Wednesday &amp; Friday</p>
               <p class="other-bake-description">
                 Short-crust pastry filled with spiced minced meat and
                 vegetables.
               </p>
-              <a
-                class="product-order"
-                href="https://wa.me/233551000000?text=Hi%20Marcus%2C%20I%27d%20like%20to%20order%20Meat%20Pies%20for%20your%20next%20bake.%20When%20can%20I%20collect%20it%3F"
-                aria-label="Order now: Meat Pies on WhatsApp"
-                >Order now <span aria-hidden="true">&rarr;</span></a
-              >
             </li>
           </ul>
         </details>
@@ -318,6 +357,143 @@
 
       <section
         tabindex="-1"
+        id="preorder"
+        class="section preorder-panel"
+        aria-labelledby="preorder-heading"
+      >
+        <div class="section-heading">
+          <h2 id="preorder-heading">Preorder</h2>
+          <p class="section-description">
+            Choose a bake and a pickup date. Marcus confirms collection at 17
+            Boundary Road.
+          </p>
+        </div>
+        <noscript
+          ><p>
+            Enable JavaScript to choose a bake and a pickup date.
+          </p></noscript
+        >
+        <form id="preorder-form" hidden>
+          <fieldset class="preorder-fields">
+            <legend class="visually-hidden">Your preorder</legend>
+            <fieldset class="preorder-field bake-picker">
+              <legend>Choose a bake</legend>
+              <div class="bake-picker-grid"></div>
+              <template id="bake-option-template">
+                <label class="bake-option">
+                  <input type="radio" name="bake" required />
+                  <span class="bake-option-card">
+                    <picture>
+                      <source
+                        media="(max-width: 42rem), (min-width: 62rem)"
+                        srcset="assets/sourdough-loaf-small.webp"
+                      />
+                      <img
+                        src="assets/sourdough-loaf.webp"
+                        width="176"
+                        height="176"
+                        alt=""
+                        loading="lazy"
+                      />
+                    </picture>
+                    <span class="bake-option-caption"></span>
+                  </span>
+                </label>
+              </template>
+            </fieldset>
+            <div class="preorder-grid">
+              <div class="preorder-field">
+                <label for="preorder-quantity">Quantity</label>
+                <div class="preorder-quantity">
+                  <button
+                    type="button"
+                    data-step="-1"
+                    aria-label="Decrease quantity"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="preorder-quantity"
+                    name="quantity"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="99"
+                    step="1"
+                    value="1"
+                    required
+                  />
+                  <button
+                    type="button"
+                    data-step="1"
+                    aria-label="Increase quantity"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div class="preorder-field">
+                <label for="preorder-pickup">Pickup date</label>
+                <select
+                  id="preorder-pickup"
+                  name="pickup"
+                  aria-describedby="preorder-next"
+                  disabled
+                  required
+                >
+                  <option value="">Pickup dates</option>
+                </select>
+                <p id="preorder-next" role="status">
+                  Choose a bake to see its pickup dates.
+                </p>
+                <div
+                  class="pickup-shortcuts"
+                  role="group"
+                  aria-label="Next pickup dates"
+                  hidden
+                ></div>
+              </div>
+              <div class="preorder-field">
+                <label for="preorder-name">Your name</label>
+                <input
+                  id="preorder-name"
+                  name="customer"
+                  autocomplete="name"
+                  maxlength="80"
+                  required
+                />
+              </div>
+              <div class="preorder-field">
+                <label for="preorder-contact">Phone number</label>
+                <input
+                  id="preorder-contact"
+                  name="contact"
+                  type="tel"
+                  autocomplete="tel"
+                  inputmode="tel"
+                  maxlength="28"
+                  aria-describedby="preorder-phone-hint"
+                  required
+                />
+                <p class="field-hint" id="preorder-phone-hint">
+                  For example, 024 123 4567 or +233 24 123 4567.
+                </p>
+              </div>
+            </div>
+          </fieldset>
+          <button class="preorder-action" type="submit">
+            Request preorder
+          </button>
+          <p class="preorder-feedback" id="preorder-feedback" role="status"></p>
+        </form>
+        <div class="preorder-history" hidden>
+          <h3>Your preorder selections</h3>
+          <ul id="preorder-list"></ul>
+        </div>
+      </section>
+
+      <section
+        tabindex="-1"
         id="faq"
         class="section"
         aria-labelledby="faq-heading"
@@ -334,10 +510,11 @@
             <summary>How far in advance do I need to order?</summary>
             <div class="faq-body">
               <p>
-                We ask for at least one day's notice before your chosen
-                collection day. For large orders or custom items, two to three
-                days is better. This gives us time to plan our bake and make
-                sure everything is ready for you.
+                Most bakes need at least one day's notice. Butter croissants are
+                available for advance booking on Saturdays. On meat pie bake
+                days, same-day pickup can be requested when there are more than
+                two hours before closing. For large orders or custom items, two
+                to three days is better.
               </p>
             </div>
           </details>
@@ -375,37 +552,6 @@
             </div>
           </details>
         </div>
-      </section>
-
-      <section
-        tabindex="-1"
-        id="preorder"
-        class="section preorder-panel"
-        aria-labelledby="preorder-heading"
-      >
-        <h2 id="preorder-heading">How to order and pick up</h2>
-        <ol class="preorder-steps">
-          <li>
-            <strong>Send your request.</strong> Message Marcus on WhatsApp at
-            least one day ahead. Include your name, what you want and your
-            pickup day.
-          </li>
-          <li>
-            <strong>Wait for a reply.</strong> Marcus will confirm your pickup
-            time.
-          </li>
-          <li>
-            <strong>Pick up your order.</strong> Come to 17 Boundary Road, East
-            Legon, at the agreed time.
-          </li>
-        </ol>
-        <a
-          class="whatsapp-button preorder-link"
-          href="https://wa.me/233551000000?text=Hi%20Marcus%2C%20I%27d%20like%20to%20preorder.%0AName%3A%20%0AOrder%3A%20%0APickup%20day%3A%20"
-        >
-          <img src="assets/whatsapp.svg" width="20" height="20" alt="" />
-          Preorder on WhatsApp
-        </a>
       </section>
 
       <section

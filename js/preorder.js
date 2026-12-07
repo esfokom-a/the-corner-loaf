@@ -261,7 +261,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       form.reset();
       updatePickupOptions();
       showFeedback(
-        `Preorder summary: ${summary}. Pickup is subject to Marcus’s confirmation.`,
+        `Preorder selection saved for this tab: ${summary}.`,
         "success",
       );
       submitButton.textContent = "Request preorder";

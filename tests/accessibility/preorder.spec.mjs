@@ -103,6 +103,29 @@ test("offers same-day meat pies before the Accra cutoff and keeps croissants adv
   );
 });
 
+test("skips same-day pickup when the bakery is closed for the day", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const dates = await page.evaluate(async () => {
+    const { readBakeryHours } = await import("/js/bakery-schedule.js");
+    const { getPickupDates } = await import("/js/pickup-dates.js");
+    const hours = readBakeryHours(document.querySelector(".hours-list"));
+    return getPickupDates(
+      { days: [0, 3], sameDay: true },
+      hours,
+      new Date("2026-12-13T08:00:00Z"),
+    );
+  });
+
+  expect(dates).toEqual([
+    "2026-12-16",
+    "2026-12-23",
+    "2026-12-30",
+    "2027-01-06",
+  ]);
+});
+
 test("refreshes a selected pickup at the Accra cutoff without submitting", async ({
   page,
 }) => {

@@ -19,11 +19,12 @@ export function getPickupDates({ days, sameDay }, hours, now = new Date()) {
   const { date: day, minutes } = getAccraClock(now);
   const dates = [];
 
-  const today = hours.get(day.getUTCDay());
+  const weekday = day.getUTCDay();
+  const today = hours.get(weekday);
   if (
     sameDay &&
+    days.includes(weekday) &&
     today &&
-    days.includes(day.getUTCDay()) &&
     minutes + 120 < today.closes
   ) {
     dates.push(day.toISOString().slice(0, 10));

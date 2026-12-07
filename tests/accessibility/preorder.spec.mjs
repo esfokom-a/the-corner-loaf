@@ -103,6 +103,29 @@ test("offers same-day meat pies before the Accra cutoff and keeps croissants adv
   );
 });
 
+test("skips same-day pickup when the bakery is closed for the day", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const dates = await page.evaluate(async () => {
+    const { readBakeryHours } = await import("/js/bakery-schedule.js");
+    const { getPickupDates } = await import("/js/pickup-dates.js");
+    const hours = readBakeryHours(document.querySelector(".hours-list"));
+    return getPickupDates(
+      { days: [0, 3], sameDay: true },
+      hours,
+      new Date("2026-12-13T08:00:00Z"),
+    );
+  });
+
+  expect(dates).toEqual([
+    "2026-12-16",
+    "2026-12-23",
+    "2026-12-30",
+    "2027-01-06",
+  ]);
+});
+
 test("refreshes a selected pickup at the Accra cutoff without submitting", async ({
   page,
 }) => {
@@ -213,7 +236,9 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   await expect(page.locator("#preorder-list li")).toHaveCount(1);
 });
 
-test("recovers the preorder list from mixed saved records", async ({ page }) => {
+test("recovers the preorder list from mixed saved records", async ({
+  page,
+}) => {
   await page.clock.setFixedTime(mondayInAccra);
   await page.addInitScript(() => {
     sessionStorage.setItem(
@@ -221,7 +246,11 @@ test("recovers the preorder list from mixed saved records", async ({ page }) => 
       JSON.stringify([
         null,
         "Legacy selection",
-        { id: "bad", summary: "Incomplete selection", order: { bake: "Meat Pies" } },
+        {
+          id: "bad",
+          summary: "Incomplete selection",
+          order: { bake: "Meat Pies" },
+        },
         42,
         {
           id: "valid",
@@ -259,6 +288,16 @@ test("recovers the preorder list from mixed saved records", async ({ page }) => 
     "Incomplete selectionRemove",
     "1 × Meat PiesEditRemove",
   ]);
+  const incompleteSelection = list
+    .getByRole("listitem")
+    .filter({ hasText: "Incomplete selection" });
+  await expect(
+    incompleteSelection.getByRole("button", { name: "Edit" }),
+  ).toHaveCount(0);
+  await incompleteSelection.getByRole("button", { name: "Remove" }).click();
+  await expect(incompleteSelection).toHaveCount(0);
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+
   await list.getByRole("button", { name: "Edit" }).click();
   await expect(form.getByLabel("Your name")).toHaveValue("Ada Example");
 });
@@ -509,10 +548,14 @@ test("keeps the preorder form within a narrow viewport at 200% text", async ({
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
 
-  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  const pageWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
   expect(pageWidth).toBe(320);
   await page.getByRole("button", { name: "Increase quantity" }).press("Enter");
-  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("2");
+  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
+    "2",
+  );
 });
 
 test("passes mobile accessibility checks with an active preorder form", async ({

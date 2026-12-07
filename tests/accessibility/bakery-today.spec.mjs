@@ -46,6 +46,11 @@ test("refreshes the opening status and menu without a reload", async ({
   await page.clock.pauseAt(new Date("2026-12-12T13:59:50Z"));
   await page.goto("/");
   const status = page.locator(".opening-panel");
+  const menuHeading = page.getByRole("heading", { name: "Menu today" });
+  await expect(menuHeading).toBeVisible();
+  const headingText = await menuHeading.evaluateHandle(
+    (heading) => heading.firstChild,
+  );
 
   await expect(status).toHaveAttribute("data-status", "open");
   await expect(status).toContainText(/Closes at 2:00\s*pm today/i);
@@ -57,6 +62,74 @@ test("refreshes the opening status and menu without a reload", async ({
   await page.clock.fastForward(10 * 60 * 60_000);
   await expect(page.locator("#today-bakes h3")).toHaveCount(0);
   await expect(page.locator("#today-bakes-empty")).toBeVisible();
+  expect(
+    await menuHeading.evaluate(
+      (heading, text) => heading.firstChild === text,
+      headingText,
+    ),
+  ).toBe(true);
+  await headingText.dispose();
+});
+
+test("resumes live hours and the daily menu when the tab becomes visible", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-12T13:59:45Z") });
+  await page.clock.pauseAt(new Date("2026-12-12T13:59:50Z"));
+  await page.goto("/");
+
+  const panel = page.locator(".opening-panel");
+  const todayBakes = page.locator("#today-bakes h3");
+  await expect(panel).toHaveAttribute("data-status", "open");
+  await expect(todayBakes).toHaveCount(3);
+
+  const setTabHidden = (hidden) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, "hidden", { configurable: true, value });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+
+  await setTabHidden(true);
+  await page.clock.fastForward(10 * 60 * 60_000 + 10_000);
+  await expect(panel).toHaveAttribute("data-status", "open");
+  await expect(todayBakes).toHaveCount(3);
+
+  await setTabHidden(false);
+  await expect(panel).toHaveAttribute("data-status", "closed");
+  await expect(panel).toContainText(/Opens Monday at 7:00\s*am/i);
+  await expect(todayBakes).toHaveCount(0);
+
+  await page.clock.fastForward(31 * 60 * 60_000);
+  await expect(panel).toHaveAttribute("data-status", "open");
+  await expect(todayBakes).toHaveText(["Whole Wheat Loaf", "Chin Chin"]);
+});
+
+test("keeps a single live menu when setup is called again", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-07T23:59:45Z") });
+  await page.clock.pauseAt(new Date("2026-12-07T23:59:50Z"));
+  await page.goto("/");
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Whole Wheat Loaf",
+    "Chin Chin",
+  ]);
+
+  await page.evaluate(async () => {
+    const { setupBakeryToday } = await import("/js/bakery-today.js");
+    setupBakeryToday(new Map());
+  });
+
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Whole Wheat Loaf",
+    "Chin Chin",
+  ]);
+  await page.clock.fastForward(10_000);
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Sourdough Loaf",
+    "Chin Chin",
+  ]);
+  await expect(page.locator(".other-bakes h3")).toHaveCount(4);
 });
 
 test("opens at the published weekday opening time", async ({ page }) => {
@@ -72,6 +145,63 @@ test("opens at the published weekday opening time", async ({ page }) => {
   await page.clock.fastForward(10 * 60 * 60_000);
   await expect(status).toHaveAttribute("data-status", "closed");
   await expect(status).toContainText(/Opens Tuesday at 7:00\s*am/i);
+});
+
+test("reports a preorder startup failure and still shows live hours", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-07T12:00:00Z"));
+  await page.route("**/js/preorder.js", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: 'export function setupPreorder() { throw new Error("Preorder setup failed"); }',
+    }),
+  );
+
+  const startupError = page.waitForEvent("console", {
+    predicate: (message) =>
+      message.type() === "error" &&
+      message.text().includes("Could not initialize the preorder form."),
+  });
+  await page.goto("/");
+  expect((await startupError).text()).toContain("Preorder setup failed");
+  await expect(page.locator("#preorder-form")).toBeHidden();
+  await expect(page.locator(".opening-panel")).toHaveAttribute(
+    "data-status",
+    "open",
+  );
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Whole Wheat Loaf",
+    "Chin Chin",
+  ]);
+});
+
+test("keeps opening hours readable at 200% text on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 460 });
+  await page.goto("/");
+  const weekdays = page.locator(".hours-row").first();
+  await expect(weekdays.locator("dd")).toHaveCSS("text-align", "right");
+
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+
+  await expect(weekdays.locator("dd")).toHaveCSS("text-align", "start");
+  const hoursFit = await page.locator(".hours-row").evaluateAll((rows) =>
+    rows.every((row) => {
+      const bounds = row.getBoundingClientRect();
+      const [label, hours] = row.children;
+      const range = document.createRange();
+      range.selectNodeContents(hours);
+      const text = range.getBoundingClientRect();
+      return (
+        label.getBoundingClientRect().bottom <= text.top &&
+        text.left >= bounds.left - 1 &&
+        text.right <= bounds.right + 1
+      );
+    }),
+  );
+  expect(hoursFit).toBe(true);
 });
 
 test.describe("without JavaScript", () => {

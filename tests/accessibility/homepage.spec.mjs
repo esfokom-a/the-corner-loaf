@@ -45,10 +45,34 @@ test.describe("mobile homepage", () => {
   });
 
   test("with a preorder FAQ expanded", async ({ page }) => {
-    await page.getByText("How far in advance do I need to order?").click();
-    await expect(
-      page.getByText("Most bakes need at least one day's notice"),
-    ).toBeVisible();
+    const name = "How far in advance do I need to order?";
+    const faq = page.getByRole("region", { name: "Preorder questions" });
+    const summary = faq.locator("summary").filter({ hasText: name });
+    const answer = faq.getByText("Most bakes need at least one day's notice");
+
+    // Chromium exposes native summary controls as disclosure triangles.
+    const cdp = await page.context().newCDPSession(page);
+    async function getExpandedState() {
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const disclosure = nodes.find(
+        (node) =>
+          node.role?.value === "DisclosureTriangle" &&
+          node.name?.value === name,
+      );
+      return disclosure?.properties?.find(
+        (property) => property.name === "expanded",
+      )?.value.value;
+    }
+
+    await expect.poll(getExpandedState).toBe(false);
+    await expect(answer).toBeHidden();
+    await summary.press("Enter");
+    await expect.poll(getExpandedState).toBe(true);
+    await expect(answer).toBeVisible();
     await expectNoAccessibilityViolations(page);
+
+    await summary.press("Enter");
+    await expect.poll(getExpandedState).toBe(false);
+    await expect(answer).toBeHidden();
   });
 });

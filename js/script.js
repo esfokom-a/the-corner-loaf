@@ -6,6 +6,7 @@ const hours = readBakeryHours(document.querySelector(".hours-list"));
 try {
   // Build the picker in catalog order before the menu groups its cards by day.
   setupPreorder(document.querySelector("#preorder-form"));
-} finally {
-  setupBakeryToday(hours);
+} catch (error) {
+  console.error("Could not initialize the preorder form.", error);
 }
+setupBakeryToday(hours);

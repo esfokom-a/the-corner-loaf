@@ -22,9 +22,9 @@ test("clears a successful preorder and keeps its confirmation while preparing an
   await quantity.fill("3");
   await submit.click();
 
-  await expect(feedback).toContainText(
-    "Preorder selection saved for this tab: 3 × Meat Pies",
-  );
+  await expect(feedback).toHaveAttribute("data-kind", "success");
+  await expect(feedback).toContainText("3 × Meat Pies");
+  await expect(feedback).toContainText("9 December 2026");
   await expect(submit).toBeEnabled();
   await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(pickup).toHaveValue("");

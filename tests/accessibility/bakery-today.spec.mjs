@@ -164,6 +164,34 @@ test("reports a preorder startup failure and still shows live hours", async ({
   ]);
 });
 
+test("keeps opening hours readable at 200% text on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 460 });
+  await page.goto("/");
+  const weekdays = page.locator(".hours-row").first();
+  await expect(weekdays.locator("dd")).toHaveCSS("text-align", "right");
+
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+
+  await expect(weekdays.locator("dd")).toHaveCSS("text-align", "start");
+  const hoursFit = await page.locator(".hours-row").evaluateAll((rows) =>
+    rows.every((row) => {
+      const bounds = row.getBoundingClientRect();
+      const [label, hours] = row.children;
+      const range = document.createRange();
+      range.selectNodeContents(hours);
+      const text = range.getBoundingClientRect();
+      return (
+        label.getBoundingClientRect().bottom <= text.top &&
+        text.left >= bounds.left - 1 &&
+        text.right <= bounds.right + 1
+      );
+    }),
+  );
+  expect(hoursFit).toBe(true);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

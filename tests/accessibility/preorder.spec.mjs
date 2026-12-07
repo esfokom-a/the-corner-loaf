@@ -242,6 +242,14 @@ test("recovers the preorder list from mixed saved records", async ({ page }) => 
   const list = page.locator("#preorder-list");
   const form = page.locator("#preorder-form");
   await expect(form).toBeVisible();
+  await expect(form.locator(".bake-option-caption")).toHaveText([
+    "Sourdough Loaf",
+    "Whole Wheat Loaf",
+    "Chin Chin",
+    "Butter Croissants",
+    "Banana Bread",
+    "Meat Pies",
+  ]);
   await expect(page.locator(".opening-panel")).toHaveAttribute(
     "data-status",
     "closed",

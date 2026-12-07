@@ -492,6 +492,21 @@ test("keeps preorder form hidden and shows fallback instructions without JavaScr
   }
 });
 
+test("keeps the preorder form within a narrow viewport at 200% text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 360 });
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
+
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBe(320);
+  await page.getByRole("button", { name: "Increase quantity" }).press("Enter");
+  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("2");
+});
+
 test("passes mobile accessibility checks with an active preorder form", async ({
   page,
 }) => {

@@ -59,6 +59,39 @@ test("refreshes the opening status and menu without a reload", async ({
   await expect(page.locator("#today-bakes-empty")).toBeVisible();
 });
 
+test("resumes live hours and the daily menu when the tab becomes visible", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-12T13:59:45Z") });
+  await page.clock.pauseAt(new Date("2026-12-12T13:59:50Z"));
+  await page.goto("/");
+
+  const panel = page.locator(".opening-panel");
+  const todayBakes = page.locator("#today-bakes h3");
+  await expect(panel).toHaveAttribute("data-status", "open");
+  await expect(todayBakes).toHaveCount(3);
+
+  const setTabHidden = (hidden) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, "hidden", { configurable: true, value });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+
+  await setTabHidden(true);
+  await page.clock.fastForward(10 * 60 * 60_000 + 10_000);
+  await expect(panel).toHaveAttribute("data-status", "open");
+  await expect(todayBakes).toHaveCount(3);
+
+  await setTabHidden(false);
+  await expect(panel).toHaveAttribute("data-status", "closed");
+  await expect(panel).toContainText(/Opens Monday at 7:00\s*am/i);
+  await expect(todayBakes).toHaveCount(0);
+
+  await page.clock.fastForward(31 * 60 * 60_000);
+  await expect(panel).toHaveAttribute("data-status", "open");
+  await expect(todayBakes).toHaveText(["Whole Wheat Loaf", "Chin Chin"]);
+});
+
 test("keeps a single live menu when setup is called again", async ({
   page,
 }) => {

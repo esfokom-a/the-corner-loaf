@@ -46,8 +46,8 @@ test.describe("mobile homepage", () => {
 
   test("with a preorder FAQ expanded", async ({ page }) => {
     const name = "How far in advance do I need to order?";
-    const faq = page.getByRole("group", { name, exact: true });
-    const summary = faq.locator("summary");
+    const faq = page.getByRole("region", { name: "Preorder questions" });
+    const summary = faq.locator("summary").filter({ hasText: name });
     const answer = faq.getByText("Most bakes need at least one day's notice");
 
     // Chromium exposes native summary controls as disclosure triangles.
@@ -59,8 +59,9 @@ test.describe("mobile homepage", () => {
           node.role?.value === "DisclosureTriangle" &&
           node.name?.value === name,
       );
-      return disclosure?.properties?.find(({ name }) => name === "expanded")
-        ?.value.value;
+      return disclosure?.properties?.find(
+        (property) => property.name === "expanded",
+      )?.value.value;
     }
 
     await expect.poll(getExpandedState).toBe(false);

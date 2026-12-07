@@ -9,7 +9,7 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 - `index.html` contains the full page, including today's selection and the usual bake schedule.
 - `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the photo picker. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos, including the 176 px WebP variants used by `srcset`, plus the favicon and WhatsApp icon.
-- `js/script.js` starts the preorder form. `js/preorder.js` handles selection, validation, and feedback, and `js/pickup-dates.js` calculates scheduled pickup dates in Accra time.
+- `js/script.js` starts the preorder form. `js/preorder.js` handles selection, validation, and feedback, `js/preorder-options.js` updates bake-specific options, `js/pickup-dates.js` calculates scheduled pickup dates in Accra time, and `js/preorder-storage.js` keeps in-progress drafts and session preorders across page reloads.
 
 Fraunces uses Google Fonts’ `display=swap` setting. Headings render in Georgia or the browser’s serif fallback while the web font loads.
 
@@ -67,7 +67,7 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 Each menu card links to **Preorder** and selects that bake in the photo picker. The picker shows all six bakes before a customer chooses. Pickup options cover the next four weeks in Accra time. Staples use Monday–Saturday, and the other bakes use their published bake days. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before the published 5 p.m. close. Marcus confirms stock and the collection time.
 
-The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. Requests stay on the current page and clear on reload. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
+The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. In-progress form drafts and submitted session requests are saved in `sessionStorage` so refreshing the page mid-task preserves them (integration update combining PR #23's photo-picker preorder flow with PR #24's reload persistence and fallback/reload test coverage). A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 

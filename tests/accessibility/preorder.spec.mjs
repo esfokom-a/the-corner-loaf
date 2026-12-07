@@ -182,7 +182,52 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   expect(attempts).toBe(2);
   expect(submittedContact).toBe("+233241234567");
   await page.reload();
-  await expect(page.locator("#preorder-list li")).toHaveCount(0);
+  await expect(page.locator("#preorder-list li")).toHaveCount(1);
+});
+
+test("restores draft fields and submitted selections across a page reload", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Banana Bread" }).press("Space");
+  await page.getByRole("button", { name: "Increase quantity" }).click();
+  await page.getByRole("combobox", { name: "Pickup date" }).selectOption("2026-12-10");
+  await page.getByLabel("Your name").fill("Abena Boateng");
+  await page.getByLabel("Phone number").fill("0241234567");
+
+  await page.reload();
+  await expect(
+    page.getByRole("radio", { name: "Banana Bread" }),
+  ).toBeChecked();
+  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
+    "2",
+  );
+  await expect(page.getByRole("combobox", { name: "Pickup date" })).toHaveValue(
+    "2026-12-10",
+  );
+  await expect(page.getByLabel("Your name")).toHaveValue("Abena Boateng");
+  await expect(page.getByLabel("Phone number")).toHaveValue("0241234567");
+
+  await page.getByRole("button", { name: "Request preorder" }).click();
+  await expect(page.locator("#preorder-list li")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator("#preorder-list li")).toHaveCount(1);
+  await expect(page.getByLabel("Your name")).toHaveValue("");
+});
+
+test.describe("preorder without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("keeps preorder form hidden and shows fallback instructions", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("#preorder-form")).toBeHidden();
+    await expect(page.locator("#preorder noscript")).toContainText(
+      "Enable JavaScript to choose a bake and a pickup date.",
+    );
+  });
 });
 
 test("passes mobile accessibility checks with an active preorder form", async ({

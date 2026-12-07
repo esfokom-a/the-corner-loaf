@@ -10,6 +10,8 @@ export function setupPreorderOptions(form) {
   const shortcuts = form.querySelector(".pickup-shortcuts");
   const nextDate = form.querySelector("#preorder-next");
   const bakes = new Map();
+  let displayedOptions;
+  let refreshTimer;
 
   for (const card of menu.querySelectorAll("[data-preorder-bake]")) {
     const name = card.querySelector("h3").textContent.trim();
@@ -50,6 +52,10 @@ export function setupPreorderOptions(form) {
     const bake = bakes.get(picker.querySelector("input:checked")?.value);
     const previous = pickup.value;
     const dates = bake ? getPickupDates(bake, hours) : [];
+    const optionKey = JSON.stringify([Boolean(bake), dates]);
+    if (optionKey === displayedOptions) return dates;
+    displayedOptions = optionKey;
+    const shortcutHadFocus = shortcuts.contains(document.activeElement);
 
     pickup.replaceChildren(
       new Option(bake ? "Choose from all dates" : "Choose a bake first", ""),
@@ -72,11 +78,27 @@ export function setupPreorderOptions(form) {
       }),
     );
     syncShortcuts();
+    if (shortcutHadFocus) pickup.focus();
     nextDate.textContent = dates.length
       ? `Next pickup: ${formatPickupDate(dates[0])}.`
       : "Choose a bake to see its pickup dates.";
     return dates;
   }
+
+  function refreshAtMinuteBoundary() {
+    clearTimeout(refreshTimer);
+    if (document.hidden) return;
+
+    update();
+    const millisecondsUntilNextMinute = 60_000 - (Date.now() % 60_000);
+    refreshTimer = setTimeout(
+      refreshAtMinuteBoundary,
+      millisecondsUntilNextMinute,
+    );
+  }
+
+  document.addEventListener("visibilitychange", refreshAtMinuteBoundary);
+  refreshAtMinuteBoundary();
 
   picker.addEventListener("change", update);
   pickup.addEventListener("input", syncShortcuts);

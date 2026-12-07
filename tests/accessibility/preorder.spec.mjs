@@ -103,6 +103,30 @@ test("offers same-day meat pies before the Accra cutoff and keeps croissants adv
   );
 });
 
+test("refreshes a selected pickup at the Accra cutoff without submitting", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-11T14:57:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-11T14:58:00Z"));
+  await page.goto("/");
+
+  const pickup = page.getByRole("combobox", { name: "Pickup date" });
+  const nextDate = page.locator("#preorder-next");
+  const sameDayShortcut = page.locator(
+    '.pickup-shortcuts button[value="2026-12-11"]',
+  );
+  await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
+  await sameDayShortcut.press("Enter");
+  await expect(pickup).toHaveValue("2026-12-11");
+  await page.clock.runFor(60_000);
+  await expect(sameDayShortcut).toBeFocused();
+  await page.clock.runFor(60_000);
+  await expect(sameDayShortcut).toHaveCount(0);
+  await expect(pickup).toHaveValue("");
+  await expect(pickup).toBeFocused();
+  await expect(nextDate).toContainText("16 December 2026");
+});
+
 test("validates, preserves a failed request, and saves a retry once", async ({
   page,
 }) => {

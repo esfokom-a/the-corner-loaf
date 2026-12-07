@@ -103,6 +103,30 @@ test("offers same-day meat pies before the Accra cutoff and keeps croissants adv
   );
 });
 
+test("refreshes a selected pickup at the Accra cutoff without submitting", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-11T14:57:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-11T14:58:00Z"));
+  await page.goto("/");
+
+  const pickup = page.getByRole("combobox", { name: "Pickup date" });
+  const nextDate = page.locator("#preorder-next");
+  const sameDayShortcut = page.locator(
+    '.pickup-shortcuts button[value="2026-12-11"]',
+  );
+  await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
+  await sameDayShortcut.press("Enter");
+  await expect(pickup).toHaveValue("2026-12-11");
+  await page.clock.runFor(60_000);
+  await expect(sameDayShortcut).toBeFocused();
+  await page.clock.runFor(60_000);
+  await expect(sameDayShortcut).toHaveCount(0);
+  await expect(pickup).toHaveValue("");
+  await expect(pickup).toBeFocused();
+  await expect(nextDate).toContainText("16 December 2026");
+});
+
 test("validates, preserves a failed request, and saves a retry once", async ({
   page,
 }) => {
@@ -163,6 +187,10 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   await phone.fill("++233 24 123 4567");
   await button.click();
   await expect(inlineError).toContainText("10-digit Ghanaian number");
+  await phone.fill("+233 24 123 456");
+  await button.click();
+  await expect(inlineError).toContainText("10-digit Ghanaian number");
+  expect(attempts).toBe(0);
   await phone.fill("0241234567");
   await phone.press("Enter");
   await expect(feedback).toContainText("Try again");
@@ -183,6 +211,56 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   expect(submittedContact).toBe("+233241234567");
   await page.reload();
   await expect(page.locator("#preorder-list li")).toHaveCount(1);
+});
+
+test("recovers the preorder list from mixed saved records", async ({ page }) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.addInitScript(() => {
+    sessionStorage.setItem(
+      "corner-loaf:preorder-list",
+      JSON.stringify([
+        null,
+        "Legacy selection",
+        { id: "bad", summary: "Incomplete selection", order: { bake: "Meat Pies" } },
+        42,
+        {
+          id: "valid",
+          summary: "1 × Meat Pies",
+          order: {
+            bake: "Meat Pies",
+            quantity: "1",
+            pickup: "2026-12-09",
+            customer: "Ada Example",
+            contact: "+233241234567",
+          },
+        },
+      ]),
+    );
+  });
+  await page.goto("/");
+
+  const list = page.locator("#preorder-list");
+  const form = page.locator("#preorder-form");
+  await expect(form).toBeVisible();
+  await expect(form.locator(".bake-option-caption")).toHaveText([
+    "Sourdough Loaf",
+    "Whole Wheat Loaf",
+    "Chin Chin",
+    "Butter Croissants",
+    "Banana Bread",
+    "Meat Pies",
+  ]);
+  await expect(page.locator(".opening-panel")).toHaveAttribute(
+    "data-status",
+    "closed",
+  );
+  await expect(list.locator("li")).toHaveText([
+    "Legacy selectionRemove",
+    "Incomplete selectionRemove",
+    "1 × Meat PiesEditRemove",
+  ]);
+  await list.getByRole("button", { name: "Edit" }).click();
+  await expect(form.getByLabel("Your name")).toHaveValue("Ada Example");
 });
 
 test("restores draft fields and submitted selections across a page reload", async ({
@@ -251,6 +329,14 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   );
   await expect(list.locator("li")).toContainText("2 × Sourdough Loaf");
 
+  await list.getByRole("button", { name: "Edit" }).click();
+  await expect(quantity).toHaveValue("2");
+  await expect(quantity).not.toHaveAttribute("aria-invalid");
+  await expect(form.locator(".field-error")).toHaveCount(0);
+  await expect(
+    form.locator('.pickup-shortcuts button[value="2026-12-08"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+
   await quantity.fill("4");
   await form.getByRole("radio", { name: "Butter Croissants" }).press("Space");
   await save.click();
@@ -276,8 +362,11 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   await expect(list.locator("li")).toContainText("4 × Butter Croissants");
 
   await list.getByRole("button", { name: "Edit" }).click();
-  await list.getByRole("button", { name: "Remove" }).click();
+  await list.getByRole("button", { name: "Remove" }).press("Enter");
   await expect(list.locator("li")).toHaveCount(0);
+  await expect(
+    form.getByRole("button", { name: "Request preorder" }),
+  ).toBeFocused();
   await expect(page.locator(".preorder-history")).toBeHidden();
   await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(quantity).toHaveValue("1");
@@ -409,6 +498,21 @@ test("keeps preorder form hidden and shows fallback instructions without JavaScr
   } finally {
     await context.close();
   }
+});
+
+test("keeps the preorder form within a narrow viewport at 200% text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 360 });
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
+
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBe(320);
+  await page.getByRole("button", { name: "Increase quantity" }).press("Enter");
+  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("2");
 });
 
 test("passes mobile accessibility checks with an active preorder form", async ({

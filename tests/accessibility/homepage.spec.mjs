@@ -47,7 +47,7 @@ test.describe("mobile homepage", () => {
   test("with a preorder FAQ expanded", async ({ page }) => {
     await page.getByText("How far in advance do I need to order?").click();
     await expect(
-      page.getByText("We ask for at least one day's notice"),
+      page.getByText("Most bakes need at least one day's notice"),
     ).toBeVisible();
     await expectNoAccessibilityViolations(page);
   });

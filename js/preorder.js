@@ -68,7 +68,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const history = document.querySelector(".preorder-history");
   const requestList = history.querySelector("ul");
   let pending = false;
-  let editingIndex = null;
+  let editingId = null;
   let invalidField;
   let previousDescription;
   const fieldError = document.createElement("p");
@@ -93,7 +93,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   }
 
   function resetPreorderForm() {
-    editingIndex = null;
+    editingId = null;
     form.reset();
     updatePickupOptions();
     clearPreorderDraft();
@@ -104,7 +104,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   function renderHistory() {
     requestList.replaceChildren();
-    for (const [index, preorder] of loadSessionPreorders().entries()) {
+    for (const preorder of loadSessionPreorders()) {
       const entry = document.createElement("li");
       const summary = document.createElement("span");
       summary.textContent = preorder.summary;
@@ -113,14 +113,14 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
         const edit = document.createElement("button");
         edit.type = "button";
         edit.dataset.action = "edit";
-        edit.dataset.index = index;
+        edit.dataset.id = preorder.id;
         edit.textContent = "Edit";
         entry.append(edit);
       }
       const remove = document.createElement("button");
       remove.type = "button";
       remove.dataset.action = "remove";
-      remove.dataset.index = index;
+      remove.dataset.id = preorder.id;
       remove.textContent = "Remove";
       entry.append(remove);
       requestList.append(entry);
@@ -129,24 +129,44 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   }
 
   renderHistory();
-  restorePreorderDraft(form, updatePickupOptions);
+  editingId = restorePreorderDraft(form, updatePickupOptions);
+  if (
+    editingId &&
+    loadSessionPreorders().some((item) => item.id === editingId)
+  ) {
+    submitButton.textContent = "Save changes";
+    cancelEditButton.hidden = false;
+    showFeedback(
+      "Editing saved preorder. Save changes when you are ready.",
+      "pending",
+    );
+  } else {
+    editingId = null;
+  }
 
   requestList.addEventListener("click", ({ target }) => {
     if (pending) return;
     const button = target.closest("button[data-action]");
     if (!button) return;
-    const index = Number(button.dataset.index);
+    const id = button.dataset.id;
     if (button.dataset.action === "remove") {
-      removeSessionPreorder(index);
-      resetPreorderForm();
+      if (!removeSessionPreorder(id)) {
+        showFeedback(
+          "We couldn’t remove this preorder. Please try again.",
+          "error",
+        );
+        return;
+      }
+      if (editingId === id) resetPreorderForm();
       renderHistory();
+      if (editingId !== null) savePreorderDraft(form, editingId);
       showFeedback("Preorder selection removed.", "success");
       return;
     }
 
-    const saved = loadSessionPreorders()[index];
+    const saved = loadSessionPreorders().find((item) => item.id === id);
     if (!saved?.order) return;
-    editingIndex = index;
+    editingId = id;
     for (const radio of form.querySelectorAll('[name="bake"]')) {
       radio.checked = radio.value === saved.order.bake;
     }
@@ -155,7 +175,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     fields.pickup.value = saved.order.pickup;
     fields.customer.value = saved.order.customer;
     fields.contact.value = saved.order.contact;
-    savePreorderDraft(form);
+    savePreorderDraft(form, editingId);
     submitButton.textContent = "Save changes";
     cancelEditButton.hidden = false;
     showFeedback(`Editing: ${saved.summary}`, "pending");
@@ -181,10 +201,10 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   form.addEventListener("input", ({ target }) => {
     if (invalidField && target.name === invalidField.name) clearFieldError();
-    savePreorderDraft(form);
+    savePreorderDraft(form, editingId);
   });
 
-  form.addEventListener("change", () => savePreorderDraft(form));
+  form.addEventListener("change", () => savePreorderDraft(form, editingId));
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -224,9 +244,18 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     try {
       await submitOrder(order);
       const summary = `${order.quantity} × ${order.bake} · ${formatPickupDate(order.pickup)}`;
-      if (editingIndex === null) saveSessionPreorder(order, summary);
-      else updateSessionPreorder(editingIndex, order, summary);
-      editingIndex = null;
+      const saved =
+        editingId === null
+          ? saveSessionPreorder(order, summary)
+          : updateSessionPreorder(editingId, order, summary);
+      if (!saved) {
+        showFeedback(
+          "We couldn’t save your preorder on this device. Your details are still here. Try again.",
+          "error",
+        );
+        return;
+      }
+      editingId = null;
       renderHistory();
       clearPreorderDraft();
       form.reset();

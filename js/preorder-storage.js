@@ -13,12 +13,13 @@ function readJson(key, fallback) {
 function writeJson(key, value) {
   try {
     window.sessionStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Ignore storage quota or private-mode failures.
+    return false;
   }
 }
 
-export function savePreorderDraft(form) {
+export function savePreorderDraft(form, editingId = null) {
   const fields = form.elements;
   writeJson(DRAFT_KEY, {
     bake: form.querySelector('[name="bake"]:checked')?.value ?? "",
@@ -26,6 +27,7 @@ export function savePreorderDraft(form) {
     pickup: fields.pickup.value,
     customer: fields.customer.value,
     contact: fields.contact.value,
+    editingId,
   });
 }
 
@@ -50,6 +52,7 @@ export function restorePreorderDraft(form, updatePickupOptions) {
   if (typeof draft.customer === "string")
     fields.customer.value = draft.customer;
   if (typeof draft.contact === "string") fields.contact.value = draft.contact;
+  return typeof draft.editingId === "string" ? draft.editingId : null;
 }
 
 export function clearPreorderDraft() {
@@ -62,27 +65,43 @@ export function clearPreorderDraft() {
 
 export function loadSessionPreorders() {
   const items = readJson(LIST_KEY, []);
-  return Array.isArray(items)
-    ? items.map((item) =>
-        typeof item === "string" ? { summary: item, order: null } : item,
-      )
-    : [];
+  if (!Array.isArray(items)) return [];
+  let migrated = false;
+  const preorders = items.map((item) => {
+    if (typeof item === "string") {
+      migrated = true;
+      return { id: crypto.randomUUID(), summary: item, order: null };
+    }
+    if (!item.id) {
+      migrated = true;
+      return { ...item, id: crypto.randomUUID() };
+    }
+    return item;
+  });
+  if (migrated) writeJson(LIST_KEY, preorders);
+  return preorders;
 }
 
 export function saveSessionPreorder(order, summary) {
-  const next = [...loadSessionPreorders(), { order, summary }].slice(-20);
-  writeJson(LIST_KEY, next);
+  const next = [
+    ...loadSessionPreorders(),
+    { id: crypto.randomUUID(), order, summary },
+  ].slice(-20);
+  return writeJson(LIST_KEY, next);
 }
 
-export function updateSessionPreorder(index, order, summary) {
+export function updateSessionPreorder(id, order, summary) {
   const preorders = loadSessionPreorders();
-  if (!preorders[index]) return;
-  preorders[index] = { order, summary };
-  writeJson(LIST_KEY, preorders);
+  const index = preorders.findIndex((item) => item.id === id);
+  if (index < 0) return false;
+  preorders[index] = { ...preorders[index], order, summary };
+  return writeJson(LIST_KEY, preorders);
 }
 
-export function removeSessionPreorder(index) {
+export function removeSessionPreorder(id) {
   const preorders = loadSessionPreorders();
+  const index = preorders.findIndex((item) => item.id === id);
+  if (index < 0) return false;
   preorders.splice(index, 1);
-  writeJson(LIST_KEY, preorders);
+  return writeJson(LIST_KEY, preorders);
 }

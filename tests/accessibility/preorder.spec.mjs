@@ -297,6 +297,14 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   );
   await expect(list.locator("li")).toContainText("2 × Sourdough Loaf");
 
+  await list.getByRole("button", { name: "Edit" }).click();
+  await expect(quantity).toHaveValue("2");
+  await expect(quantity).not.toHaveAttribute("aria-invalid");
+  await expect(form.locator(".field-error")).toHaveCount(0);
+  await expect(
+    form.locator('.pickup-shortcuts button[value="2026-12-08"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+
   await quantity.fill("4");
   await form.getByRole("radio", { name: "Butter Croissants" }).press("Space");
   await save.click();
@@ -322,8 +330,11 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   await expect(list.locator("li")).toContainText("4 × Butter Croissants");
 
   await list.getByRole("button", { name: "Edit" }).click();
-  await list.getByRole("button", { name: "Remove" }).click();
+  await list.getByRole("button", { name: "Remove" }).press("Enter");
   await expect(list.locator("li")).toHaveCount(0);
+  await expect(
+    form.getByRole("button", { name: "Request preorder" }),
+  ).toBeFocused();
   await expect(page.locator(".preorder-history")).toBeHidden();
   await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(quantity).toHaveValue("1");

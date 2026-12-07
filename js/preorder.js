@@ -160,8 +160,17 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
         );
         return;
       }
+      const row = button.closest("li");
+      const rowIndex = Array.from(requestList.children).indexOf(row);
+      const shouldRestoreFocus = document.activeElement === button;
       if (editingId === id) resetPreorderForm();
       renderHistory();
+      if (shouldRestoreFocus) {
+        const nextRow =
+          requestList.children[rowIndex] ?? requestList.lastElementChild;
+        const nextControl = nextRow?.querySelector('[data-action="remove"]');
+        (nextControl ?? submitButton).focus();
+      }
       if (editingId !== null) savePreorderDraft(form, editingId);
       showFeedback("Preorder selection removed.", "success");
       return;
@@ -170,6 +179,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     const saved = loadSessionPreorders().find((item) => item.id === id);
     if (!saved?.order) return;
     editingId = id;
+    clearFieldError();
     for (const radio of form.querySelectorAll('[name="bake"]')) {
       radio.checked = radio.value === saved.order.bake;
     }
@@ -178,7 +188,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     fields.pickup.value = saved.order.pickup;
     fields.customer.value = saved.order.customer;
     fields.contact.value = saved.order.contact;
-    savePreorderDraft(form, editingId);
+    fields.pickup.dispatchEvent(new Event("input", { bubbles: true }));
     submitButton.textContent = "Save changes";
     cancelEditButton.hidden = false;
     showFeedback(`Editing: ${saved.summary}`, "pending");

@@ -41,6 +41,41 @@
   cursor: pointer;
 }
 
+.preorder-action[hidden] {
+  display: none;
+}
+
+.preorder-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.preorder-cancel-edit {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.preorder-cancel-edit:hover {
+  background: var(--color-warm);
+  border-color: var(--color-accent);
+}
+
+.preorder-cancel-edit[hidden] {
+  display: none;
+}
+
 .preorder-action:disabled {
   background: var(--color-muted);
   cursor: default;
@@ -182,6 +217,39 @@
 
 .preorder-history {
   margin-block-start: var(--space-24);
+}
+
+.preorder-history ul {
+  display: grid;
+  gap: var(--space-8);
+  padding-inline-start: 1.25rem;
+}
+
+.preorder-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.preorder-history li span {
+  flex: 1 1 14rem;
+}
+
+.preorder-history button {
+  min-height: 2.75rem;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.preorder-history button:hover {
+  background: var(--color-warm);
+  border-color: var(--color-accent);
 }
 
 @media (min-width: 42rem) {

@@ -192,14 +192,14 @@ test("restores draft fields and submitted selections across a page reload", asyn
   await page.goto("/");
   await page.getByRole("radio", { name: "Banana Bread" }).press("Space");
   await page.getByRole("button", { name: "Increase quantity" }).click();
-  await page.getByRole("combobox", { name: "Pickup date" }).selectOption("2026-12-10");
+  await page
+    .getByRole("combobox", { name: "Pickup date" })
+    .selectOption("2026-12-10");
   await page.getByLabel("Your name").fill("Abena Boateng");
   await page.getByLabel("Phone number").fill("0241234567");
 
   await page.reload();
-  await expect(
-    page.getByRole("radio", { name: "Banana Bread" }),
-  ).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Banana Bread" })).toBeChecked();
   await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
     "2",
   );
@@ -214,6 +214,184 @@ test("restores draft fields and submitted selections across a page reload", asyn
   await page.reload();
   await expect(page.locator("#preorder-list li")).toHaveCount(1);
   await expect(page.getByLabel("Your name")).toHaveValue("");
+});
+
+test("edits, validates, cancels, and removes saved preorder selections", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  const form = page.locator("#preorder-form");
+  const list = page.locator("#preorder-list");
+  const quantity = form.getByRole("spinbutton", { name: "Quantity" });
+  const pickup = form.getByRole("combobox", { name: "Pickup date" });
+
+  await form.getByRole("radio", { name: "Sourdough Loaf" }).press("Space");
+  await pickup.selectOption("2026-12-08");
+  await quantity.fill("2");
+  await form.getByLabel("Your name").fill("Ada Example");
+  await form.getByLabel("Phone number").fill("0241234567");
+  await form.getByRole("button", { name: "Request preorder" }).click();
+  await expect(list.locator("li")).toHaveCount(1);
+
+  await list.getByRole("button", { name: "Edit" }).click();
+  const save = form.getByRole("button", { name: "Save changes" });
+  const cancel = form.getByRole("button", {
+    name: "Cancel editing preorder",
+  });
+  await expect(save).toBeVisible();
+  await expect(cancel).toBeVisible();
+  await expect(quantity).toHaveValue("2");
+  await expect(form.getByLabel("Your name")).toHaveValue("Ada Example");
+
+  await quantity.fill("");
+  await save.click();
+  await expect(form.locator(".field-error")).toHaveText(
+    "Enter a quantity or use the + and − buttons.",
+  );
+  await expect(list.locator("li")).toContainText("2 × Sourdough Loaf");
+
+  await quantity.fill("4");
+  await form.getByRole("radio", { name: "Butter Croissants" }).press("Space");
+  await save.click();
+  await expect(form.locator(".field-error")).toHaveText(
+    "Choose an available pickup date for this bake.",
+  );
+  await pickup.selectOption("2026-12-12");
+  await save.click();
+
+  await expect(list.locator("li")).toHaveCount(1);
+  await expect(list.locator("li")).toContainText("4 × Butter Croissants");
+  await expect(save).toHaveCount(0);
+  await expect(
+    form.getByRole("button", { name: "Request preorder" }),
+  ).toBeVisible();
+  await expect(cancel).toBeHidden();
+
+  await list.getByRole("button", { name: "Edit" }).click();
+  await form.getByRole("button", { name: "Cancel editing preorder" }).click();
+  await expect(
+    form.getByRole("button", { name: "Request preorder" }),
+  ).toBeVisible();
+  await expect(list.locator("li")).toContainText("4 × Butter Croissants");
+
+  await list.getByRole("button", { name: "Edit" }).click();
+  await list.getByRole("button", { name: "Remove" }).click();
+  await expect(list.locator("li")).toHaveCount(0);
+  await expect(page.locator(".preorder-history")).toBeHidden();
+  await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(quantity).toHaveValue("1");
+  await expect(pickup).toBeDisabled();
+  await expect(form.getByLabel("Your name")).toHaveValue("");
+  await expect(form.getByLabel("Phone number")).toHaveValue("");
+  await expect(
+    form.getByRole("button", { name: "Request preorder" }),
+  ).toBeVisible();
+  await expect(
+    form.getByRole("button", { name: "Cancel editing preorder" }),
+  ).toBeHidden();
+});
+
+test("restores edit mode after reload and updates the original saved preorder", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  const form = page.locator("#preorder-form");
+  const list = page.locator("#preorder-list");
+  await form.getByRole("radio", { name: "Sourdough Loaf" }).press("Space");
+  await form
+    .getByRole("combobox", { name: "Pickup date" })
+    .selectOption("2026-12-08");
+  await form.getByRole("spinbutton", { name: "Quantity" }).fill("2");
+  await form.getByLabel("Your name").fill("Ada Example");
+  await form.getByLabel("Phone number").fill("0241234567");
+  await form.getByRole("button", { name: "Request preorder" }).click();
+  await expect(list.locator("li")).toHaveCount(1);
+
+  await list.getByRole("button", { name: "Edit" }).click();
+  await form.getByRole("spinbutton", { name: "Quantity" }).fill("4");
+  await page.reload();
+
+  const save = form.getByRole("button", { name: "Save changes" });
+  await expect(save).toBeVisible();
+  await expect(
+    form.getByRole("button", { name: "Cancel editing preorder" }),
+  ).toBeVisible();
+  await expect(form.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
+    "4",
+  );
+  await save.click();
+  await expect(list.locator("li")).toHaveCount(1);
+  await expect(list.locator("li")).toContainText("4 \u00d7 Sourdough Loaf");
+});
+
+test("removing another saved preorder keeps the current edit active", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  const form = page.locator("#preorder-form");
+  const list = page.locator("#preorder-list");
+  const bake = form.getByRole("radio", { name: "Sourdough Loaf" });
+  const pickup = form.getByRole("combobox", { name: "Pickup date" });
+  const quantity = form.getByRole("spinbutton", { name: "Quantity" });
+  await bake.press("Space");
+  await pickup.selectOption("2026-12-08");
+  await quantity.fill("2");
+  await form.getByLabel("Your name").fill("Ada Example");
+  await form.getByLabel("Phone number").fill("0241234567");
+  await form.getByRole("button", { name: "Request preorder" }).click();
+  await expect(list.locator("li")).toHaveCount(1);
+
+  await form.getByRole("radio", { name: "Banana Bread" }).press("Space");
+  await pickup.selectOption("2026-12-10");
+  await form.getByLabel("Your name").fill("Ada Example");
+  await form.getByLabel("Phone number").fill("0241234567");
+  await form.getByRole("button", { name: "Request preorder" }).click();
+  await expect(list.locator("li")).toHaveCount(2);
+
+  await list.getByRole("button", { name: "Edit" }).first().click();
+  await quantity.fill("3");
+  await list.getByRole("button", { name: "Remove" }).nth(1).click();
+  await expect(list.locator("li")).toHaveCount(1);
+  await expect(
+    form.getByRole("button", { name: "Save changes" }),
+  ).toBeVisible();
+  await expect(quantity).toHaveValue("3");
+  await form.getByRole("button", { name: "Save changes" }).click();
+  await expect(list.locator("li")).toHaveCount(1);
+  await expect(list.locator("li")).toContainText("3 \u00d7 Sourdough Loaf");
+});
+
+test("keeps preorder details and shows an error when saved-order storage fails", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "corner-loaf:preorder-list") {
+        throw new DOMException("Storage unavailable", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.goto("/");
+  const form = page.locator("#preorder-form");
+  const name = form.getByLabel("Your name");
+  await form.getByRole("radio", { name: "Sourdough Loaf" }).press("Space");
+  await form
+    .getByRole("combobox", { name: "Pickup date" })
+    .selectOption("2026-12-08");
+  await name.fill("Ada Example");
+  await form.getByLabel("Phone number").fill("0241234567");
+  await form.getByRole("button", { name: "Request preorder" }).click();
+  await expect(form.locator("#preorder-feedback")).toContainText(
+    "save your preorder on this device",
+  );
+  await expect(name).toHaveValue("Ada Example");
+  await expect(page.locator("#preorder-list li")).toHaveCount(0);
 });
 
 test("keeps preorder form hidden and shows fallback instructions without JavaScript", async ({

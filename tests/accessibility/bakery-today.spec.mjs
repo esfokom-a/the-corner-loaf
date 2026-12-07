@@ -1,0 +1,92 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ timezoneId: "America/Los_Angeles" });
+
+test("shows the bakes scheduled for each day in Accra", async ({ page }) => {
+  const week = [
+    [7, ["Whole Wheat Loaf", "Chin Chin"]],
+    [8, ["Sourdough Loaf", "Chin Chin"]],
+    [9, ["Whole Wheat Loaf", "Chin Chin", "Meat Pies"]],
+    [10, ["Chin Chin", "Banana Bread"]],
+    [11, ["Sourdough Loaf", "Whole Wheat Loaf", "Chin Chin", "Meat Pies"]],
+    [12, ["Chin Chin", "Butter Croissants", "Banana Bread"]],
+    [13, []],
+  ];
+
+  for (const [day, bakes] of week) {
+    await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, day, 12)));
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Menu today" }),
+    ).toBeVisible();
+    await expect(page.locator("#today-bakes h3")).toHaveText(bakes);
+    await expect(page.locator(".other-bakes h3")).toHaveCount(6 - bakes.length);
+  }
+
+  await expect(
+    page.getByText("No bakes are scheduled for today."),
+  ).toBeVisible();
+  await page.getByText("Our other bakes", { exact: true }).click();
+  await page.getByRole("link", { name: "Preorder Sourdough Loaf" }).click();
+  await expect(
+    page.getByRole("radio", { name: "Sourdough Loaf" }),
+  ).toBeChecked();
+  await expect(
+    page
+      .getByRole("combobox", { name: "Pickup date" })
+      .locator("option")
+      .nth(1),
+  ).toHaveAttribute("value", "2026-12-15");
+});
+
+test("refreshes the opening status and menu without a reload", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-12T13:59:45Z") });
+  await page.clock.pauseAt(new Date("2026-12-12T13:59:50Z"));
+  await page.goto("/");
+  const status = page.locator(".opening-panel");
+
+  await expect(status).toHaveAttribute("data-status", "open");
+  await expect(status).toContainText(/Closes at 2:00\s*pm today/i);
+  await page.clock.fastForward(10_000);
+  await expect(status).toHaveAttribute("data-status", "closed");
+  await expect(status).toContainText(/Opens Monday at 7:00\s*am/i);
+  await expect(page.locator("#today-bakes h3")).toHaveCount(3);
+
+  await page.clock.fastForward(10 * 60 * 60_000);
+  await expect(page.locator("#today-bakes h3")).toHaveCount(0);
+  await expect(page.locator("#today-bakes-empty")).toBeVisible();
+});
+
+test("opens at the published weekday opening time", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-07T06:59:45Z") });
+  await page.clock.pauseAt(new Date("2026-12-07T06:59:50Z"));
+  await page.goto("/");
+  const status = page.locator(".opening-panel");
+
+  await expect(status).toContainText(/Opens today at 7:00\s*am/i);
+  await page.clock.fastForward(10_000);
+  await expect(status).toHaveAttribute("data-status", "open");
+  await expect(status).toContainText(/Closes at 5:00\s*pm today/i);
+  await page.clock.fastForward(10 * 60 * 60_000);
+  await expect(status).toHaveAttribute("data-status", "closed");
+  await expect(status).toContainText(/Opens Tuesday at 7:00\s*am/i);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("keeps the weekly hours and bake schedule visible", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Bakery hours" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Weekly bakes" }),
+    ).toBeVisible();
+    await expect(page.locator("#today-bakes .bake-schedule")).toHaveCount(6);
+    await expect(page.locator(".hours-list")).toContainText("Sunday");
+    await expect(page.locator(".hours-list")).toContainText("Closed");
+  });
+});

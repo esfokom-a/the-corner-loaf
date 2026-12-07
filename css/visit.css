@@ -13,9 +13,13 @@
   height: 0.75rem;
   border-radius: 50%;
   flex-shrink: 0;
+  background: var(--color-muted);
 }
-.status-dot-open {
+.opening-panel[data-status="open"] .status-dot {
   background: var(--color-open);
+}
+.opening-panel[data-status="closed"] .status-dot {
+  background: #9b1c1c;
 }
 .status-detail {
   margin-top: var(--space-4);

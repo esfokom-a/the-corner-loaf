@@ -51,7 +51,6 @@ export function setupBakeryToday(hours) {
       }
       todayList.replaceChildren(...today);
       otherList.replaceChildren(...later);
-      menuHeading.textContent = "Menu today";
       todayList.hidden = today.length === 0;
       empty.hidden = today.length > 0;
       otherBakes.hidden = later.length === 0;
@@ -64,6 +63,7 @@ export function setupBakeryToday(hours) {
   }
 
   refresh();
+  menuHeading.textContent = "Menu today";
   document.addEventListener("visibilitychange", refresh);
   isBakeryTodayInitialized = true;
 }

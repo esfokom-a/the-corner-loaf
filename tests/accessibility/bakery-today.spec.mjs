@@ -46,6 +46,11 @@ test("refreshes the opening status and menu without a reload", async ({
   await page.clock.pauseAt(new Date("2026-12-12T13:59:50Z"));
   await page.goto("/");
   const status = page.locator(".opening-panel");
+  const menuHeading = page.getByRole("heading", { name: "Menu today" });
+  await expect(menuHeading).toBeVisible();
+  const headingText = await menuHeading.evaluateHandle(
+    (heading) => heading.firstChild,
+  );
 
   await expect(status).toHaveAttribute("data-status", "open");
   await expect(status).toContainText(/Closes at 2:00\s*pm today/i);
@@ -57,6 +62,13 @@ test("refreshes the opening status and menu without a reload", async ({
   await page.clock.fastForward(10 * 60 * 60_000);
   await expect(page.locator("#today-bakes h3")).toHaveCount(0);
   await expect(page.locator("#today-bakes-empty")).toBeVisible();
+  expect(
+    await menuHeading.evaluate(
+      (heading, text) => heading.firstChild === text,
+      headingText,
+    ),
+  ).toBe(true);
+  await headingText.dispose();
 });
 
 test("resumes live hours and the daily menu when the tab becomes visible", async ({

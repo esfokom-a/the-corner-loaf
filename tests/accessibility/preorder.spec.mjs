@@ -216,18 +216,21 @@ test("restores draft fields and submitted selections across a page reload", asyn
   await expect(page.getByLabel("Your name")).toHaveValue("");
 });
 
-test.describe("preorder without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("keeps preorder form hidden and shows fallback instructions", async ({
-    page,
-  }) => {
+test("keeps preorder form hidden and shows fallback instructions without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
     await page.goto("/");
     await expect(page.locator("#preorder-form")).toBeHidden();
-    await expect(page.locator("#preorder noscript")).toContainText(
+    const noscriptHtml = await page.locator("#preorder noscript").innerHTML();
+    expect(noscriptHtml).toContain(
       "Enable JavaScript to choose a bake and a pickup date.",
     );
-  });
+  } finally {
+    await context.close();
+  }
 });
 
 test("passes mobile accessibility checks with an active preorder form", async ({

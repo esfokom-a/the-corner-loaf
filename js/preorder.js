@@ -1,5 +1,12 @@
 import { formatPickupDate } from "./pickup-dates.js";
 import { setupPreorderOptions } from "./preorder-options.js";
+import {
+  clearPreorderDraft,
+  loadSessionPreorders,
+  restorePreorderDraft,
+  savePreorderDraft,
+  saveSessionPreorder,
+} from "./preorder-storage.js";
 
 function getValidationIssue(form, order, dates) {
   const fields = form.elements;
@@ -70,6 +77,14 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     feedback.textContent = message;
   }
 
+  for (const savedSummary of loadSessionPreorders()) {
+    const entry = document.createElement("li");
+    entry.textContent = savedSummary;
+    requestList.append(entry);
+  }
+  if (requestList.children.length > 0) history.hidden = false;
+  restorePreorderDraft(form, updatePickupOptions);
+
   for (const button of form.querySelectorAll("[data-step]")) {
     button.addEventListener("click", () => {
       const start = Math.trunc(fields.quantity.valueAsNumber) || 1;
@@ -85,7 +100,10 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   form.addEventListener("input", ({ target }) => {
     if (invalidField && target.name === invalidField.name) clearFieldError();
+    savePreorderDraft(form);
   });
+
+  form.addEventListener("change", () => savePreorderDraft(form));
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -124,6 +142,8 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     try {
       await submitOrder(order);
       const summary = `${order.quantity} × ${order.bake} · ${formatPickupDate(order.pickup)}`;
+      saveSessionPreorder(summary);
+      clearPreorderDraft();
       const entry = document.createElement("li");
       entry.textContent = summary;
       requestList.append(entry);

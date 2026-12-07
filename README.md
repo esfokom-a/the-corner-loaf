@@ -69,13 +69,14 @@ The opening status uses Accra time and the published weekly hours. **Menu today*
 
 Each menu card links to **Preorder** and selects that bake in the photo picker. The picker shows all six bakes before a customer chooses. Pickup options cover the next four weeks and follow the same bake days and opening hours as the menu. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before closing. Marcus confirms stock and the collection time.
 
-The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. In-progress form drafts and submitted session requests are saved in `sessionStorage` so refreshing the page mid-task preserves them (integration update combining PR #23's photo-picker preorder flow with PR #24's reload persistence and fallback/reload test coverage). A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
+The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. In-progress form drafts and submitted session requests are saved in `sessionStorage` so refreshing the page mid-task preserves them. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 
 ## Documentation
 
 - [EE03 team conventions for contributors](CONTRIBUTING.md).
+- EE04 Applied JavaScript write-ups. [Elvis Fosu Owusu](docs/ee04-elvis-summary.md) and [Frederick Ansah](docs/ee04-ansah-frederick-writeup.md).
 - [Starter-page diagnosis](docs/ee01/diagnosis.md), [design notes](docs/ee01/note.md), [decision log](docs/ee01/decisions.md) and [initial self-audit](docs/ee01/audit.md).
 - EE02 review of Ansah Frederick’s site. [Audit I wrote](docs/ee02/audit-of-ansah-frederick.md) and [testing log for his site](docs/ee02/testing-log.md).
 - EE02 review of this site. [Audit received from Ansah Frederick](https://github.com/AnsFredd/the-corner-loaf-redesign/blob/main/docs/ee02/audit-of-elvis-fosu.md) and [write-up of my fixes and further improvement](docs/ee02/write-up.md).

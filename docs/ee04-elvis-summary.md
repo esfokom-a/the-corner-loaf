@@ -51,7 +51,7 @@ Frederick and I each opened a preorder PR. His original version used a bake drop
 
 Frederick tightened the bake-day and phone checks and added a JavaScript-disabled fallback. After my PR #23 merged first, he rebased #24 onto `develop`. His rebased commit records conflicts in the shared markup, preorder CSS, JavaScript form and service files, and browser tests. [PR #23](https://github.com/esfokom-a/the-corner-loaf/pull/23) · [Frederick’s reply](https://github.com/esfokom-a/the-corner-loaf/pull/24#issuecomment-7467315684) · [Rebased commit](https://github.com/esfokom-a/the-corner-loaf/commit/21295fd)
 
-The merged version kept my photo picker, menu links that preselect a bake, bake-specific Accra dates, local phone conversion, and the form reset after success. Frederick’s final changes added same-tab draft and order-summary recovery and tests for reload and the JavaScript-disabled fallback. I retested the merged commit in Chrome and verified the bake-day restrictions, both phone cases, draft recovery, and the fallback. [Merged changes from #24](https://github.com/esfokom-a/the-corner-loaf/compare/e39589c...31c8d2c)
+The merged version kept the preorder flow from PR #23, including my photo picker, menu links that preselect a bake, bake-specific Accra dates, local phone conversion, and the form reset after success. Frederick’s PR #24 added same-tab draft and order-summary recovery and tests for reload and the JavaScript-disabled fallback. I retested the merged commit in Chrome and verified the bake-day restrictions, both phone cases, draft recovery, and the fallback. [Merged changes from #24](https://github.com/esfokom-a/the-corner-loaf/compare/e39589c...31c8d2c)
 
 ## Additional improvement — opening status and today’s bakes
 

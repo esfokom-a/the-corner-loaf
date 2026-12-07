@@ -18,6 +18,7 @@ export function setupBakeryToday(hours) {
     card,
     days: getBakeDays(card),
   }));
+  // The menu has no rendered weekday until the first refresh.
   let renderedDay;
   let timer;
 
@@ -48,8 +49,9 @@ export function setupBakeryToday(hours) {
       renderedDay = day;
     }
 
-    if (!document.hidden)
+    if (!document.hidden) {
       timer = setTimeout(refresh, 60_000 - (now.getTime() % 60_000));
+    }
   }
 
   document.addEventListener("visibilitychange", refresh);

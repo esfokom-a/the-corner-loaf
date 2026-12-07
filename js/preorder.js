@@ -3,9 +3,11 @@ import { setupPreorderOptions } from "./preorder-options.js";
 import {
   clearPreorderDraft,
   loadSessionPreorders,
+  removeSessionPreorder,
   restorePreorderDraft,
   savePreorderDraft,
   saveSessionPreorder,
+  updateSessionPreorder,
 } from "./preorder-storage.js";
 
 function getValidationIssue(form, order, dates) {
@@ -50,10 +52,23 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const updatePickupOptions = setupPreorderOptions(form);
   const group = form.querySelector("fieldset");
   const submitButton = form.querySelector('[type="submit"]');
+  const preorderActions = document.createElement("div");
+  preorderActions.className = "preorder-actions";
+  submitButton.before(preorderActions);
+  preorderActions.append(submitButton);
+  const cancelEditButton = document.createElement("button");
+  cancelEditButton.type = "button";
+  cancelEditButton.className = "preorder-cancel-edit";
+  cancelEditButton.setAttribute("aria-label", "Cancel editing preorder");
+  cancelEditButton.title = "Cancel editing preorder";
+  cancelEditButton.textContent = "×";
+  cancelEditButton.hidden = true;
+  preorderActions.append(cancelEditButton);
   const feedback = form.querySelector("#preorder-feedback");
   const history = document.querySelector(".preorder-history");
   const requestList = history.querySelector("ul");
   let pending = false;
+  let editingIndex = null;
   let invalidField;
   let previousDescription;
   const fieldError = document.createElement("p");
@@ -77,13 +92,79 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     feedback.textContent = message;
   }
 
-  for (const savedSummary of loadSessionPreorders()) {
-    const entry = document.createElement("li");
-    entry.textContent = savedSummary;
-    requestList.append(entry);
+  function resetPreorderForm() {
+    editingIndex = null;
+    form.reset();
+    updatePickupOptions();
+    clearPreorderDraft();
+    clearFieldError();
+    submitButton.textContent = "Request preorder";
+    cancelEditButton.hidden = true;
   }
-  if (requestList.children.length > 0) history.hidden = false;
+
+  function renderHistory() {
+    requestList.replaceChildren();
+    for (const [index, preorder] of loadSessionPreorders().entries()) {
+      const entry = document.createElement("li");
+      const summary = document.createElement("span");
+      summary.textContent = preorder.summary;
+      entry.append(summary);
+      if (preorder.order) {
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.dataset.action = "edit";
+        edit.dataset.index = index;
+        edit.textContent = "Edit";
+        entry.append(edit);
+      }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.dataset.action = "remove";
+      remove.dataset.index = index;
+      remove.textContent = "Remove";
+      entry.append(remove);
+      requestList.append(entry);
+    }
+    history.hidden = requestList.children.length === 0;
+  }
+
+  renderHistory();
   restorePreorderDraft(form, updatePickupOptions);
+
+  requestList.addEventListener("click", ({ target }) => {
+    if (pending) return;
+    const button = target.closest("button[data-action]");
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (button.dataset.action === "remove") {
+      removeSessionPreorder(index);
+      resetPreorderForm();
+      renderHistory();
+      showFeedback("Preorder selection removed.", "success");
+      return;
+    }
+
+    const saved = loadSessionPreorders()[index];
+    if (!saved?.order) return;
+    editingIndex = index;
+    for (const radio of form.querySelectorAll('[name="bake"]')) {
+      radio.checked = radio.value === saved.order.bake;
+    }
+    updatePickupOptions();
+    fields.quantity.value = saved.order.quantity;
+    fields.pickup.value = saved.order.pickup;
+    fields.customer.value = saved.order.customer;
+    fields.contact.value = saved.order.contact;
+    savePreorderDraft(form);
+    submitButton.textContent = "Save changes";
+    cancelEditButton.hidden = false;
+    showFeedback(`Editing: ${saved.summary}`, "pending");
+  });
+
+  cancelEditButton.addEventListener("click", () => {
+    resetPreorderForm();
+    showFeedback("", "");
+  });
 
   for (const button of form.querySelectorAll("[data-step]")) {
     button.addEventListener("click", () => {
@@ -137,23 +218,25 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     pending = true;
     group.disabled = true;
     submitButton.disabled = true;
+    cancelEditButton.disabled = true;
     showFeedback("Preparing your preorder…", "pending");
 
     try {
       await submitOrder(order);
       const summary = `${order.quantity} × ${order.bake} · ${formatPickupDate(order.pickup)}`;
-      saveSessionPreorder(summary);
+      if (editingIndex === null) saveSessionPreorder(order, summary);
+      else updateSessionPreorder(editingIndex, order, summary);
+      editingIndex = null;
+      renderHistory();
       clearPreorderDraft();
-      const entry = document.createElement("li");
-      entry.textContent = summary;
-      requestList.append(entry);
-      history.hidden = false;
       form.reset();
       updatePickupOptions();
       showFeedback(
         `Preorder summary: ${summary}. Pickup is subject to Marcus’s confirmation.`,
         "success",
       );
+      submitButton.textContent = "Request preorder";
+      cancelEditButton.hidden = true;
     } catch {
       showFeedback(
         "We couldn’t prepare your preorder. Your details are still here. Try again.",
@@ -163,6 +246,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       pending = false;
       group.disabled = false;
       submitButton.disabled = false;
+      cancelEditButton.disabled = false;
     }
   });
 

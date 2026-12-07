@@ -62,10 +62,27 @@ export function clearPreorderDraft() {
 
 export function loadSessionPreorders() {
   const items = readJson(LIST_KEY, []);
-  return Array.isArray(items) ? items : [];
+  return Array.isArray(items)
+    ? items.map((item) =>
+        typeof item === "string" ? { summary: item, order: null } : item,
+      )
+    : [];
 }
 
-export function saveSessionPreorder(summary) {
-  const next = [...loadSessionPreorders(), summary].slice(-20);
+export function saveSessionPreorder(order, summary) {
+  const next = [...loadSessionPreorders(), { order, summary }].slice(-20);
   writeJson(LIST_KEY, next);
+}
+
+export function updateSessionPreorder(index, order, summary) {
+  const preorders = loadSessionPreorders();
+  if (!preorders[index]) return;
+  preorders[index] = { order, summary };
+  writeJson(LIST_KEY, preorders);
+}
+
+export function removeSessionPreorder(index) {
+  const preorders = loadSessionPreorders();
+  preorders.splice(index, 1);
+  writeJson(LIST_KEY, preorders);
 }

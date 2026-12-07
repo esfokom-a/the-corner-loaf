@@ -59,6 +59,32 @@ test("refreshes the opening status and menu without a reload", async ({
   await expect(page.locator("#today-bakes-empty")).toBeVisible();
 });
 
+test("keeps a single live menu when setup is called again", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-07T23:59:45Z") });
+  await page.clock.pauseAt(new Date("2026-12-07T23:59:50Z"));
+  await page.goto("/");
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Whole Wheat Loaf",
+    "Chin Chin",
+  ]);
+
+  await page.evaluate(async () => {
+    const { setupBakeryToday } = await import("/js/bakery-today.js");
+    setupBakeryToday(new Map());
+  });
+
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Whole Wheat Loaf",
+    "Chin Chin",
+  ]);
+  await page.clock.fastForward(10_000);
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Sourdough Loaf",
+    "Chin Chin",
+  ]);
+  await expect(page.locator(".other-bakes h3")).toHaveCount(4);
+});
+
 test("opens at the published weekday opening time", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-07T06:59:45Z") });
   await page.clock.pauseAt(new Date("2026-12-07T06:59:50Z"));

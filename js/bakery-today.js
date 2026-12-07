@@ -4,7 +4,11 @@ import {
   getOpeningStatus,
 } from "./bakery-schedule.js";
 
+let isBakeryTodayInitialized = false;
+
 export function setupBakeryToday(hours) {
+  if (isBakeryTodayInitialized) return;
+
   const panel = document.querySelector(".opening-panel");
   const heading = panel.querySelector("#opening-heading");
   const detail = panel.querySelector(".status-detail");
@@ -20,6 +24,7 @@ export function setupBakeryToday(hours) {
   }));
   // The menu has no rendered weekday until the first refresh.
   let renderedDay;
+  let renderedStatus;
   let timer;
 
   function refresh() {
@@ -27,10 +32,14 @@ export function setupBakeryToday(hours) {
     const now = new Date();
     const clock = getAccraClock(now);
     const status = getOpeningStatus(hours, clock);
-    if (detail.textContent !== status.detail) {
+    if (
+      renderedStatus?.open !== status.open ||
+      renderedStatus?.detail !== status.detail
+    ) {
       panel.dataset.status = status.open ? "open" : "closed";
       heading.textContent = status.open ? "Open now" : "Closed now";
       detail.textContent = status.detail;
+      renderedStatus = status;
     }
 
     const day = clock.date.getUTCDay();
@@ -54,6 +63,7 @@ export function setupBakeryToday(hours) {
     }
   }
 
-  document.addEventListener("visibilitychange", refresh);
   refresh();
+  document.addEventListener("visibilitychange", refresh);
+  isBakeryTodayInitialized = true;
 }

@@ -67,16 +67,33 @@ export function loadSessionPreorders() {
   const items = readJson(LIST_KEY, []);
   if (!Array.isArray(items)) return [];
   let migrated = false;
-  const preorders = items.map((item) => {
+  const preorders = items.flatMap((item) => {
     if (typeof item === "string") {
       migrated = true;
-      return { id: crypto.randomUUID(), summary: item, order: null };
+      return [{ id: crypto.randomUUID(), summary: item, order: null }];
     }
-    if (!item.id) {
+    if (typeof item?.summary !== "string") {
       migrated = true;
-      return { ...item, id: crypto.randomUUID() };
+      return [];
     }
-    return item;
+    const hasId = typeof item.id === "string" && item.id !== "";
+    const hasOrder = [
+      "bake",
+      "quantity",
+      "pickup",
+      "customer",
+      "contact",
+    ].every((field) => typeof item.order?.[field] === "string");
+    if (hasId && (hasOrder || item.order === null)) return [item];
+
+    migrated = true;
+    return [
+      {
+        id: hasId ? item.id : crypto.randomUUID(),
+        summary: item.summary,
+        order: hasOrder ? item.order : null,
+      },
+    ];
   });
   if (migrated) writeJson(LIST_KEY, preorders);
   return preorders;

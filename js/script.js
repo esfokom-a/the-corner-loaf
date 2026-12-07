@@ -3,5 +3,6 @@ import { setupBakeryToday } from "./bakery-today.js";
 import { setupPreorder } from "./preorder.js";
 
 const hours = readBakeryHours(document.querySelector(".hours-list"));
-setupPreorder(document.querySelector("#preorder-form"));
+// Keep today’s hours and menu available even if preorder setup fails.
 setupBakeryToday(hours);
+setupPreorder(document.querySelector("#preorder-form"));

@@ -189,6 +189,48 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   await expect(page.locator("#preorder-list li")).toHaveCount(1);
 });
 
+test("recovers the preorder list from mixed saved records", async ({ page }) => {
+  await page.clock.setFixedTime(mondayInAccra);
+  await page.addInitScript(() => {
+    sessionStorage.setItem(
+      "corner-loaf:preorder-list",
+      JSON.stringify([
+        null,
+        "Legacy selection",
+        { id: "bad", summary: "Incomplete selection", order: { bake: "Meat Pies" } },
+        42,
+        {
+          id: "valid",
+          summary: "1 × Meat Pies",
+          order: {
+            bake: "Meat Pies",
+            quantity: "1",
+            pickup: "2026-12-09",
+            customer: "Ada Example",
+            contact: "+233241234567",
+          },
+        },
+      ]),
+    );
+  });
+  await page.goto("/");
+
+  const list = page.locator("#preorder-list");
+  const form = page.locator("#preorder-form");
+  await expect(form).toBeVisible();
+  await expect(page.locator(".opening-panel")).toHaveAttribute(
+    "data-status",
+    "closed",
+  );
+  await expect(list.locator("li")).toHaveText([
+    "Legacy selectionRemove",
+    "Incomplete selectionRemove",
+    "1 × Meat PiesEditRemove",
+  ]);
+  await list.getByRole("button", { name: "Edit" }).click();
+  await expect(form.getByLabel("Your name")).toHaveValue("Ada Example");
+});
+
 test("restores draft fields and submitted selections across a page reload", async ({
   page,
 }) => {

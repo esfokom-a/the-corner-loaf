@@ -213,7 +213,9 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   await expect(page.locator("#preorder-list li")).toHaveCount(1);
 });
 
-test("recovers the preorder list from mixed saved records", async ({ page }) => {
+test("recovers the preorder list from mixed saved records", async ({
+  page,
+}) => {
   await page.clock.setFixedTime(mondayInAccra);
   await page.addInitScript(() => {
     sessionStorage.setItem(
@@ -221,7 +223,11 @@ test("recovers the preorder list from mixed saved records", async ({ page }) => 
       JSON.stringify([
         null,
         "Legacy selection",
-        { id: "bad", summary: "Incomplete selection", order: { bake: "Meat Pies" } },
+        {
+          id: "bad",
+          summary: "Incomplete selection",
+          order: { bake: "Meat Pies" },
+        },
         42,
         {
           id: "valid",
@@ -509,10 +515,14 @@ test("keeps the preorder form within a narrow viewport at 200% text", async ({
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
 
-  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  const pageWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
   expect(pageWidth).toBe(320);
   await page.getByRole("button", { name: "Increase quantity" }).press("Enter");
-  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("2");
+  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
+    "2",
+  );
 });
 
 test("passes mobile accessibility checks with an active preorder form", async ({

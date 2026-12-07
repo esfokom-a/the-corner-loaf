@@ -288,6 +288,16 @@ test("recovers the preorder list from mixed saved records", async ({
     "Incomplete selectionRemove",
     "1 × Meat PiesEditRemove",
   ]);
+  const incompleteSelection = list
+    .getByRole("listitem")
+    .filter({ hasText: "Incomplete selection" });
+  await expect(
+    incompleteSelection.getByRole("button", { name: "Edit" }),
+  ).toHaveCount(0);
+  await incompleteSelection.getByRole("button", { name: "Remove" }).click();
+  await expect(incompleteSelection).toHaveCount(0);
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+
   await list.getByRole("button", { name: "Edit" }).click();
   await expect(form.getByLabel("Your name")).toHaveValue("Ada Example");
 });

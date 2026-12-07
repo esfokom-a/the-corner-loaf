@@ -33,7 +33,10 @@ function getValidationIssue(form, order, dates) {
   if (!order.contact) {
     return [fields.contact, "Enter your phone number."];
   }
-  if (!/^\+[1-9]\d{7,14}$/.test(order.contact)) {
+  const phonePattern = order.contact.startsWith("+233")
+    ? /^\+233[1-9]\d{8}$/
+    : /^\+[1-9]\d{7,14}$/;
+  if (!phonePattern.test(order.contact)) {
     return [
       fields.contact,
       "Enter a 10-digit Ghanaian number or an international number with a country code.",

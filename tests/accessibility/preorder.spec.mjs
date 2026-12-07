@@ -163,6 +163,10 @@ test("validates, preserves a failed request, and saves a retry once", async ({
   await phone.fill("++233 24 123 4567");
   await button.click();
   await expect(inlineError).toContainText("10-digit Ghanaian number");
+  await phone.fill("+233 24 123 456");
+  await button.click();
+  await expect(inlineError).toContainText("10-digit Ghanaian number");
+  expect(attempts).toBe(0);
   await phone.fill("0241234567");
   await phone.press("Enter");
   await expect(feedback).toContainText("Try again");

@@ -57,7 +57,7 @@ The suite runs axe scans for automatically detectable WCAG 2.1 A and AA violatio
 
 Husky sets up the Git hooks during `npm ci`. The `pre-commit` hook runs `npm run lint:staged`, which uses lint-staged to run ESLint on staged JavaScript files in `js/`. When a file has both staged and unstaged edits, lint-staged temporarily hides the unstaged edits so ESLint sees what will be committed. Without that step, an unstaged fix could hide an error in the commit. Run `npm run lint` to check all browser scripts.
 
-The `commit-msg` hook checks that the first line uses an allowed type, a scope, and a subject as described in the [commit message guide](CONTRIBUTING.md#commit-messages). That catches messages like `fix: correct opening hours` before they enter the history.
+The `commit-msg` hook checks that the first line uses an allowed type, a scope, and a subject as described in the [commit message guide](CONTRIBUTING.md#commit-messages). For example, use `fix(hours): correct opening hours`. The hook rejects subjects that omit the scope.
 
 GitHub Actions runs `npm run lint` and `npm run format:check` on pushes and on pull requests targeting `develop` or `main`. It also checks that those pull requests follow the [title format](CONTRIBUTING.md#pull-requests).
 

@@ -37,7 +37,7 @@ Use `type(scope): subject` for each commit you author, including the final squas
 
 Examples include `feat(preorder): add the order tracker`, `fix(contact): validate the email field`, and `chore(deps): update Node packages`.
 
-If the subject needs more context, leave a blank line and add a body. It can span several lines or paragraphs. Explain what changed and why it matters. For a breaking change, add a `BREAKING CHANGE:` footer after a blank line and explain what affected users or contributors need to do. Also call it out in the pull request description. See [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+If the subject needs more context, leave a blank line and add a body. It can span several lines or paragraphs. Explain what changed and why it matters. Remove generated conflict lists from commit messages and describe any important conflict resolutions in the pull request. For a breaking change, add a `BREAKING CHANGE:` footer after a blank line and explain what affected users or contributors need to do. Also call it out in the pull request description. See [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
 
 ```text
 fix(contact): preserve enquiry details after validation

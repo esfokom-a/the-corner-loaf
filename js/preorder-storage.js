@@ -91,6 +91,7 @@ export function loadSessionPreorders() {
       {
         id: hasId ? item.id : crypto.randomUUID(),
         summary: item.summary,
+        // Keep the summary removable when incomplete details prevent editing.
         order: hasOrder ? item.order : null,
       },
     ];

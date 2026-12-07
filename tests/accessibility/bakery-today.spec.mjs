@@ -59,7 +59,9 @@ test("refreshes the opening status and menu without a reload", async ({
   await expect(page.locator("#today-bakes-empty")).toBeVisible();
 });
 
-test("keeps a single live menu when setup is called again", async ({ page }) => {
+test("keeps a single live menu when setup is called again", async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date("2026-12-07T23:59:45Z") });
   await page.clock.pauseAt(new Date("2026-12-07T23:59:50Z"));
   await page.goto("/");
@@ -98,6 +100,35 @@ test("opens at the published weekday opening time", async ({ page }) => {
   await page.clock.fastForward(10 * 60 * 60_000);
   await expect(status).toHaveAttribute("data-status", "closed");
   await expect(status).toContainText(/Opens Tuesday at 7:00\s*am/i);
+});
+
+test("reports a preorder startup failure and still shows live hours", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-07T12:00:00Z"));
+  await page.route("**/js/preorder.js", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: 'export function setupPreorder() { throw new Error("Preorder setup failed"); }',
+    }),
+  );
+
+  const startupError = page.waitForEvent("console", {
+    predicate: (message) =>
+      message.type() === "error" &&
+      message.text().includes("Could not initialize the preorder form."),
+  });
+  await page.goto("/");
+  expect((await startupError).text()).toContain("Preorder setup failed");
+  await expect(page.locator("#preorder-form")).toBeHidden();
+  await expect(page.locator(".opening-panel")).toHaveAttribute(
+    "data-status",
+    "open",
+  );
+  await expect(page.locator("#today-bakes h3")).toHaveText([
+    "Whole Wheat Loaf",
+    "Chin Chin",
+  ]);
 });
 
 test.describe("without JavaScript", () => {

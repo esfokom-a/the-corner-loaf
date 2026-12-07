@@ -16,8 +16,8 @@
     />
     <link href="css/styles.css?v=about-marcus-photo" rel="stylesheet" />
     <link href="css/header-footer.css?v=ee03-footer-icons" rel="stylesheet" />
-    <link href="css/bakes.css?v=ee04-preorder-picker" rel="stylesheet" />
-    <link href="css/visit.css?v=ee03-opening-hours-layout" rel="stylesheet" />
+    <link href="css/bakes.css?v=ee04-bake-schedule" rel="stylesheet" />
+    <link href="css/visit.css?v=ee04-live-hours" rel="stylesheet" />
     <link
       href="css/preorder-contact.css?v=ee04-photo-picker"
       rel="stylesheet"
@@ -75,15 +75,11 @@
     </header>
 
     <main id="main" class="container" tabindex="-1">
-      <!-- Update the opening status manually. The status text carries the opening
-         information; the coloured dot is decorative. -->
       <section class="opening-panel" aria-labelledby="opening-heading">
-        <span class="status-dot status-dot-open" aria-hidden="true"></span>
-        <div>
-          <h2 id="opening-heading">Open today</h2>
-          <p class="status-detail">
-            Until 5 p.m. Check the weekly schedule for today’s hours.
-          </p>
+        <span class="status-dot" aria-hidden="true"></span>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="opening-heading">Bakery hours</h2>
+          <p class="status-detail">Check the weekly hours before you visit.</p>
         </div>
         <a class="status-link" href="#visit"
           >Opening hours <span aria-hidden="true">&darr;</span></a
@@ -98,18 +94,19 @@
       >
         <div class="section-heading">
           <p class="eyebrow">Our small-batch staples</p>
-          <h2 id="bakes-heading">Menu today</h2>
+          <h2 id="bakes-heading">Weekly bakes</h2>
           <p class="section-description">
-            Stock can change during the day.
+            This is our baking schedule. Stock can change during the day.
             <a href="#contact">Contact us to check availability</a> before you
             visit.
           </p>
         </div>
-        <ul class="product-list">
+        <ul class="product-list" id="today-bakes">
           <li
             class="product"
             id="bake-sourdough"
             data-preorder-bake
+            data-bake-days="2 5"
             data-preview="assets/sourdough-loaf.webp"
           >
             <img
@@ -128,6 +125,7 @@
             <div class="product-copy">
               <h3>Sourdough Loaf</h3>
               <p class="product-price">GH&#8373; 35.00</p>
+              <p class="bake-schedule">Tuesday &amp; Friday</p>
               <a
                 class="card-preorder"
                 href="#preorder"
@@ -152,6 +150,7 @@
           <li
             class="product"
             data-preorder-bake
+            data-bake-days="1 3 5"
             data-preview="assets/whole-wheat-loaf.webp"
           >
             <img
@@ -170,6 +169,7 @@
             <div class="product-copy">
               <h3>Whole Wheat Loaf</h3>
               <p class="product-price">GH&#8373; 28.00</p>
+              <p class="bake-schedule">Monday, Wednesday &amp; Friday</p>
               <a
                 class="card-preorder"
                 href="#preorder"
@@ -194,6 +194,7 @@
           <li
             class="product"
             data-preorder-bake
+            data-bake-days="1 2 3 4 5 6"
             data-preview="assets/chin-chin.webp"
           >
             <img
@@ -212,6 +213,7 @@
             <div class="product-copy">
               <h3>Chin Chin</h3>
               <p class="product-price">GH&#8373; 20.00</p>
+              <p class="bake-schedule">Monday&ndash;Saturday</p>
               <a
                 class="card-preorder"
                 href="#preorder"
@@ -233,88 +235,121 @@
               </details>
             </div>
           </li>
+          <li
+            class="product"
+            data-preorder-bake
+            data-bake-days="6"
+            data-preview="assets/butter-croissants.webp"
+          >
+            <img
+              class="product-image"
+              src="assets/butter-croissants.webp"
+              srcset="
+                assets/butter-croissants-small.webp 176w,
+                assets/butter-croissants.webp       640w
+              "
+              sizes="(min-width: 48rem) 33vw, 88px"
+              alt="Golden butter croissant"
+              width="640"
+              height="640"
+              decoding="async"
+              loading="lazy"
+            />
+            <div class="product-copy">
+              <h3>Butter Croissants</h3>
+              <p class="product-price">GH&#8373; 18.00</p>
+              <p class="bake-schedule">Saturday mornings</p>
+              <a
+                class="card-preorder"
+                href="#preorder"
+                aria-label="Preorder Butter Croissants"
+                >Preorder</a
+              >
+            </div>
+            <p class="product-description">
+              Buttery, flaky croissants, baked in the morning only.
+            </p>
+          </li>
+          <li
+            class="product"
+            data-preorder-bake
+            data-bake-days="4 6"
+            data-preview="assets/banana-bread.webp"
+          >
+            <img
+              class="product-image"
+              src="assets/banana-bread.webp"
+              srcset="
+                assets/banana-bread-small.webp 176w,
+                assets/banana-bread.webp       640w
+              "
+              sizes="(min-width: 48rem) 33vw, 88px"
+              alt="Two slices of banana bread"
+              width="640"
+              height="640"
+              decoding="async"
+              loading="lazy"
+            />
+            <div class="product-copy">
+              <h3>Banana Bread</h3>
+              <p class="product-price">GH&#8373; 15.00</p>
+              <p class="bake-schedule">Thursday &amp; Saturday</p>
+              <a
+                class="card-preorder"
+                href="#preorder"
+                aria-label="Preorder Banana Bread"
+                >Preorder</a
+              >
+            </div>
+            <p class="product-description">
+              Moist banana bread with a light sweetness. Price shown is for one
+              slice.
+            </p>
+          </li>
+          <li
+            class="product"
+            data-preorder-bake
+            data-bake-days="3 5"
+            data-same-day
+            data-preview="assets/meat-pies.webp"
+          >
+            <img
+              class="product-image"
+              src="assets/meat-pies.webp"
+              srcset="
+                assets/meat-pies-small.webp 176w,
+                assets/meat-pies.webp       640w
+              "
+              sizes="(min-width: 48rem) 33vw, 88px"
+              alt="Golden meat pie with a crimped edge"
+              width="640"
+              height="640"
+              decoding="async"
+              loading="lazy"
+            />
+            <div class="product-copy">
+              <h3>Meat Pies</h3>
+              <p class="product-price">GH&#8373; 12.00</p>
+              <p class="bake-schedule">Wednesday &amp; Friday</p>
+              <a
+                class="card-preorder"
+                href="#preorder"
+                aria-label="Preorder Meat Pies"
+                >Preorder</a
+              >
+            </div>
+            <p class="product-description">
+              Short-crust pastry filled with spiced minced meat and vegetables.
+            </p>
+          </li>
         </ul>
-        <details class="other-bakes">
+        <p id="today-bakes-empty" hidden>No bakes are scheduled for today.</p>
+        <details class="other-bakes" hidden>
           <summary>Our other bakes</summary>
           <p class="other-bakes-note">
-            Baked on selected days. Check each bake for upcoming pickup dates.
+            See the days each bake is usually available.
           </p>
-          <ul class="other-bakes-list">
-            <li
-              class="other-bake"
-              data-preorder-bake
-              data-bake-days="6"
-              data-preview="assets/butter-croissants.webp"
-            >
-              <div class="other-bake-heading">
-                <h3>Butter Croissants</h3>
-                <div class="other-bake-order">
-                  <p class="other-bake-price">GH&#8373; 18.00</p>
-                  <a
-                    class="card-preorder"
-                    href="#preorder"
-                    aria-label="Preorder Butter Croissants"
-                    >Preorder</a
-                  >
-                </div>
-              </div>
-              <p class="bake-schedule">Usually baked: Saturday mornings</p>
-              <p class="other-bake-description">
-                Buttery, flaky croissants, baked in the morning only.
-              </p>
-            </li>
-            <li
-              class="other-bake"
-              data-preorder-bake
-              data-bake-days="4 6"
-              data-preview="assets/banana-bread.webp"
-            >
-              <div class="other-bake-heading">
-                <h3>Banana Bread</h3>
-                <div class="other-bake-order">
-                  <p class="other-bake-price">GH&#8373; 15.00</p>
-                  <a
-                    class="card-preorder"
-                    href="#preorder"
-                    aria-label="Preorder Banana Bread"
-                    >Preorder</a
-                  >
-                </div>
-              </div>
-              <p class="bake-schedule">
-                Usually baked: Thursday &amp; Saturday
-              </p>
-              <p class="other-bake-description">
-                Moist banana bread with a light sweetness. Price shown is for
-                one slice.
-              </p>
-            </li>
-            <li
-              class="other-bake"
-              data-preorder-bake
-              data-bake-days="3 5"
-              data-same-day
-              data-preview="assets/meat-pies.webp"
-            >
-              <div class="other-bake-heading">
-                <h3>Meat Pies</h3>
-                <div class="other-bake-order">
-                  <p class="other-bake-price">GH&#8373; 12.00</p>
-                  <a
-                    class="card-preorder"
-                    href="#preorder"
-                    aria-label="Preorder Meat Pies"
-                    >Preorder</a
-                  >
-                </div>
-              </div>
-              <p class="bake-schedule">Usually baked: Wednesday &amp; Friday</p>
-              <p class="other-bake-description">
-                Short-crust pastry filled with spiced minced meat and
-                vegetables.
-              </p>
-            </li>
-          </ul>
+          <ul class="product-list"></ul>
         </details>
       </section>
 
@@ -340,13 +375,21 @@
           </a>
         </div>
         <dl class="hours-list">
-          <div class="hours-row">
+          <div class="hours-row" data-open-days="1 2 3 4 5">
             <dt>Monday&ndash;Friday</dt>
-            <dd>7am&ndash;5pm</dd>
+            <dd>
+              <time datetime="07:00">7am</time>&ndash;<time datetime="17:00"
+                >5pm</time
+              >
+            </dd>
           </div>
-          <div class="hours-row">
+          <div class="hours-row" data-open-days="6">
             <dt>Saturday</dt>
-            <dd>7am&ndash;2pm</dd>
+            <dd>
+              <time datetime="07:00">7am</time>&ndash;<time datetime="14:00"
+                >2pm</time
+              >
+            </dd>
           </div>
           <div class="hours-row">
             <dt>Sunday</dt>

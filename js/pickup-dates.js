@@ -1,12 +1,4 @@
-const bakeDate = new Intl.DateTimeFormat("en-GH", {
-  timeZone: "Africa/Accra",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
+import { getAccraClock } from "./bakery-schedule.js";
 
 const pickupLabel = new Intl.DateTimeFormat("en-GH", {
   timeZone: "UTC",
@@ -23,26 +15,23 @@ const shortPickupLabel = new Intl.DateTimeFormat("en-GH", {
   month: "short",
 });
 
-export function getPickupDates({ days, sameDay }, now = new Date()) {
-  const parts = Object.fromEntries(
-    bakeDate.formatToParts(now).map(({ type, value }) => [type, Number(value)]),
-  );
-  const day = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+export function getPickupDates({ days, sameDay }, hours, now = new Date()) {
+  const { date: day, minutes } = getAccraClock(now);
   const dates = [];
 
-  // Meat pies bake on weekdays. Leave two hours before the 5 p.m. weekday close.
-  const minutesSinceMidnight = parts.hour * 60 + parts.minute;
+  const today = hours.get(day.getUTCDay());
   if (
     sameDay &&
+    today &&
     days.includes(day.getUTCDay()) &&
-    minutesSinceMidnight + 120 < 17 * 60
+    minutes + 120 < today.closes
   ) {
     dates.push(day.toISOString().slice(0, 10));
   }
 
   for (let daysAhead = 1; daysAhead <= 28; daysAhead += 1) {
     day.setUTCDate(day.getUTCDate() + 1);
-    if (days.includes(day.getUTCDay())) {
+    if (hours.has(day.getUTCDay()) && days.includes(day.getUTCDay())) {
       dates.push(day.toISOString().slice(0, 10));
     }
   }

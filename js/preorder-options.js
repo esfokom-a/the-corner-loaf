@@ -1,8 +1,8 @@
+import { getBakeDays, readBakeryHours } from "./bakery-schedule.js";
 import { formatPickupDate, getPickupDates } from "./pickup-dates.js";
 
-const openDays = [1, 2, 3, 4, 5, 6];
-
 export function setupPreorderOptions(form) {
+  const hours = readBakeryHours(document.querySelector(".hours-list"));
   const menu = document.querySelector("#bakes");
   const picker = form.querySelector(".bake-picker-grid");
   const template = form.querySelector("#bake-option-template");
@@ -32,7 +32,7 @@ export function setupPreorderOptions(form) {
 
     bakes.set(name, {
       input,
-      days: card.dataset.bakeDays?.split(" ").map(Number) ?? openDays,
+      days: getBakeDays(card),
       sameDay: card.hasAttribute("data-same-day"),
     });
   }
@@ -49,7 +49,7 @@ export function setupPreorderOptions(form) {
   function update() {
     const bake = bakes.get(picker.querySelector("input:checked")?.value);
     const previous = pickup.value;
-    const dates = bake ? getPickupDates(bake) : [];
+    const dates = bake ? getPickupDates(bake, hours) : [];
 
     pickup.replaceChildren(
       new Option(bake ? "Choose from all dates" : "Choose a bake first", ""),

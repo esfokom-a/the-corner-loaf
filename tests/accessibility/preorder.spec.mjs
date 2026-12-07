@@ -13,6 +13,7 @@ test("uses future Accra dates and changes options with the selected bake", async
   const picker = page.getByRole("group", { name: "Choose a bake" });
   await expect(picker.locator("img")).toHaveCount(6);
   await expect(picker.getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.getByText("Our other bakes", { exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
   const initialQuantityTop = await quantity.evaluate(
     (field) => field.offsetTop,
@@ -40,7 +41,6 @@ test("uses future Accra dates and changes options with the selected bake", async
   await expect(shortcut).toHaveAttribute("aria-pressed", "true");
   await expect(pickup).toHaveValue("2026-12-08");
 
-  await page.getByText("Our other bakes", { exact: true }).click();
   await page
     .getByRole("link", { name: "Preorder Butter Croissants" })
     .press("Enter");

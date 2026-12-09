@@ -1,49 +1,18 @@
 import { formatPickupDate } from "./pickup-dates.js";
 import { setupPreorderOptions } from "./preorder-options.js";
+import { setupPreorderHistory } from "./preorder-history.js";
+import {
+  getValidationIssue,
+  setupPreorderFieldErrors,
+} from "./preorder-validation.js";
 import {
   clearPreorderDraft,
   loadSessionPreorders,
-  removeSessionPreorder,
   restorePreorderDraft,
   savePreorderDraft,
   saveSessionPreorder,
   updateSessionPreorder,
 } from "./preorder-storage.js";
-
-function getValidationIssue(form, order, dates) {
-  const fields = form.elements;
-  if (!order.bake) {
-    return [
-      form.querySelector('[name="bake"]'),
-      "Choose a bake to see its pickup dates.",
-    ];
-  }
-  if (!order.quantity && !fields.quantity.validity.badInput) {
-    return [fields.quantity, "Enter a quantity or use the + and − buttons."];
-  }
-  if (!fields.quantity.validity.valid) {
-    return [fields.quantity, "Enter a whole quantity from 1 to 99."];
-  }
-  if (!dates.includes(order.pickup)) {
-    return [fields.pickup, "Choose an available pickup date for this bake."];
-  }
-  if (!order.customer) {
-    return [fields.customer, "Enter your name."];
-  }
-  if (!order.contact) {
-    return [fields.contact, "Enter your phone number."];
-  }
-  const phonePattern = order.contact.startsWith("+233")
-    ? /^\+233[1-9]\d{8}$/
-    : /^\+[1-9]\d{7,14}$/;
-  if (!phonePattern.test(order.contact)) {
-    return [
-      fields.contact,
-      "Enter a 10-digit Ghanaian number or an international number with a country code.",
-    ];
-  }
-  return null;
-}
 
 function submitDemoOrder() {
   // Mimic a pending request without transmitting customer information.
@@ -72,23 +41,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const requestList = history.querySelector("ul");
   let pending = false;
   let editingId = null;
-  let invalidField;
-  let previousDescription;
-  const fieldError = document.createElement("p");
-  fieldError.id = "preorder-field-error";
-  fieldError.className = "field-error";
-
-  function clearFieldError() {
-    if (!invalidField) return;
-    invalidField.removeAttribute("aria-invalid");
-    if (previousDescription) {
-      invalidField.setAttribute("aria-describedby", previousDescription);
-    } else {
-      invalidField.removeAttribute("aria-describedby");
-    }
-    invalidField = null;
-    fieldError.remove();
-  }
+  const fieldErrors = setupPreorderFieldErrors();
 
   function showFeedback(message, kind) {
     feedback.dataset.kind = kind;
@@ -100,36 +53,45 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     form.reset();
     updatePickupOptions();
     clearPreorderDraft();
-    clearFieldError();
+    fieldErrors.clear();
     submitButton.textContent = "Request preorder";
     cancelEditButton.hidden = true;
   }
 
-  function renderHistory() {
-    requestList.replaceChildren();
-    for (const preorder of loadSessionPreorders()) {
-      const entry = document.createElement("li");
-      const summary = document.createElement("span");
-      summary.textContent = preorder.summary;
-      entry.append(summary);
-      if (preorder.order) {
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.dataset.action = "edit";
-        edit.dataset.id = preorder.id;
-        edit.textContent = "Edit";
-        entry.append(edit);
+  const renderHistory = setupPreorderHistory({
+    history,
+    requestList,
+    isPending: () => pending,
+    onEdit(saved) {
+      editingId = saved.id;
+      fieldErrors.clear();
+      for (const radio of form.querySelectorAll('[name="bake"]')) {
+        radio.checked = radio.value === saved.order.bake;
       }
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.dataset.action = "remove";
-      remove.dataset.id = preorder.id;
-      remove.textContent = "Remove";
-      entry.append(remove);
-      requestList.append(entry);
-    }
-    history.hidden = requestList.children.length === 0;
-  }
+      updatePickupOptions();
+      fields.quantity.value = saved.order.quantity;
+      fields.pickup.value = saved.order.pickup;
+      fields.customer.value = saved.order.customer;
+      fields.contact.value = saved.order.contact;
+      fields.pickup.dispatchEvent(new Event("input", { bubbles: true }));
+      submitButton.textContent = "Save changes";
+      cancelEditButton.hidden = false;
+      showFeedback(`Editing: ${saved.summary}`, "pending");
+    },
+    onRemove(removed, id) {
+      if (!removed) {
+        showFeedback(
+          "We couldn’t remove this preorder. Please try again.",
+          "error",
+        );
+        return;
+      }
+      if (editingId === id) resetPreorderForm();
+      renderHistory();
+      if (editingId !== null) savePreorderDraft(form, editingId);
+      showFeedback("Preorder selection removed.", "success");
+    },
+  });
 
   renderHistory();
   editingId = restorePreorderDraft(form, updatePickupOptions);
@@ -146,53 +108,6 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   } else {
     editingId = null;
   }
-
-  requestList.addEventListener("click", ({ target }) => {
-    if (pending) return;
-    const button = target.closest("button[data-action]");
-    if (!button) return;
-    const id = button.dataset.id;
-    if (button.dataset.action === "remove") {
-      if (!removeSessionPreorder(id)) {
-        showFeedback(
-          "We couldn’t remove this preorder. Please try again.",
-          "error",
-        );
-        return;
-      }
-      const row = button.closest("li");
-      const rowIndex = Array.from(requestList.children).indexOf(row);
-      const shouldRestoreFocus = document.activeElement === button;
-      if (editingId === id) resetPreorderForm();
-      renderHistory();
-      if (shouldRestoreFocus) {
-        const nextRow =
-          requestList.children[rowIndex] ?? requestList.lastElementChild;
-        const nextControl = nextRow?.querySelector('[data-action="remove"]');
-        (nextControl ?? submitButton).focus();
-      }
-      if (editingId !== null) savePreorderDraft(form, editingId);
-      showFeedback("Preorder selection removed.", "success");
-      return;
-    }
-
-    const saved = loadSessionPreorders().find((item) => item.id === id);
-    if (!saved?.order) return;
-    editingId = id;
-    clearFieldError();
-    for (const radio of form.querySelectorAll('[name="bake"]')) {
-      radio.checked = radio.value === saved.order.bake;
-    }
-    updatePickupOptions();
-    fields.quantity.value = saved.order.quantity;
-    fields.pickup.value = saved.order.pickup;
-    fields.customer.value = saved.order.customer;
-    fields.contact.value = saved.order.contact;
-    fields.pickup.dispatchEvent(new Event("input", { bubbles: true }));
-    submitButton.textContent = "Save changes";
-    cancelEditButton.hidden = false;
-    showFeedback(`Editing: ${saved.summary}`, "pending");
-  });
 
   cancelEditButton.addEventListener("click", () => {
     resetPreorderForm();
@@ -213,7 +128,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   }
 
   form.addEventListener("input", ({ target }) => {
-    if (invalidField && target.name === invalidField.name) clearFieldError();
+    fieldErrors.clearIfMatching(target.name);
     savePreorderDraft(form, editingId);
   });
 
@@ -231,20 +146,11 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       .replace(/^0([1-9]\d{8})$/, "+233$1");
     const dates = updatePickupOptions();
     const issue = getValidationIssue(form, order, dates);
-    clearFieldError();
+    fieldErrors.clear();
     if (issue) {
       const [field, message] = issue;
-      invalidField = field;
-      previousDescription = field.getAttribute("aria-describedby");
-      field.setAttribute("aria-invalid", "true");
-      field.setAttribute(
-        "aria-describedby",
-        [fieldError.id, previousDescription].filter(Boolean).join(" "),
-      );
-      fieldError.textContent = message;
-      field.closest(".preorder-field").append(fieldError);
+      fieldErrors.show(field, message);
       showFeedback("", "");
-      field.focus();
       return;
     }
 

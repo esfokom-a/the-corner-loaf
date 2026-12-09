@@ -2,26 +2,19 @@
 
 ## What I found
 
-I checked the local site at `127.0.0.1:5500` in Chromium at 1280 px desktop width and 390 px phone width. I checked the browser Console during the interactions below.
+I checked the EE03 site in Chromium at desktop and phone widths and watched the browser Console while trying the interactions.
 
-| Control | What I did or checked | What happened | Console |
-| :-- | :-- | :-- | :-- |
-| EE03 baseline preorder links | Clicked a product's Preorder link in the baseline described in [PR #23](https://github.com/esfokom-a/the-corner-loaf/pull/23). | The link left the site for WhatsApp; there was no on-page preorder form. | No errors were found. |
-| Skip link | Pressed Tab, then Enter. | The skip link received focus first and moved focus to the main content. | No errors. |
-| Mobile navigation | Opened the menu, chose **Menu today**, then reopened it and chose the X. | The menu opened; choosing Menu today moved to the menu section and closed it. The X also closed it. | No errors. |
-| Desktop navigation | Chose **Menu today**, **Location & hours**, **Preorder FAQs**, **About Marcus** and **Contact**. | Each link reached its page section. The **Opening hours** link reached the weekly schedule. | No errors. |
-| Product descriptions | Opened and closed **Read more** on each of the three staple bakes. | Each description appeared when opened and was hidden when closed. | No errors. |
-| Other bakes | Opened and closed **Our other bakes**. | The section showed three scheduled bakes and closed again. | No errors. |
-| FAQs | Opened and closed each of the four questions. | Each answer appeared and could be hidden again. | No errors. |
-| Footer links | Inspected the WhatsApp and email targets, then requested the WhatsApp and Maps URLs without sending a message. | WhatsApp redirected to its send page. Maps loaded a search for 17 Boundary Road, East Legon, Accra. The email link uses the bakery's confirmed address. | No page errors during the browser checks. |
-
-Every in-page link I checked had a matching target. I did not submit the preorder form during this separate site-control check.
-
-The first table row records the EE03 baseline preorder check. The remaining rows are my checks of the current site after the JavaScript work.
-
-I also inspected registered listeners in Chromium's DevTools Protocol. The mobile menu link, navigation container and product-detail summaries had no JavaScript listeners. That matches how they work: the menu uses anchor targets and CSS, while the details use native HTML behavior. The `#bakes` section has one click listener for the menu's Preorder links; it handles links through delegation.
+| What I checked in the EE03 site | What I found |
+| :-- | :-- |
+| How did the preorder links work? | A product's Preorder link opened WhatsApp. There was no preorder form on the site. |
+| What made the menu and page controls work? | The page had no site JavaScript. Navigation used links, and the menu details and FAQs used built-in browser behavior. |
+| Did the controls I tried produce errors? | No Console errors appeared. The FAQs and bake details opened with a click and with Enter. |
+| What happened after I clicked a preorder link? | The browser followed the link to WhatsApp; the action did not stay on the site. |
+| What did the customer see on the page? | The opening message always said "Open today" and "Until 5 p.m.", while the posted hours showed an earlier Saturday closing time and Sunday closed. There was no on-page preorder feedback. |
 
 ## Preorder form checks
+
+When a customer submits the form, the code reads the current field values, prevents the browser from navigating away, and checks the order details and pickup date. The chosen bake controls which pickup dates are offered. Menu preorder links share a click handler on the `#bakes` section; the handler identifies the link that was actually clicked and selects that bake. I checked more than the first link: after selecting Sourdough Loaf, I selected Butter Croissants and confirmed that Butter Croissants became selected and showed its own pickup dates. This checks that clicking another bake link selects that bake, too.
 
 The evidence is in the [preorder browser tests](../tests/accessibility/preorder.spec.mjs) and the [success-and-reset test](../tests/accessibility/preorder-reset.spec.mjs). The tests fix the clock to Accra time so the pickup results are repeatable. With the date set to 7 December 2026, Sourdough Loaf offered 8 December, Butter Croissants offered 12 December, Banana Bread offered 10 December and Meat Pies offered 9 December. The cutoff test offered same-day meat pies at 2:59 p.m. Accra time, then rejected that date after the clock advanced to 3 p.m.
 

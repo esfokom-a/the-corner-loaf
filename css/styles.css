@@ -12,6 +12,8 @@
   --color-border: #d8c5b2;
   --color-faq-background: #f7f3ed;
   --color-about-background: #f3e7d9;
+  --color-visit-background: #245d43;
+  --color-visit-divider: #8bb39d;
   --color-footer-background: var(--color-accent);
   --color-footer-text: var(--color-page);
   --color-footer-highlight: #fff;
@@ -208,13 +210,23 @@ section {
 .about-portrait {
   align-self: end;
   justify-self: center;
-  inline-size: min(100%, 15rem);
+  inline-size: min(100%, 24rem);
 }
 
 .about-portrait img {
   display: block;
   inline-size: 100%;
   block-size: auto;
+}
+
+@media (width < 48rem) {
+  .about-content {
+    text-align: center;
+  }
+
+  .about-copy {
+    margin-inline: auto;
+  }
 }
 
 @media (min-width: 48rem) {

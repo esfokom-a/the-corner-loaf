@@ -35,32 +35,69 @@
   justify-self: start;
 }
 
-.visit-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-  padding: var(--space-24);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-sage);
+.visit-section {
+  padding-block: var(--space-full-width-section);
+  background: var(--color-visit-background);
+  color: var(--color-surface);
+  overflow-wrap: anywhere;
 }
+
+.visit-section :focus-visible {
+  outline-color: var(--color-surface);
+}
+
+.visit-heading {
+  font-size: var(--text-feature-heading);
+}
+
+.visit-intro {
+  margin-block-end: var(--space-32);
+  text-align: center;
+}
+
+.visit-intro .eyebrow {
+  color: inherit;
+}
+
+.visit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+  max-inline-size: 52rem;
+}
+
+.visit-address {
+  text-align: center;
+}
+
 .visit-address address {
-  margin-top: var(--space-12);
+  margin-block-start: var(--space-8);
 }
+
 .directions-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-8);
   min-height: 2.75rem;
-  margin-top: var(--space-12);
+  margin-block-start: var(--space-16);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-visit-background);
   font-weight: 700;
+  text-decoration: none;
+}
+
+.directions-link:hover {
+  background: var(--color-warm);
 }
 .directions-link .icon {
   width: 1.125rem;
   height: 1.125rem;
 }
 .hours-list {
-  margin: 0;
+  margin: var(--space-8) 0 0;
   container-type: inline-size;
 }
 .hours-row {
@@ -69,7 +106,7 @@
   align-items: center;
   gap: var(--space-16);
   padding: var(--space-12) 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-visit-divider);
 }
 .hours-row dd {
   margin: 0;
@@ -98,13 +135,12 @@
     margin-left: auto;
   }
 
-  .visit-panel {
-    flex-direction: row;
-    justify-content: space-between;
+  .visit-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-48);
   }
-  .visit-address,
-  .hours-list {
-    flex: 1;
+
+  .visit-address {
+    text-align: start;
   }
 }

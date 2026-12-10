@@ -14,10 +14,10 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap"
       rel="stylesheet"
     />
-    <link href="css/styles.css?v=full-width-sections" rel="stylesheet" />
+    <link href="css/styles.css?v=visit-and-about" rel="stylesheet" />
     <link href="css/header-footer.css?v=full-width-footer" rel="stylesheet" />
     <link href="css/bakes.css?v=ee04-bake-schedule" rel="stylesheet" />
-    <link href="css/visit.css?v=ee04-hours-reflow" rel="stylesheet" />
+    <link href="css/visit.css?v=full-width-visit" rel="stylesheet" />
     <link
       href="css/preorder-contact.css?v=faq-shared-styles"
       rel="stylesheet"
@@ -358,47 +358,55 @@
 
       <section
         id="visit"
-        class="container visit-panel section"
+        class="visit-section section"
         aria-labelledby="visit-heading"
         tabindex="-1"
       >
-        <div class="visit-address">
+        <header class="container visit-intro">
           <p class="eyebrow">Location &amp; hours</p>
-          <h2 id="visit-heading">Visit the bakery</h2>
-          <address>17 Boundary Road<br />East Legon, Accra</address>
-          <a
-            class="directions-link"
-            href="https://www.google.com/maps/search/?api=1&amp;query=17%20Boundary%20Road%2C%20East%20Legon%2C%20Accra"
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
-              <circle cx="12" cy="10" r="2.5" />
-            </svg>
-            Get directions
-          </a>
+          <h2 id="visit-heading" class="visit-heading">Visit the bakery</h2>
+        </header>
+        <div class="container visit-layout">
+          <div class="visit-address">
+            <h3>Address</h3>
+            <address>17 Boundary Road<br />East Legon, Accra</address>
+            <a
+              class="directions-link"
+              href="https://www.google.com/maps/search/?api=1&amp;query=17%20Boundary%20Road%2C%20East%20Legon%2C%20Accra"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              Get directions
+            </a>
+          </div>
+          <div>
+            <h3>Opening hours</h3>
+            <dl class="hours-list">
+              <div class="hours-row" data-open-days="1 2 3 4 5">
+                <dt>Monday&ndash;Friday</dt>
+                <dd>
+                  <time datetime="07:00">7am</time>&ndash;<time datetime="17:00"
+                    >5pm</time
+                  >
+                </dd>
+              </div>
+              <div class="hours-row" data-open-days="6">
+                <dt>Saturday</dt>
+                <dd>
+                  <time datetime="07:00">7am</time>&ndash;<time datetime="14:00"
+                    >2pm</time
+                  >
+                </dd>
+              </div>
+              <div class="hours-row">
+                <dt>Sunday</dt>
+                <dd>Closed</dd>
+              </div>
+            </dl>
+          </div>
         </div>
-        <dl class="hours-list">
-          <div class="hours-row" data-open-days="1 2 3 4 5">
-            <dt>Monday&ndash;Friday</dt>
-            <dd>
-              <time datetime="07:00">7am</time>&ndash;<time datetime="17:00"
-                >5pm</time
-              >
-            </dd>
-          </div>
-          <div class="hours-row" data-open-days="6">
-            <dt>Saturday</dt>
-            <dd>
-              <time datetime="07:00">7am</time>&ndash;<time datetime="14:00"
-                >2pm</time
-              >
-            </dd>
-          </div>
-          <div class="hours-row">
-            <dt>Sunday</dt>
-            <dd>Closed</dd>
-          </div>
-        </dl>
       </section>
 
       <section

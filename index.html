@@ -18,10 +18,7 @@
     <link href="css/header-footer.css?v=ee03-footer-icons" rel="stylesheet" />
     <link href="css/bakes.css?v=ee04-bake-schedule" rel="stylesheet" />
     <link href="css/visit.css?v=ee04-hours-reflow" rel="stylesheet" />
-    <link
-      href="css/preorder-contact.css?v=ee04-preorder-reflow"
-      rel="stylesheet"
-    />
+    <link href="css/preorder-contact.css?v=faq-refresh" rel="stylesheet" />
     <link href="css/preorder-picker.css?v=ee04-photo-cards" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -74,8 +71,11 @@
       </nav>
     </header>
 
-    <main id="main" class="container" tabindex="-1">
-      <section class="opening-panel" aria-labelledby="opening-heading">
+    <main id="main" tabindex="-1">
+      <section
+        class="container opening-panel"
+        aria-labelledby="opening-heading"
+      >
         <span class="status-dot" aria-hidden="true"></span>
         <div aria-live="polite" aria-atomic="true">
           <h2 id="opening-heading">Bakery hours</h2>
@@ -89,7 +89,7 @@
       <section
         tabindex="-1"
         id="bakes"
-        class="section"
+        class="container section"
         aria-labelledby="bakes-heading"
       >
         <div class="section-heading">
@@ -355,7 +355,7 @@
 
       <section
         id="visit"
-        class="visit-panel section"
+        class="container visit-panel section"
         aria-labelledby="visit-heading"
         tabindex="-1"
       >
@@ -401,7 +401,7 @@
       <section
         tabindex="-1"
         id="preorder"
-        class="section preorder-panel"
+        class="container section preorder-panel"
         aria-labelledby="preorder-heading"
       >
         <div class="section-heading">
@@ -538,19 +538,16 @@
       <section
         tabindex="-1"
         id="faq"
-        class="section"
+        class="section faq-section"
         aria-labelledby="faq-heading"
       >
-        <div class="section-heading">
-          <p class="eyebrow">A few things to know</p>
-          <h2 id="faq-heading">Preorder questions</h2>
-          <p class="section-description">
-            Planning ahead? Here's how collection and ordering work.
-          </p>
-        </div>
+        <h2 id="faq-heading" class="faq-heading">Preorder questions</h2>
         <div class="faq-list">
           <details class="faq-item">
-            <summary>How far in advance do I need to order?</summary>
+            <summary>
+              How far in advance do I need to order?
+              <span class="faq-indicator" aria-hidden="true"></span>
+            </summary>
             <div class="faq-body">
               <p>
                 Most bakes need at least one day's notice. Butter croissants are
@@ -562,7 +559,10 @@
             </div>
           </details>
           <details class="faq-item">
-            <summary>How do I collect my order?</summary>
+            <summary>
+              How do I collect my order?
+              <span class="faq-indicator" aria-hidden="true"></span>
+            </summary>
             <div class="faq-body">
               <p>
                 Come to the bakery at your agreed collection time. We will have
@@ -573,7 +573,10 @@
             </div>
           </details>
           <details class="faq-item">
-            <summary>Can I cancel or change my order?</summary>
+            <summary>
+              Can I cancel or change my order?
+              <span class="faq-indicator" aria-hidden="true"></span>
+            </summary>
             <div class="faq-body">
               <p>
                 Yes, but please let us know as early as possible. If we have
@@ -584,7 +587,10 @@
             </div>
           </details>
           <details class="faq-item">
-            <summary>Do you deliver?</summary>
+            <summary>
+              Do you deliver?
+              <span class="faq-indicator" aria-hidden="true"></span>
+            </summary>
             <div class="faq-body">
               <p>
                 We do not currently offer delivery. All orders must be collected
@@ -600,7 +606,7 @@
       <section
         tabindex="-1"
         id="about"
-        class="section about-section"
+        class="container section about-section"
         aria-labelledby="about-heading"
       >
         <div class="about-content">

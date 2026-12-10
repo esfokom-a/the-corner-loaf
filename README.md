@@ -11,7 +11,9 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 - `assets/` holds the food photos, including the 176 px WebP variants used by `srcset`, plus the favicon and WhatsApp icon.
 - `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle validation, pickup dates, and session storage.
 
-Fraunces uses Google Fonts’ `display=swap` setting. Headings render in Georgia or the browser’s serif fallback while the web font loads.
+## Typography
+
+Section headings use Fraunces at weight 600. Google Fonts uses `display=swap`, so headings render in Georgia or the browser’s serif fallback while the web font loads. Preorder questions and Meet Marcus share the `--text-feature-heading` size in `css/styles.css`, which scales from `1.75rem` on narrow screens to `3.25rem` on wide screens. FAQ rows use bold Arial, and the answers and body copy use regular Arial.
 
 ## Stylesheet caching
 

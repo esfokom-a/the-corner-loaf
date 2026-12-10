@@ -10,11 +10,12 @@
   --color-text: #38271e;
   --color-muted: #6e584b;
   --color-border: #d8c5b2;
+  --color-faq-background: #f7f3ed;
+  --color-about-background: #f3e7d9;
   --color-footer-background: var(--color-accent);
   --color-footer-text: var(--color-page);
   --color-footer-highlight: #fff;
-  --color-footer-border: var(--color-warm);
-  --color-footer-divider: var(--color-footer-highlight);
+  --color-footer-divider: var(--color-warm);
   --color-open: #35613f;
   --color-closed: #9b1c1c;
   --color-whatsapp: #0d7038;
@@ -27,6 +28,7 @@
   --text-body: 1rem;
   --text-item: 1.125rem;
   --text-section: 1.5rem;
+  --text-feature-heading: clamp(1.75rem, 4vw, 3.25rem);
   --text-title: 2.5rem;
 
   --leading-body: 1.5;
@@ -40,6 +42,7 @@
   --space-24: 1.5rem;
   --space-32: 2rem;
   --space-48: 3rem;
+  --space-full-width-section: clamp(var(--space-32), 5vw, 3.5rem);
 
   --page-gutter: var(--space-16);
 
@@ -182,13 +185,19 @@ section {
 }
 
 .about-section {
+  background: var(--color-about-background);
+  overflow-wrap: anywhere;
+}
+
+.about-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-16);
-  padding: var(--space-24) var(--space-24) 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-warm);
+  gap: var(--space-24);
+  padding-block-start: var(--space-full-width-section);
+}
+
+.about-heading {
+  font-size: var(--text-feature-heading);
 }
 
 .about-copy {
@@ -198,7 +207,7 @@ section {
 
 .about-portrait {
   align-self: end;
-  justify-self: end;
+  justify-self: center;
   inline-size: min(100%, 15rem);
 }
 
@@ -217,18 +226,18 @@ section {
     margin-top: var(--space-48);
   }
 
-  .about-section {
+  .about-layout {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--space-24);
-    padding: var(--space-32) var(--space-32) 0;
+    gap: var(--space-32);
   }
 
   .about-content {
     align-self: center;
-    padding-block-end: var(--space-32);
+    padding-block-end: var(--space-full-width-section);
   }
 
   .about-portrait {
+    justify-self: end;
     inline-size: min(100%, 22rem);
   }
 }

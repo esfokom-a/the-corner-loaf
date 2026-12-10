@@ -14,11 +14,14 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap"
       rel="stylesheet"
     />
-    <link href="css/styles.css?v=ee04-closed-color" rel="stylesheet" />
-    <link href="css/header-footer.css?v=ee03-footer-icons" rel="stylesheet" />
+    <link href="css/styles.css?v=full-width-sections" rel="stylesheet" />
+    <link href="css/header-footer.css?v=full-width-footer" rel="stylesheet" />
     <link href="css/bakes.css?v=ee04-bake-schedule" rel="stylesheet" />
     <link href="css/visit.css?v=ee04-hours-reflow" rel="stylesheet" />
-    <link href="css/preorder-contact.css?v=faq-refresh" rel="stylesheet" />
+    <link
+      href="css/preorder-contact.css?v=faq-shared-styles"
+      rel="stylesheet"
+    />
     <link href="css/preorder-picker.css?v=ee04-photo-cards" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -606,42 +609,45 @@
       <section
         tabindex="-1"
         id="about"
-        class="container section about-section"
+        class="about-section"
         aria-labelledby="about-heading"
       >
-        <div class="about-content">
-          <p class="eyebrow">A small bakery. A familiar face.</p>
-          <h2 id="about-heading">Meet Marcus</h2>
-          <p class="about-copy">
-            Marcus started The Corner Loaf after years of baking at home for
-            friends and family. What started as a hobby turned into a proper
-            small bakery when demand grew too much to keep up with.
-          </p>
-          <p class="about-copy">
-            Everything is made by hand in small batches. No mass production, no
-            shortcuts. Just bread, pastries and a neighbourhood shop to stop by.
-          </p>
+        <div class="container about-layout">
+          <div class="about-content">
+            <p class="eyebrow">A small bakery. A familiar face.</p>
+            <h2 id="about-heading" class="about-heading">Meet Marcus</h2>
+            <p class="about-copy">
+              Marcus started The Corner Loaf after years of baking at home for
+              friends and family. What started as a hobby turned into a proper
+              small bakery when demand grew too much to keep up with.
+            </p>
+            <p class="about-copy">
+              Everything is made by hand in small batches. No mass production,
+              no shortcuts. Just bread, pastries and a neighbourhood shop to
+              stop by.
+            </p>
+          </div>
+          <picture class="about-portrait">
+            <source
+              media="(min-width: 48rem)"
+              srcset="assets/marcus.webp"
+              width="1120"
+              height="1120"
+            />
+            <img
+              src="assets/marcus-small.webp"
+              width="640"
+              height="640"
+              alt="Marcus, the baker at The Corner Loaf, wearing an apron"
+              loading="lazy"
+            />
+          </picture>
         </div>
-        <picture class="about-portrait">
-          <source
-            media="(min-width: 48rem)"
-            srcset="assets/marcus.webp"
-            width="1120"
-            height="1120"
-          />
-          <img
-            src="assets/marcus-small.webp"
-            width="640"
-            height="640"
-            alt="Marcus, the baker at The Corner Loaf, wearing an apron"
-            loading="lazy"
-          />
-        </picture>
       </section>
     </main>
 
-    <footer class="site-footer container">
-      <div class="footer-grid">
+    <footer class="site-footer">
+      <div class="container footer-grid">
         <section
           class="footer-section footer-brand"
           aria-labelledby="footer-brand-heading"
@@ -727,7 +733,7 @@
         </section>
       </div>
 
-      <div class="footer-bottom">
+      <div class="container footer-bottom">
         <p>&copy; 2026 The Corner Loaf · Handmade in Accra.</p>
         <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </div>

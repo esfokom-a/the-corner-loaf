@@ -1,4 +1,4 @@
-export function getValidationIssue(form, order, dates) {
+export function getValidationIssue(form, order, { dates, times }) {
   const fields = form.elements;
   if (!order.bake) {
     return [
@@ -13,7 +13,19 @@ export function getValidationIssue(form, order, dates) {
     return [fields.quantity, "Enter a whole quantity from 1 to 99."];
   }
   if (!dates.includes(order.pickup)) {
-    return [fields.pickup, "Choose an available pickup date for this bake."];
+    const dateButton = form.querySelector("#preorder-pickup-button");
+    return [
+      dateButton.disabled
+        ? form.querySelector('[name="bake"]:checked')
+        : dateButton,
+      "Choose an available pickup date for this bake.",
+    ];
+  }
+  if (!times.includes(order.pickupTime)) {
+    return [
+      fields.pickupTime,
+      "Choose an available pickup time for this date.",
+    ];
   }
   if (!order.customer) return [fields.customer, "Enter your name."];
   if (!order.contact) return [fields.contact, "Enter your phone number."];
@@ -63,7 +75,15 @@ export function setupPreorderFieldErrors() {
   }
 
   function clearIfMatching(fieldName) {
-    if (invalidField && fieldName === invalidField.name) clear();
+    if (!invalidField) return;
+    if (
+      fieldName === invalidField.name ||
+      (["pickup", "bake"].includes(fieldName) &&
+        ["preorder-pickup-button", "preorder-pickup-time"].includes(
+          invalidField.id,
+        ))
+    )
+      clear();
   }
 
   return { clear, clearIfMatching, show };

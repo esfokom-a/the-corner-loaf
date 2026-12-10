@@ -1,4 +1,4 @@
-import { formatPickupDate } from "./pickup-dates.js";
+import { formatPickupDate, formatPickupTime } from "./pickup-dates.js";
 import { setupPreorderOptions } from "./preorder-options.js";
 import { setupPreorderHistory } from "./preorder-history.js";
 import {
@@ -68,12 +68,15 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       for (const radio of form.querySelectorAll('[name="bake"]')) {
         radio.checked = radio.value === saved.order.bake;
       }
-      updatePickupOptions();
       fields.quantity.value = saved.order.quantity;
       fields.pickup.value = saved.order.pickup;
+      const { times } = updatePickupOptions();
+      fields.pickupTime.value = times.includes(saved.order.pickupTime)
+        ? saved.order.pickupTime
+        : "";
       fields.customer.value = saved.order.customer;
       fields.contact.value = saved.order.contact;
-      fields.pickup.dispatchEvent(new Event("input", { bubbles: true }));
+      savePreorderDraft(form, editingId);
       submitButton.textContent = "Save changes";
       cancelEditButton.hidden = false;
       showFeedback(`Editing: ${saved.summary}`, "pending");
@@ -144,8 +147,8 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     order.contact = order.contact
       .replace(/[\s().-]/g, "")
       .replace(/^0([1-9]\d{8})$/, "+233$1");
-    const dates = updatePickupOptions();
-    const issue = getValidationIssue(form, order, dates);
+    const availability = updatePickupOptions();
+    const issue = getValidationIssue(form, order, availability);
     fieldErrors.clear();
     if (issue) {
       const [field, message] = issue;
@@ -162,7 +165,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
     try {
       await submitOrder(order);
-      const summary = `${order.quantity} × ${order.bake} · ${formatPickupDate(order.pickup)}`;
+      const summary = `${order.quantity} × ${order.bake} · ${formatPickupDate(order.pickup)} at ${formatPickupTime(order.pickupTime)} (Accra time)`;
       const saved =
         editingId === null
           ? saveSessionPreorder(order, summary)

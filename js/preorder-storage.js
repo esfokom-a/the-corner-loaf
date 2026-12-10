@@ -25,6 +25,7 @@ export function savePreorderDraft(form, editingId = null) {
     bake: form.querySelector('[name="bake"]:checked')?.value ?? "",
     quantity: fields.quantity.value,
     pickup: fields.pickup.value,
+    pickupTime: fields.pickupTime.value,
     customer: fields.customer.value,
     contact: fields.contact.value,
     editingId,
@@ -41,14 +42,15 @@ export function restorePreorderDraft(form, updatePickupOptions) {
       radio.checked = radio.value === draft.bake;
     }
   }
-  const dates = updatePickupOptions();
   if (typeof draft.quantity === "string" && draft.quantity) {
     fields.quantity.value = draft.quantity;
   }
-  if (typeof draft.pickup === "string" && dates.includes(draft.pickup)) {
+  if (typeof draft.pickup === "string") {
     fields.pickup.value = draft.pickup;
-    fields.pickup.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  const { times } = updatePickupOptions();
+  if (times.includes(draft.pickupTime))
+    fields.pickupTime.value = draft.pickupTime;
   if (typeof draft.customer === "string")
     fields.customer.value = draft.customer;
   if (typeof draft.contact === "string") fields.contact.value = draft.contact;

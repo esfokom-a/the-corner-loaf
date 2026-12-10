@@ -8,11 +8,11 @@ const pickupLabel = new Intl.DateTimeFormat("en-GH", {
   year: "numeric",
 });
 
-const shortPickupLabel = new Intl.DateTimeFormat("en-GH", {
+const pickupTimeLabel = new Intl.DateTimeFormat("en-GH", {
   timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
 });
 
 export function getPickupDates({ days, sameDay }, hours, now = new Date()) {
@@ -40,8 +40,25 @@ export function getPickupDates({ days, sameDay }, hours, now = new Date()) {
   return dates;
 }
 
-export function formatPickupDate(date, { short = false } = {}) {
-  return (short ? shortPickupLabel : pickupLabel).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+export function getPickupTimes(date, hours, now = new Date()) {
+  if (!date) return [];
+  const { date: today, minutes } = getAccraClock(now);
+  const day = new Date(`${date}T00:00:00Z`);
+  const range = hours.get(day.getUTCDay());
+  if (!range) return [];
+
+  const times = [];
+  for (let slot = range.opens; slot < range.closes; slot += 30) {
+    if (day.getTime() === today.getTime() && slot <= minutes) continue;
+    times.push(new Date(slot * 60_000).toISOString().slice(11, 16));
+  }
+  return times;
+}
+
+export function formatPickupDate(date) {
+  return pickupLabel.format(new Date(`${date}T00:00:00Z`));
+}
+
+export function formatPickupTime(time) {
+  return pickupTimeLabel.format(new Date(`1970-01-01T${time}:00Z`));
 }

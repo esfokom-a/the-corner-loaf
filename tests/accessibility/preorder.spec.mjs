@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { choosePickup, pickupCalendar } from "./preorder-controls.mjs";
 
 const mondayInAccra = new Date("2026-12-07T00:05:00Z");
 
@@ -8,7 +9,9 @@ test("uses future Accra dates and changes options with the selected bake", async
 }) => {
   await page.clock.setFixedTime(mondayInAccra);
   await page.goto("/");
-  const pickup = page.getByRole("combobox", { name: "Pickup date" });
+  const pickup = page.getByRole("button", { name: /^Pickup date/ });
+  const calendar = pickupCalendar(page);
+  const time = page.getByLabel("Pickup time");
   const quantity = page.getByRole("spinbutton", { name: "Quantity" });
   const picker = page.getByRole("group", { name: "Choose a bake" });
   await expect(picker.locator("img")).toHaveCount(6);
@@ -31,15 +34,19 @@ test("uses future Accra dates and changes options with the selected bake", async
   expect(await pickup.evaluate((field) => field.offsetTop)).toBe(
     initialPickupTop,
   );
-  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
-    "value",
-    "2026-12-08",
-  );
-  await expect(pickup.locator('option[value="2026-12-13"]')).toHaveCount(0);
-  const shortcut = page.getByRole("button", { name: /Tue, 8 Dec/ });
-  await shortcut.click();
-  await expect(shortcut).toHaveAttribute("aria-pressed", "true");
-  await expect(pickup).toHaveValue("2026-12-08");
+  await expect(time).toBeDisabled();
+  await pickup.press("Enter");
+  const firstDate = calendar.locator('button[value="2026-12-08"]');
+  await expect(firstDate).toBeFocused();
+  await expect(calendar.locator('button[value="2026-12-13"]')).toBeDisabled();
+  await firstDate.press("ArrowRight");
+  await expect(calendar.locator('button[value="2026-12-11"]')).toBeFocused();
+  await firstDate.press("Enter");
+  await expect(pickup).toContainText("8 December 2026");
+  await expect(pickup).toBeFocused();
+  await expect(time.locator('option[value="07:00"]')).toHaveCount(1);
+  await expect(time.locator('option[value="17:00"]')).toHaveCount(0);
+  await time.selectOption("09:00");
 
   await page
     .getByRole("link", { name: "Preorder Butter Croissants" })
@@ -47,12 +54,20 @@ test("uses future Accra dates and changes options with the selected bake", async
   await expect(
     page.getByRole("radio", { name: "Butter Croissants" }),
   ).toBeChecked();
-  await expect(pickup).toHaveValue("");
-  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
-    "value",
-    "2026-12-12",
-  );
-  await expect(pickup.locator('option[value="2026-12-10"]')).toHaveCount(0);
+  await expect(pickup).toContainText("Select a date");
+  await expect(time).toBeDisabled();
+  await pickup.click();
+  await expect(calendar.locator('button[value="2026-12-12"]')).toBeFocused();
+  await expect(calendar.locator('button[value="2026-12-10"]')).toBeDisabled();
+  await calendar.getByRole("button", { name: "Next month" }).click();
+  await expect(calendar.locator(".pickup-month")).toHaveText("January 2027");
+  await expect(calendar.locator('button[value="2027-01-02"]')).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(pickup).toBeFocused();
+  await expect(calendar).toBeHidden();
+  await choosePickup(page, "2026-12-12", "10:30");
+  await expect(time.locator('option[value="13:30"]')).toHaveCount(1);
+  await expect(time.locator('option[value="14:00"]')).toHaveCount(0);
   await expect(picker.locator(".bake-option-caption")).toHaveText([
     "Sourdough Loaf",
     "Whole Wheat Loaf",
@@ -63,15 +78,11 @@ test("uses future Accra dates and changes options with the selected bake", async
   ]);
 
   await page.getByRole("radio", { name: "Banana Bread" }).press("Space");
-  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
-    "value",
-    "2026-12-10",
+  await expect(page.locator("#preorder-next")).toContainText(
+    "10 December 2026",
   );
   await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
-  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
-    "value",
-    "2026-12-09",
-  );
+  await expect(page.locator("#preorder-next")).toContainText("9 December 2026");
 });
 
 test.use({ timezoneId: "America/Los_Angeles" });
@@ -81,25 +92,23 @@ test("offers same-day meat pies before the Accra cutoff and keeps croissants adv
 }) => {
   await page.clock.setFixedTime(new Date("2026-12-11T14:59:00Z"));
   await page.goto("/");
-  const pickup = page.getByRole("combobox", { name: "Pickup date" });
+  const pickup = page.getByRole("button", { name: /^Pickup date/ });
   await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
-  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
-    "value",
-    "2026-12-11",
-  );
-  await pickup.selectOption("2026-12-11");
+  await choosePickup(page, "2026-12-11", "15:00");
+  await expect(
+    page.getByLabel("Pickup time").locator('option[value="14:30"]'),
+  ).toHaveCount(0);
   await page.clock.setFixedTime(new Date("2026-12-11T15:00:00Z"));
   await page.getByRole("button", { name: "Request preorder" }).click();
-  await expect(pickup.locator('option[value="2026-12-11"]')).toHaveCount(0);
+  await expect(pickup).toContainText("Select a date");
   await expect(page.locator(".field-error")).toHaveText(
     "Choose an available pickup date for this bake.",
   );
 
   await page.clock.setFixedTime(new Date("2026-12-12T00:05:00Z"));
   await page.getByRole("radio", { name: "Butter Croissants" }).press("Space");
-  await expect(pickup.locator("option").nth(1)).toHaveAttribute(
-    "value",
-    "2026-12-19",
+  await expect(page.locator("#preorder-next")).toContainText(
+    "19 December 2026",
   );
 });
 
@@ -133,19 +142,18 @@ test("refreshes a selected pickup at the Accra cutoff without submitting", async
   await page.clock.pauseAt(new Date("2026-12-11T14:58:00Z"));
   await page.goto("/");
 
-  const pickup = page.getByRole("combobox", { name: "Pickup date" });
+  const pickup = page.getByRole("button", { name: /^Pickup date/ });
   const nextDate = page.locator("#preorder-next");
-  const sameDayShortcut = page.locator(
-    '.pickup-shortcuts button[value="2026-12-11"]',
-  );
+  const time = page.getByLabel("Pickup time");
   await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
-  await sameDayShortcut.press("Enter");
-  await expect(pickup).toHaveValue("2026-12-11");
+  await choosePickup(page, "2026-12-11", "15:00");
+  await time.focus();
+  await expect(pickup).toContainText("11 December 2026");
   await page.clock.runFor(60_000);
-  await expect(sameDayShortcut).toBeFocused();
+  await expect(time).toBeFocused();
   await page.clock.runFor(60_000);
-  await expect(sameDayShortcut).toHaveCount(0);
-  await expect(pickup).toHaveValue("");
+  await expect(time).toBeDisabled();
+  await expect(pickup).toContainText("Select a date");
   await expect(pickup).toBeFocused();
   await expect(nextDate).toContainText("16 December 2026");
 });
@@ -188,9 +196,14 @@ test("validates, preserves a failed request, and saves a retry once", async ({
     form.getByRole("radio", { name: "Sourdough Loaf" }),
   ).toBeFocused();
   await form.getByRole("radio", { name: "Meat Pies" }).press("Space");
-  await form
-    .getByRole("combobox", { name: "Pickup date" })
-    .selectOption("2026-12-09");
+  await form.getByRole("button", { name: /^Pickup date/ }).click();
+  await pickupCalendar(form).locator('button[value="2026-12-09"]').click();
+  await button.click();
+  await expect(inlineError).toHaveText(
+    "Choose an available pickup time for this date.",
+  );
+  await expect(form.getByLabel("Pickup time")).toBeFocused();
+  await form.getByLabel("Pickup time").selectOption("09:00");
   for (let count = 1; count < 5; count += 1) {
     await form.getByRole("button", { name: "Increase quantity" }).click();
   }
@@ -300,6 +313,14 @@ test("recovers the preorder list from mixed saved records", async ({
 
   await list.getByRole("button", { name: "Edit" }).click();
   await expect(form.getByLabel("Your name")).toHaveValue("Ada Example");
+  await expect(form.getByLabel("Pickup time")).toHaveValue("");
+  await form.getByRole("button", { name: "Save changes" }).click();
+  await expect(form.locator(".field-error")).toContainText(
+    "Choose an available pickup time",
+  );
+  await form.getByLabel("Pickup time").selectOption("11:30");
+  await form.getByRole("button", { name: "Save changes" }).click();
+  await expect(list).toContainText(/11:30\s*am.*Accra time/i);
 });
 
 test("restores draft fields and submitted selections across a page reload", async ({
@@ -309,9 +330,7 @@ test("restores draft fields and submitted selections across a page reload", asyn
   await page.goto("/");
   await page.getByRole("radio", { name: "Banana Bread" }).press("Space");
   await page.getByRole("button", { name: "Increase quantity" }).click();
-  await page
-    .getByRole("combobox", { name: "Pickup date" })
-    .selectOption("2026-12-10");
+  await choosePickup(page, "2026-12-10", "10:30");
   await page.getByLabel("Your name").fill("Abena Boateng");
   await page.getByLabel("Phone number").fill("0241234567");
 
@@ -320,9 +339,10 @@ test("restores draft fields and submitted selections across a page reload", asyn
   await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue(
     "2",
   );
-  await expect(page.getByRole("combobox", { name: "Pickup date" })).toHaveValue(
-    "2026-12-10",
-  );
+  await expect(
+    page.getByRole("button", { name: /^Pickup date/ }),
+  ).toContainText("10 December 2026");
+  await expect(page.getByLabel("Pickup time")).toHaveValue("10:30");
   await expect(page.getByLabel("Your name")).toHaveValue("Abena Boateng");
   await expect(page.getByLabel("Phone number")).toHaveValue("0241234567");
 
@@ -341,10 +361,10 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   const form = page.locator("#preorder-form");
   const list = page.locator("#preorder-list");
   const quantity = form.getByRole("spinbutton", { name: "Quantity" });
-  const pickup = form.getByRole("combobox", { name: "Pickup date" });
+  const pickup = form.getByRole("button", { name: /^Pickup date/ });
 
   await form.getByRole("radio", { name: "Sourdough Loaf" }).press("Space");
-  await pickup.selectOption("2026-12-08");
+  await choosePickup(form, "2026-12-08", "09:30");
   await quantity.fill("2");
   await form.getByLabel("Your name").fill("Ada Example");
   await form.getByLabel("Phone number").fill("0241234567");
@@ -372,9 +392,8 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   await expect(quantity).toHaveValue("2");
   await expect(quantity).not.toHaveAttribute("aria-invalid");
   await expect(form.locator(".field-error")).toHaveCount(0);
-  await expect(
-    form.locator('.pickup-shortcuts button[value="2026-12-08"]'),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(pickup).toContainText("8 December 2026");
+  await expect(form.getByLabel("Pickup time")).toHaveValue("09:30");
 
   await quantity.fill("4");
   await form.getByRole("radio", { name: "Butter Croissants" }).press("Space");
@@ -382,7 +401,7 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   await expect(form.locator(".field-error")).toHaveText(
     "Choose an available pickup date for this bake.",
   );
-  await pickup.selectOption("2026-12-12");
+  await choosePickup(form, "2026-12-12");
   await save.click();
 
   await expect(list.locator("li")).toHaveCount(1);
@@ -428,9 +447,7 @@ test("restores edit mode after reload and updates the original saved preorder", 
   const form = page.locator("#preorder-form");
   const list = page.locator("#preorder-list");
   await form.getByRole("radio", { name: "Sourdough Loaf" }).press("Space");
-  await form
-    .getByRole("combobox", { name: "Pickup date" })
-    .selectOption("2026-12-08");
+  await choosePickup(form, "2026-12-08");
   await form.getByRole("spinbutton", { name: "Quantity" }).fill("2");
   await form.getByLabel("Your name").fill("Ada Example");
   await form.getByLabel("Phone number").fill("0241234567");
@@ -462,10 +479,9 @@ test("removing another saved preorder keeps the current edit active", async ({
   const form = page.locator("#preorder-form");
   const list = page.locator("#preorder-list");
   const bake = form.getByRole("radio", { name: "Sourdough Loaf" });
-  const pickup = form.getByRole("combobox", { name: "Pickup date" });
   const quantity = form.getByRole("spinbutton", { name: "Quantity" });
   await bake.press("Space");
-  await pickup.selectOption("2026-12-08");
+  await choosePickup(form, "2026-12-08");
   await quantity.fill("2");
   await form.getByLabel("Your name").fill("Ada Example");
   await form.getByLabel("Phone number").fill("0241234567");
@@ -473,7 +489,7 @@ test("removing another saved preorder keeps the current edit active", async ({
   await expect(list.locator("li")).toHaveCount(1);
 
   await form.getByRole("radio", { name: "Banana Bread" }).press("Space");
-  await pickup.selectOption("2026-12-10");
+  await choosePickup(form, "2026-12-10");
   await form.getByLabel("Your name").fill("Ada Example");
   await form.getByLabel("Phone number").fill("0241234567");
   await form.getByRole("button", { name: "Request preorder" }).click();
@@ -509,9 +525,7 @@ test("keeps preorder details and shows an error when saved-order storage fails",
   const form = page.locator("#preorder-form");
   const name = form.getByLabel("Your name");
   await form.getByRole("radio", { name: "Sourdough Loaf" }).press("Space");
-  await form
-    .getByRole("combobox", { name: "Pickup date" })
-    .selectOption("2026-12-08");
+  await choosePickup(form, "2026-12-08");
   await name.fill("Ada Example");
   await form.getByLabel("Phone number").fill("0241234567");
   await form.getByRole("button", { name: "Request preorder" }).click();
@@ -547,6 +561,7 @@ test("keeps the preorder form within a narrow viewport at 200% text", async ({
   await page.goto("/");
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await page.getByRole("radio", { name: "Meat Pies" }).press("Space");
+  await page.getByRole("button", { name: /^Pickup date/ }).press("Enter");
 
   const pageWidth = await page.evaluate(
     () => document.documentElement.scrollWidth,
@@ -565,6 +580,7 @@ test("passes mobile accessibility checks with an active preorder form", async ({
   await page.clock.setFixedTime(mondayInAccra);
   await page.goto("/");
   await page.getByRole("radio", { name: "Banana Bread" }).press("Space");
+  await page.getByRole("button", { name: /^Pickup date/ }).press("Enter");
   const { violations } = await new AxeBuilder({ page })
     .include("#preorder")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

@@ -1,16 +1,23 @@
 import { getBakeDays, readBakeryHours } from "./bakery-schedule.js";
-import { formatPickupDate, getPickupDates } from "./pickup-dates.js";
+import { setupPickupCalendar } from "./pickup-calendar.js";
+import {
+  formatPickupDate,
+  formatPickupTime,
+  getPickupDates,
+  getPickupTimes,
+} from "./pickup-dates.js";
 
 export function setupPreorderOptions(form) {
   const hours = readBakeryHours(document.querySelector(".hours-list"));
   const menu = document.querySelector("#bakes");
   const picker = form.querySelector(".bake-picker-grid");
   const template = form.querySelector("#bake-option-template");
-  const pickup = form.elements.pickup;
-  const shortcuts = form.querySelector(".pickup-shortcuts");
+  const { pickup, pickupTime } = form.elements;
+  const updateCalendar = setupPickupCalendar(form);
   const nextDate = form.querySelector("#preorder-next");
   const bakes = new Map();
-  let displayedOptions;
+  let displayedDate = "";
+  let displayedTimes = "";
   let refreshTimer;
 
   for (const card of menu.querySelectorAll("[data-preorder-bake]")) {
@@ -39,50 +46,39 @@ export function setupPreorderOptions(form) {
     });
   }
 
-  function syncShortcuts() {
-    for (const button of shortcuts.querySelectorAll("button")) {
-      button.setAttribute(
-        "aria-pressed",
-        String(button.value === pickup.value),
-      );
-    }
-  }
-
   function update() {
     const bake = bakes.get(picker.querySelector("input:checked")?.value);
-    const previous = pickup.value;
-    const dates = bake ? getPickupDates(bake, hours) : [];
-    const optionKey = JSON.stringify([Boolean(bake), dates]);
-    if (optionKey === displayedOptions) return dates;
-    displayedOptions = optionKey;
-    const shortcutHadFocus = shortcuts.contains(document.activeElement);
+    const now = new Date();
+    const dates = bake ? getPickupDates(bake, hours, now) : [];
+    if (!dates.includes(pickup.value)) pickup.value = "";
+    updateCalendar(dates);
 
-    pickup.replaceChildren(
-      new Option(bake ? "Choose from all dates" : "Choose a bake first", ""),
-      ...dates.map((date) => new Option(formatPickupDate(date), date)),
-    );
-    pickup.value = dates.includes(previous) ? previous : "";
-    pickup.disabled = !dates.length;
-    shortcuts.hidden = !dates.length;
-    shortcuts.replaceChildren(
-      ...dates.slice(0, 3).map((date) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.value = date;
-        button.textContent = formatPickupDate(date, { short: true });
-        button.setAttribute(
-          "aria-label",
-          `${button.textContent} ${date.slice(0, 4)}`,
-        );
-        return button;
-      }),
-    );
-    syncShortcuts();
-    if (shortcutHadFocus) pickup.focus();
-    nextDate.textContent = dates.length
+    const message = dates.length
       ? `Next pickup: ${formatPickupDate(dates[0])}.`
-      : "Choose a bake to see its pickup dates.";
-    return dates;
+      : bake
+        ? "No pickup dates are available for this bake."
+        : "Choose a bake to see its pickup dates.";
+    if (nextDate.textContent.trim() !== message) nextDate.textContent = message;
+
+    const date = pickup.value;
+    const times = getPickupTimes(date, hours, now);
+    const timeKey = times.join();
+    if (date !== displayedDate || timeKey !== displayedTimes) {
+      const previousTime = date === displayedDate ? pickupTime.value : "";
+      pickupTime.replaceChildren(
+        new Option(date ? "Select a time" : "Choose a date first", ""),
+        ...times.map((time) => new Option(formatPickupTime(time), time)),
+      );
+      pickupTime.value = times.includes(previousTime) ? previousTime : "";
+      const timeHadFocus = document.activeElement === pickupTime;
+      pickupTime.disabled = !times.length;
+      if (timeHadFocus && pickupTime.disabled) {
+        form.querySelector("#preorder-pickup-button").focus();
+      }
+      displayedDate = date;
+      displayedTimes = timeKey;
+    }
+    return { dates, times };
   }
 
   function refreshAtMinuteBoundary() {
@@ -101,13 +97,7 @@ export function setupPreorderOptions(form) {
   refreshAtMinuteBoundary();
 
   picker.addEventListener("change", update);
-  pickup.addEventListener("input", syncShortcuts);
-  shortcuts.addEventListener("click", ({ target }) => {
-    const button = target.closest("button");
-    if (!button) return;
-    pickup.value = button.value;
-    pickup.dispatchEvent(new Event("input", { bubbles: true }));
-  });
+  pickup.addEventListener("input", update);
 
   menu.addEventListener("click", ({ target }) => {
     const link = target.closest(".card-preorder");
@@ -118,11 +108,10 @@ export function setupPreorderOptions(form) {
       .textContent.trim();
     const { input } = bakes.get(name);
     if (input.matches(":disabled")) return;
-    if (!input.checked) {
-      input.checked = true;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    }
+    const changed = !input.checked;
+    input.checked = true;
     update();
+    if (changed) input.dispatchEvent(new Event("input", { bubbles: true }));
   });
   return update;
 }

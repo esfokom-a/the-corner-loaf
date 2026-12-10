@@ -13,7 +13,7 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 
 ## Typography
 
-Section headings use Fraunces at weight 600. Google Fonts uses `display=swap`, so headings render in Georgia or the browser’s serif fallback while the web font loads. Preorder questions, Meet Marcus, and Visit the bakery share the `--text-feature-heading` size in `css/styles.css`, which scales from `1.75rem` on narrow screens to `3.25rem` on wide screens. FAQ rows and the Get directions label use bold Arial. Answers and body copy use regular Arial.
+Section headings use Fraunces at weight 600. Google Fonts uses `display=swap`, so headings render in Georgia or the browser’s serif fallback while the web font loads. Preorder, Preorder questions, Meet Marcus, and Visit the bakery share the `--text-feature-heading` size in `css/styles.css`, which scales from `1.75rem` on narrow screens to `3.25rem` on wide screens. FAQ rows, preorder labels, and buttons use bold Arial. Answers and body copy use regular Arial.
 
 Location & Hours uses the forest-green `--color-visit-background` with cream text and a cream Get directions button.
 
@@ -71,7 +71,7 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 The opening status uses Accra time and the published weekly hours. **Menu today** shows the bakes scheduled for that day. The menu keeps its schedule visible after closing, and the **Our other bakes** disclosure gives customers options for another day. The display uses the weekly bake schedule, so customers can contact Marcus to confirm stock. Without JavaScript, the page shows the weekly opening hours and all bakes with their bake days.
 
-Each menu card links to **Preorder** and selects that bake in the photo picker. The picker shows all six bakes before a customer chooses. Pickup options cover the next four weeks and follow the same bake days and opening hours as the menu. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before closing. Marcus confirms stock and the collection time.
+Each menu card links to **Preorder** and selects that bake in the photo picker. The picker shows all six bakes before a customer chooses. The calendar covers the next four weeks and enables only dates when the selected bake is scheduled and the bakery is open. The time picker offers half-hour slots in Accra local time during opening hours. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before closing. Marcus confirms stock and the collection time.
 
 The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. In-progress form drafts and submitted session requests are saved in `sessionStorage` so refreshing the page mid-task preserves them. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
 

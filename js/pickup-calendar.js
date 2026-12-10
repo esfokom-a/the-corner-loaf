@@ -1,3 +1,4 @@
+import { getAccraClock } from "./bakery-schedule.js";
 import { formatPickupDate } from "./pickup-dates.js";
 
 const monthLabel = new Intl.DateTimeFormat("en-GH", {
@@ -10,8 +11,6 @@ const daySteps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
 export function setupPickupCalendar(form) {
   const pickup = form.elements.pickup;
-  const trigger = form.querySelector("#preorder-pickup-button");
-  const value = form.querySelector("#pickup-date-value");
   const calendar = form.querySelector("#pickup-calendar");
   const heading = calendar.querySelector(".pickup-month");
   const days = calendar.querySelector(".pickup-days");
@@ -19,6 +18,7 @@ export function setupPickupCalendar(form) {
   const next = calendar.querySelector('[data-month-step="1"]');
   let availableDates = [];
   let month = "";
+  let selected = "";
 
   function focusDate(date) {
     if (date) days.querySelector(`[value="${date}"]`)?.focus();
@@ -27,8 +27,10 @@ export function setupPickupCalendar(form) {
   function renderMonth() {
     const start = new Date(`${month}-01T00:00:00Z`);
     heading.textContent = monthLabel.format(start);
-    previous.disabled = month <= availableDates[0].slice(0, 7);
-    next.disabled = month >= availableDates.at(-1).slice(0, 7);
+    previous.disabled =
+      !availableDates.length || month <= availableDates[0].slice(0, 7);
+    next.disabled =
+      !availableDates.length || month >= availableDates.at(-1).slice(0, 7);
 
     const cells = document.createDocumentFragment();
     for (let blank = 0; blank < (start.getUTCDay() + 6) % 7; blank += 1) {
@@ -52,22 +54,6 @@ export function setupPickupCalendar(form) {
     days.replaceChildren(cells);
   }
 
-  function close() {
-    calendar.hidden = true;
-    trigger.setAttribute("aria-expanded", "false");
-  }
-
-  trigger.addEventListener("click", () => {
-    if (!calendar.hidden) return close();
-    if (!availableDates.length) return;
-    const focusedDate = pickup.value || availableDates[0];
-    month = focusedDate.slice(0, 7);
-    renderMonth();
-    calendar.hidden = false;
-    trigger.setAttribute("aria-expanded", "true");
-    focusDate(focusedDate);
-  });
-
   calendar.addEventListener("click", ({ target }) => {
     const button = target.closest("button");
     if (!button || button.disabled) return;
@@ -84,18 +70,10 @@ export function setupPickupCalendar(form) {
     }
     if (!availableDates.includes(button.value)) return;
     pickup.value = button.value;
-    close();
-    trigger.focus();
     pickup.dispatchEvent(new Event("input", { bubbles: true }));
   });
 
   calendar.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-      trigger.focus();
-      return;
-    }
     const step = daySteps[event.key];
     if (!step || !days.contains(event.target)) return;
     event.preventDefault();
@@ -114,28 +92,46 @@ export function setupPickupCalendar(form) {
     focusDate(date);
   });
 
-  return function update(dates) {
-    const changed = dates.join() !== availableDates.join();
+  return function update(dates, now) {
+    const datesChanged = dates.join() !== availableDates.join();
+    const selectionChanged = pickup.value !== selected;
     availableDates = dates;
-    trigger.disabled = !dates.length;
-    value.textContent = pickup.value
-      ? formatPickupDate(pickup.value)
-      : "Select a date";
-    if (calendar.hidden) return;
-    if (!dates.length) return close();
-    if (!changed) return;
+    selected = pickup.value;
+
+    let targetMonth = month;
+    if (selectionChanged && selected) {
+      targetMonth = selected.slice(0, 7);
+    } else if (!dates.length) {
+      targetMonth = getAccraClock(now).date.toISOString().slice(0, 7);
+    } else if (!dates.some((date) => date.startsWith(month))) {
+      targetMonth = dates[0].slice(0, 7);
+    }
+
+    if (!datesChanged && month === targetMonth) {
+      if (selectionChanged) {
+        days
+          .querySelector('[aria-pressed="true"]')
+          ?.setAttribute("aria-pressed", "false");
+        if (selected)
+          days
+            .querySelector(`[value="${selected}"]`)
+            ?.setAttribute("aria-pressed", "true");
+      }
+      return;
+    }
 
     const focusedDate = days.contains(document.activeElement)
       ? document.activeElement.value
       : "";
-    if (!dates.some((date) => date.startsWith(month)))
-      month = dates[0].slice(0, 7);
+    month = targetMonth;
     renderMonth();
-    if (focusedDate)
-      focusDate(
-        dates.includes(focusedDate)
+    if (focusedDate) {
+      const nextFocus =
+        dates.includes(focusedDate) && focusedDate.startsWith(month)
           ? focusedDate
-          : dates.find((date) => date.startsWith(month)),
-      );
+          : dates.find((date) => date.startsWith(month));
+      if (nextFocus) focusDate(nextFocus);
+      else calendar.focus();
+    }
   };
 }

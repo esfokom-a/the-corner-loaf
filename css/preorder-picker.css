@@ -1,6 +1,7 @@
 .bake-picker {
+  flex: 1 1 11rem;
   min-inline-size: 0;
-  margin: 0 0 var(--space-24);
+  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -12,17 +13,85 @@
   font-size: var(--text-item);
 }
 
-.bake-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-12);
+.bake-slides {
+  margin-inline: 4px;
 }
 
-.bake-picker .bake-option {
-  position: relative;
-  min-inline-size: 0;
-  margin: 0;
+.bake-carousel-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: var(--space-16);
+}
+
+.bake-carousel-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
   cursor: pointer;
+}
+
+.bake-carousel-arrow .icon {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.bake-carousel-arrow:hover {
+  color: var(--color-accent);
+}
+
+.bake-thumbnails {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--space-8);
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+
+.bake-thumbnail {
+  flex: 0 0 48px;
+  block-size: 48px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.bake-thumbnail img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.bake-thumbnail[aria-pressed="true"] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.bake-thumbnail:focus-visible {
+  outline-offset: -3px;
+  outline-color: var(--color-surface);
+}
+
+.bake-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.bake-option[hidden] {
+  display: none;
 }
 
 .bake-option input {
@@ -33,74 +102,86 @@
 }
 
 .bake-option-card {
+  position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
-  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  border-radius: var(--radius-panel);
+  background: var(--color-text);
+  transform: rotate(-1.5deg);
 }
 
-.bake-option:hover .bake-option-card {
-  border-color: var(--color-muted);
-}
-
-.bake-option input:checked + .bake-option-card {
-  border-color: var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-}
-
-.bake-option input:checked + .bake-option-card::after {
-  content: "✓";
-  position: absolute;
-  inset-block-start: var(--space-8);
-  inset-inline-end: var(--space-8);
-  display: grid;
-  width: 1.5rem;
-  height: 1.5rem;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: #fff;
-}
-
-.bake-option input:focus-visible + .bake-option-card {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.bake-option picture,
-.bake-option img {
-  display: block;
-  width: 100%;
-}
-
-.bake-option img {
-  height: auto;
+.bake-option-card::before {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: start;
+  inline-size: 100%;
   aspect-ratio: 4 / 3;
+}
+
+.bake-option-card img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
-  background: var(--color-warm);
+}
+
+.bake-option-overlay {
+  --fade-height: var(--space-48);
+
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: var(--fade-height) min(var(--space-16), 6%) var(--space-16);
+  background: linear-gradient(
+    transparent,
+    rgb(31 19 11 / 65%) var(--fade-height),
+    rgb(31 19 11 / 74%)
+  );
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(31 19 11 / 55%);
+  text-align: center;
+  line-height: 1.25;
 }
 
 .bake-option-caption {
   display: block;
-  padding: var(--space-8) var(--space-12);
+  font-family: var(--font-heading);
+  font-size: clamp(var(--text-item), 4vw, 1.75rem);
+  font-weight: 600;
+}
+
+.bake-option-prompt {
+  display: block;
+  margin-block-start: var(--space-4);
   font-size: var(--text-small);
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
 }
 
-@media (min-width: 42rem) {
-  .bake-picker-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.bake-option-check {
+  position: absolute;
+  inset-block-start: var(--space-12);
+  inset-inline-end: 50%;
+  display: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: var(--space-8);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  transform: translateX(50%);
 }
 
-@media (min-width: 62rem) {
-  .bake-picker-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+.bake-option input:checked + .bake-option-card .bake-option-check {
+  display: block;
+}
+
+.bake-option input:checked + .bake-option-card .bake-option-prompt {
+  visibility: hidden;
+}
+
+.bake-option input:focus-visible + .bake-option-card {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
 }

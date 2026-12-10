@@ -7,17 +7,14 @@ export function getValidationIssue(form, order, { dates, times }) {
     ];
   }
   if (!order.quantity && !fields.quantity.validity.badInput) {
-    return [fields.quantity, "Enter a quantity or use the + and − buttons."];
+    return [fields.quantity, "Enter a quantity or use the arrow buttons."];
   }
   if (!fields.quantity.validity.valid) {
     return [fields.quantity, "Enter a whole quantity from 1 to 99."];
   }
   if (!dates.includes(order.pickup)) {
-    const dateButton = form.querySelector("#preorder-pickup-button");
     return [
-      dateButton.disabled
-        ? form.querySelector('[name="bake"]:checked')
-        : dateButton,
+      form.querySelector("#pickup-calendar"),
       "Choose an available pickup date for this bake.",
     ];
   }
@@ -79,9 +76,7 @@ export function setupPreorderFieldErrors() {
     if (
       fieldName === invalidField.name ||
       (["pickup", "bake"].includes(fieldName) &&
-        ["preorder-pickup-button", "preorder-pickup-time"].includes(
-          invalidField.id,
-        ))
+        ["pickup-calendar", "preorder-pickup-time"].includes(invalidField.id))
     )
       clear();
   }

@@ -73,7 +73,7 @@
 }
 
 .preorder-layout {
-  max-inline-size: 58rem;
+  max-inline-size: 36rem;
 }
 
 .preorder-heading,
@@ -167,10 +167,20 @@
   white-space: nowrap;
 }
 
-.preorder-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+.preorder-group {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-24);
+  margin-block-start: var(--space-24);
+  padding-block-start: var(--space-24);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.preorder-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
 }
 
 .preorder-label {
@@ -181,16 +191,13 @@
   font-weight: 700;
 }
 
-.preorder-label .icon,
-.pickup-trigger .icon {
+.preorder-label .icon {
   inline-size: 1.125em;
   block-size: 1.125em;
   color: var(--color-accent);
 }
 
-.preorder-field :where(input:not([type="radio"], [type="hidden"]), select),
-.pickup-trigger,
-.preorder-quantity button {
+.preorder-field :where(input:not([type="radio"], [type="hidden"]), select) {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
@@ -202,41 +209,66 @@
   font: inherit;
 }
 
-.preorder-quantity-field {
-  margin-block-end: var(--space-24);
-}
-
 .preorder-field [aria-invalid="true"] {
   border: 2px solid var(--color-accent);
 }
 
+.preorder-quantity-field {
+  flex: 0 0 4.75rem;
+  margin-inline: auto;
+}
+
+.preorder-quantity-field .preorder-label {
+  justify-content: center;
+}
+
 .preorder-quantity {
-  display: inline-grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(100%, 8.25rem);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--color-text);
 }
 
 .preorder-quantity :is(button, input) {
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: transparent;
+  color: inherit;
 }
 
 .preorder-quantity button {
-  font-weight: 700;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
   cursor: pointer;
 }
 
-.preorder-quantity button:hover {
-  color: var(--color-accent);
+.preorder-quantity .icon {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preorder-quantity .icon {
+    transition: transform 140ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .preorder-quantity button:hover .icon {
+      transform: scale(1.2);
+    }
+  }
+
+  .preorder-quantity button:active .icon {
+    transform: scale(0.85);
+  }
 }
 
 .preorder-quantity input {
   appearance: textfield;
+  font: 600 var(--text-feature-heading) / var(--leading-heading)
+    var(--font-heading);
   text-align: center;
 }
 
@@ -257,16 +289,6 @@
   font-weight: 700;
 }
 
-.pickup-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  text-align: start;
-  cursor: pointer;
-}
-
-.pickup-trigger:disabled,
 .preorder-field select:disabled {
   color: var(--color-muted);
   background: var(--color-faq-background);
@@ -391,10 +413,4 @@
 .preorder-history button:hover {
   background: var(--color-warm);
   border-color: var(--color-accent);
-}
-
-@media (min-width: 42rem) {
-  .preorder-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }

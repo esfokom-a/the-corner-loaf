@@ -7,7 +7,7 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 ## Project structure
 
 - `index.html` contains the full page, including the weekly opening hours and the bake days on each menu card.
-- `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the photo picker. Each stylesheet keeps its responsive rules beside the relevant styles.
+- `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake carousel. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos, including the 176 px WebP variants used by `srcset`, plus the favicon and WhatsApp icon.
 - `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle validation, pickup dates, and session storage.
 
@@ -71,7 +71,7 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 The opening status uses Accra time and the published weekly hours. **Menu today** shows the bakes scheduled for that day. The menu keeps its schedule visible after closing, and the **Our other bakes** disclosure gives customers options for another day. The display uses the weekly bake schedule, so customers can contact Marcus to confirm stock. Without JavaScript, the page shows the weekly opening hours and all bakes with their bake days.
 
-Each menu card links to **Preorder** and selects that bake in the photo picker. The picker shows all six bakes before a customer chooses. The calendar covers the next four weeks and enables only dates when the selected bake is scheduled and the bakery is open. The time picker offers half-hour slots in Accra local time during opening hours. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before closing. Marcus confirms stock and the collection time.
+Each menu card links to **Preorder** and selects that bake in the carousel. The carousel shows one bake at a time. Customers can use the photo, chevrons, or thumbnails to select a bake, and the up and down chevrons adjust quantity. The calendar is visible in the form and enables only dates in the next four weeks when the selected bake is scheduled and the bakery is open. The time picker offers half-hour slots in Accra local time during opening hours. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before closing. Marcus confirms stock and the collection time.
 
 The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. In-progress form drafts and submitted session requests are saved in `sessionStorage` so refreshing the page mid-task preserves them. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
 

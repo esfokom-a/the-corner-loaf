@@ -24,7 +24,7 @@
   --color-whatsapp-hover: #095a2c;
 
   --font-heading: "Fraunces", Georgia, serif;
-  --font-body: Arial, sans-serif;
+  --font-body: Inter, Arial, sans-serif;
   --font-nav: "Barlow Semi Condensed", var(--font-body);
 
   --text-small: 0.875rem;
@@ -70,6 +70,10 @@ body {
   background: var(--color-page);
   color: var(--color-text);
   font: var(--text-body)/var(--leading-body) var(--font-body);
+}
+
+:where(button, input, select, textarea) {
+  font-family: inherit;
 }
 
 h1,

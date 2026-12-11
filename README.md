@@ -13,7 +13,7 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 
 ## Typography
 
-Section headings use Fraunces at weight 600. Google Fonts uses `display=swap`, so headings render in Georgia or the browser’s serif fallback while the web font loads. Preorder, Preorder questions, Meet Marcus, and Visit the bakery share the `--text-feature-heading` size in `css/styles.css`, which scales from `1.75rem` on narrow screens to `3.25rem` on wide screens. FAQ rows, preorder labels, and buttons use bold Arial. Answers and body copy use regular Arial.
+Section headings use Fraunces at weight 600. Google Fonts uses `display=swap`, so headings render in Georgia or the browser’s serif fallback while the web font loads. Preorder, Preorder questions, Meet Marcus, and Visit the bakery share the `--text-feature-heading` size in `css/styles.css`, which scales from `1.75rem` on narrow screens to `3.25rem` on wide screens. The shared `--font-body` in `css/styles.css` sets Inter for body copy, FAQ text, and form controls, with Arial as the fallback. Navigation labels use Barlow Semi Condensed.
 
 Location & Hours uses the forest-green `--color-visit-background` with cream text and a cream Get directions button.
 

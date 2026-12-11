@@ -21,7 +21,10 @@
     <link href="css/header-footer.css?v=orange-navigation" rel="stylesheet" />
     <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
     <link href="css/visit.css?v=matching-opening-pill" rel="stylesheet" />
-    <link href="css/preorder-contact.css?v=hourly-pickup" rel="stylesheet" />
+    <link
+      href="css/preorder-contact.css?v=saved-request-rows"
+      rel="stylesheet"
+    />
     <link href="css/preorder-picker.css?v=default-bake" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -763,16 +766,20 @@
             <button class="preorder-action" type="submit">
               Request preorder
             </button>
-            <p
+            <div
               class="preorder-feedback"
               id="preorder-feedback"
               role="status"
-            ></p>
+            ></div>
           </form>
-          <div class="preorder-history" hidden>
-            <h3>Your preorder selections</h3>
-            <ul id="preorder-list"></ul>
-          </div>
+          <section
+            class="preorder-history"
+            aria-labelledby="preorder-history-heading"
+            hidden
+          >
+            <h3 id="preorder-history-heading">Your preorder selections</h3>
+            <ul id="preorder-list" role="list"></ul>
+          </section>
         </div>
       </section>
 

@@ -43,9 +43,17 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   let editingId = null;
   const fieldErrors = setupPreorderFieldErrors();
 
-  function showFeedback(message, kind) {
+  function showFeedback(message, kind, detail = "") {
     feedback.dataset.kind = kind;
-    feedback.textContent = message;
+    if (!detail) {
+      feedback.textContent = message;
+      return;
+    }
+    const title = document.createElement("strong");
+    title.textContent = message;
+    const description = document.createElement("p");
+    description.textContent = detail;
+    feedback.replaceChildren(title, description);
   }
 
   function resetPreorderForm() {
@@ -77,7 +85,13 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       savePreorderDraft(form, editingId);
       submitButton.textContent = "Save changes";
       cancelEditButton.hidden = false;
-      showFeedback(`Editing: ${saved.summary}`, "pending");
+      showFeedback(
+        "Editing saved preorder",
+        "pending",
+        fields.pickup.value && !fields.pickupTime.value
+          ? "Choose an available pickup time before saving changes."
+          : saved.summary,
+      );
     },
     onRemove(removed, id) {
       if (!removed) {
@@ -181,10 +195,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       clearPreorderDraft();
       form.reset();
       updatePickupOptions();
-      showFeedback(
-        `Preorder selection saved for this tab: ${summary}.`,
-        "success",
-      );
+      showFeedback("Preorder selection saved for this tab", "success", summary);
       submitButton.textContent = "Request preorder";
       cancelEditButton.hidden = true;
     } catch {

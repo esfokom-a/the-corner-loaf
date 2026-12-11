@@ -8,7 +8,7 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 
 - `index.html` contains the full page, including the weekly opening hours and the bake days on each menu card.
 - `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake picker and pickup calendar. Each stylesheet keeps its responsive rules beside the relevant styles.
-- `assets/` holds the food photos, including the 176 px WebP variants used by `srcset`, plus the favicon and WhatsApp icon.
+- `assets/` holds the food photos and transparent bake cutouts. The cutouts use 176 px and 640 px WebP variants for the menu, catalog, and cart. The folder also holds the favicon and WhatsApp icon.
 - `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle validation, pickup dates, and session storage.
 
 ## Typography

@@ -41,9 +41,7 @@
   inline-size: 100%;
   block-size: auto;
   aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: var(--radius-photo);
-  background: var(--color-warm);
+  object-fit: contain;
 }
 
 .product-copy h3 {

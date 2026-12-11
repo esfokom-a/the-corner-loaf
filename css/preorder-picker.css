@@ -62,9 +62,7 @@
   display: block;
   inline-size: 100%;
   aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: var(--radius-small);
-  background: var(--color-warm);
+  object-fit: contain;
 }
 
 .cart-bake-name {
@@ -108,7 +106,7 @@
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: var(--color-text);
+  background: #fff;
   color: #fff;
   cursor: pointer;
   text-align: start;
@@ -120,12 +118,12 @@
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .bake-card:focus-visible {
   z-index: 1;
-  outline: 2px solid #fff;
+  outline: 2px solid var(--color-accent);
   outline-offset: -4px;
 }
 

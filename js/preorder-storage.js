@@ -33,12 +33,20 @@ function normalizeOrder(order, catalog) {
       entry.quantity >= 1 &&
       entry.quantity <= 99
     ) {
-      items.set(entry.bake, entry.quantity);
+      const unitPrice =
+        Number.isSafeInteger(entry.unitPrice) && entry.unitPrice >= 0
+          ? entry.unitPrice
+          : catalog.get(entry.bake).unitPrice;
+      items.set(entry.bake, {
+        bake: entry.bake,
+        quantity: entry.quantity,
+        unitPrice,
+      });
     }
   }
   const text = (key) => (typeof order[key] === "string" ? order[key] : "");
   return {
-    items: Array.from(items, ([bake, quantity]) => ({ bake, quantity })),
+    items: [...items.values()],
     pickup: text("pickup"),
     pickupTime: text("pickupTime"),
     customer: text("customer"),

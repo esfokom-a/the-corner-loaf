@@ -1,5 +1,9 @@
 import { formatPickupDate, formatPickupTime } from "./pickup-dates.js";
-import { renderOrderItems, setupPreorderBasket } from "./preorder-basket.js";
+import {
+  renderOrderItems,
+  renderOrderTotals,
+  setupPreorderBasket,
+} from "./preorder-basket.js";
 import { setupPreorderOptions } from "./preorder-options.js";
 import {
   getPickupIssue,
@@ -19,6 +23,13 @@ function submitDemoOrder() {
   return new Promise((resolve) => setTimeout(resolve, 350));
 }
 
+function formatOrderPickup(order) {
+  const date = formatPickupDate(order.pickup);
+  return order.pickupTime
+    ? `${date} at ${formatPickupTime(order.pickupTime)} (Accra time)`
+    : `${date}. Select a time when editing.`;
+}
+
 export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const fields = form.elements;
   const catalogTrigger = form.querySelector("[data-open-bakes]");
@@ -26,7 +37,8 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const pickupTrigger = form.querySelector("[data-open-pickup]");
   const pickupDialog = form.querySelector("#preorder-pickup-dialog");
   const cancel = form.querySelector(".preorder-cancel-edit");
-  const savedTrigger = document.querySelector(".preorder-saved-trigger");
+  const savedCard = document.querySelector(".preorder-saved");
+  const savedTrigger = savedCard.querySelector(".preorder-saved-trigger");
   const dialog = document.querySelector("#preorder-review");
   const heading = dialog.querySelector("h2");
   const close = dialog.querySelector(".preorder-dialog-close");
@@ -112,14 +124,21 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   function showSavedState() {
     form.hidden = true;
-    savedTrigger.hidden = false;
+    savedCard.querySelector("[data-saved-pickup]").textContent =
+      formatOrderPickup(saved);
+    renderOrderItems(
+      savedCard.querySelector(".preorder-review-items"),
+      saved.items,
+    );
+    renderOrderTotals(savedCard.querySelector(".order-totals"), saved.items);
+    savedCard.hidden = false;
     clearPreorderDraft();
   }
 
   function startEditing() {
     restore(saved);
     fieldErrors.clear();
-    savedTrigger.hidden = true;
+    savedCard.hidden = true;
     form.hidden = false;
     cancel.hidden = false;
     catalogTrigger.focus();
@@ -136,10 +155,12 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     const isSaved = mode === "saved";
     heading.textContent = isSaved ? "Preorder saved" : "Review your preorder";
     renderOrderItems(reviewItems, order.items);
-    const pickupDate = formatPickupDate(order.pickup);
-    dialog.querySelector("[data-review-pickup]").textContent = order.pickupTime
-      ? `${pickupDate} at ${formatPickupTime(order.pickupTime)} (Accra time)`
-      : `${pickupDate}. Select a time when editing.`;
+    renderOrderTotals(
+      dialog.querySelector(".preorder-review-totals"),
+      order.items,
+    );
+    dialog.querySelector("[data-review-pickup]").textContent =
+      formatOrderPickup(order);
     dialog.querySelector("[data-review-customer]").textContent = order.customer;
     dialog.querySelector("[data-review-contact]").textContent = order.contact;
     edit.textContent = isSaved ? "Edit preorder" : "Back to preorder";
@@ -201,6 +222,9 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     savedTrigger.focus();
   });
   savedTrigger.addEventListener("click", () => showSummary(saved, "saved"));
+  savedCard
+    .querySelector("[data-saved-edit]")
+    .addEventListener("click", startEditing);
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => {
     if (pending) event.preventDefault();
@@ -280,7 +304,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       form.reset();
       basket.restore([]);
       updatePickup();
-      savedTrigger.hidden = true;
+      savedCard.hidden = true;
       form.hidden = false;
       cancel.hidden = true;
       catalogTrigger.focus();

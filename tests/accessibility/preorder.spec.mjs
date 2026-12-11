@@ -13,29 +13,40 @@ test.use({ timezoneId: "America/Los_Angeles" });
 const monday = new Date("2026-12-07T00:05:00Z");
 const savedKey = "corner-loaf:preorder";
 
-test("uses flush square bake cards and enlarges the hovered photo", async ({
+test("shows clear add and remove actions in the spaced bake catalog", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Add bakes", exact: true }).click();
   const photos = page.locator(".preorder-bakes");
-  const bake = photos.getByRole("button", { name: "Add Sourdough Loaf" });
+  const bake = photos.locator(".bake-card").first();
   const columns = () =>
     photos.evaluate(
       (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
     );
   expect(await columns()).toBe(3);
-  await expect(photos).toHaveCSS("gap", "0px");
-  const desktop = await bake.boundingBox();
-  expect(Math.abs(desktop.width - desktop.height)).toBeLessThan(1);
-  await bake.hover();
-  await expect(bake).toHaveCSS("scale", "1.06");
-  await page.mouse.move(0, 0);
-  await expect(bake).toHaveCSS("scale", "none");
+  await expect(photos).not.toHaveCSS("gap", "0px");
+  await expect(bake).toHaveAccessibleName("Add Sourdough Loaf");
+  await bake.click();
+  await expect(bake).toHaveAccessibleName("Remove Sourdough Loaf");
+  await expect(bake.locator(".bake-card-action")).toHaveText("Remove");
+  await bake.click();
+  await expect(bake).toHaveAccessibleName("Add Sourdough Loaf");
+  await bake.click();
   await page.setViewportSize({ width: 390, height: 800 });
   expect(await columns()).toBe(2);
-  const mobile = await bake.boundingBox();
-  expect(Math.abs(mobile.width - mobile.height)).toBeLessThan(1);
+  await page
+    .getByRole("dialog", { name: "Add bakes" })
+    .getByRole("button", { name: "Done" })
+    .click();
+  await expect(
+    page.getByRole("spinbutton", { name: "Quantity for Sourdough Loaf" }),
+  ).toHaveValue("1");
+  await page.getByRole("button", { name: "Remove Sourdough Loaf" }).click();
+  await expect(page.locator(".preorder-cart-empty")).toBeVisible();
+  await expect(
+    page.locator(".preorder-order-totals [data-order-total]"),
+  ).toHaveText("GH₵ 0.00");
 });
 
 async function fillContact(page, customer = "Ama Mensah") {
@@ -67,9 +78,15 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await page
     .getByRole("spinbutton", { name: "Quantity for Whole Wheat Loaf" })
     .fill("3");
-  await expect(page.locator(".preorder-basket-count")).toHaveText(
-    "5 items selected",
-  );
+  await expect(
+    page.locator(".preorder-order-totals [data-order-count]"),
+  ).toHaveText("5");
+  await expect(
+    page.locator(".preorder-order-totals [data-order-total]"),
+  ).toHaveText("GH₵ 154.00");
+  await expect(
+    page.locator(".preorder-cart-item:visible .cart-bake-total"),
+  ).toHaveText(["GH₵ 70.00", "GH₵ 84.00"]);
   await expect(
     page.locator(".preorder-cart-item:visible .cart-bake-name"),
   ).toHaveText(["Sourdough Loaf", "Whole Wheat Loaf"]);
@@ -89,10 +106,11 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await fillContact(page);
   const dialog = await reviewOrder(page);
   await expect(dialog).toHaveAccessibleName("Review your preorder");
-  await expect(dialog.locator("li")).toHaveText([
-    "Sourdough Loaf× 2",
-    "Whole Wheat Loaf× 3",
+  await expect(dialog.locator(".order-item-name")).toHaveText([
+    "Sourdough Loaf",
+    "Whole Wheat Loaf",
   ]);
+  await expect(dialog.locator("[data-order-total]")).toHaveText("GH₵ 154.00");
   await expect(dialog).toContainText(/9 December 2026.*10:00\s*am/i);
   await expect(dialog).toContainText("+233241234567");
   await dialog.getByRole("button", { name: "Save preorder" }).click();
@@ -101,6 +119,16 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "View saved preorder" }),
   ).toBeFocused();
+  await expect(page.locator(".preorder-saved [data-order-total]")).toHaveText(
+    "GH₵ 154.00",
+  );
+  await page
+    .getByRole("button", { name: "Edit preorder", exact: true })
+    .click();
+  await expect(
+    page.getByRole("spinbutton", { name: "Quantity for Sourdough Loaf" }),
+  ).toHaveValue("2");
+  await page.getByRole("button", { name: "Cancel changes" }).click();
   await page.reload();
   await page.getByRole("button", { name: "View saved preorder" }).click();
   await expect(dialog.locator("li")).toHaveCount(2);
@@ -226,7 +254,9 @@ test("retains details on a storage error and retries the same preorder", async (
     (key) => JSON.parse(sessionStorage.getItem(key)),
     savedKey,
   );
-  expect(stored.items).toEqual([{ bake: "Sourdough Loaf", quantity: 1 }]);
+  expect(stored.items).toEqual([
+    { bake: "Sourdough Loaf", quantity: 1, unitPrice: 3500 },
+  ]);
 });
 
 test("migrates the latest usable saved preorder and edits it in place", async ({
@@ -255,7 +285,10 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
   const view = page.getByRole("button", { name: "View saved preorder" });
   await view.click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator("li")).toHaveText(["Sourdough Loaf× 2"]);
+  await expect(dialog.locator(".order-item-name")).toHaveText([
+    "Sourdough Loaf",
+  ]);
+  await expect(dialog.locator("[data-order-total]")).toHaveText("GH₵ 70.00");
   await dialog.getByRole("button", { name: "Edit preorder" }).click();
   await addBake(page, "Chin Chin");
   await page.getByRole("button", { name: "Cancel changes" }).click();
@@ -277,9 +310,7 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(view).toBeHidden();
-  await expect(page.locator(".preorder-basket-count")).toHaveText(
-    "No bakes selected yet.",
-  );
+  await expect(page.locator(".preorder-cart-empty")).toBeVisible();
 });
 
 test("keeps the form hidden and provides instructions without JavaScript", async ({

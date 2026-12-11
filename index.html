@@ -21,8 +21,8 @@
     />
     <link href="css/bakes.css?v=bake-cutouts" rel="stylesheet" />
     <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
-    <link href="css/preorder-contact.css?v=minimal-pickup" rel="stylesheet" />
-    <link href="css/preorder-picker.css?v=catalog-cutouts" rel="stylesheet" />
+    <link href="css/preorder-contact.css?v=saved-order-card" rel="stylesheet" />
+    <link href="css/preorder-picker.css?v=order-totals" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   </head>
@@ -173,7 +173,8 @@
               </div>
               <div class="product-order">
                 <p class="product-price">
-                  <span class="product-currency">GH&#8373;</span> 35.00
+                  <span class="product-currency">GH&#8373;</span>
+                  <span class="product-amount">35.00</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -217,7 +218,8 @@
               </div>
               <div class="product-order">
                 <p class="product-price">
-                  <span class="product-currency">GH&#8373;</span> 28.00
+                  <span class="product-currency">GH&#8373;</span>
+                  <span class="product-amount">28.00</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -264,7 +266,8 @@
               </div>
               <div class="product-order">
                 <p class="product-price">
-                  <span class="product-currency">GH&#8373;</span> 20.00
+                  <span class="product-currency">GH&#8373;</span>
+                  <span class="product-amount">20.00</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -309,7 +312,8 @@
               </div>
               <div class="product-order">
                 <p class="product-price">
-                  <span class="product-currency">GH&#8373;</span> 18.00
+                  <span class="product-currency">GH&#8373;</span>
+                  <span class="product-amount">18.00</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -356,7 +360,8 @@
               </div>
               <div class="product-order">
                 <p class="product-price">
-                  <span class="product-currency">GH&#8373;</span> 15.00
+                  <span class="product-currency">GH&#8373;</span>
+                  <span class="product-amount">15.00</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -403,7 +408,8 @@
               </div>
               <div class="product-order">
                 <p class="product-price">
-                  <span class="product-currency">GH&#8373;</span> 12.00
+                  <span class="product-currency">GH&#8373;</span>
+                  <span class="product-amount">12.00</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -505,20 +511,55 @@
             <p class="section-description">
               Choose your bakes and arrange one pickup for the whole order.
             </p>
-            <button
-              class="preorder-saved-trigger pill-link"
-              type="button"
-              aria-haspopup="dialog"
-              hidden
-            >
-              View saved preorder
-            </button>
           </header>
           <noscript
             ><p>
               Enable JavaScript to choose your bakes and a pickup date.
             </p></noscript
           >
+          <section
+            class="preorder-saved"
+            aria-labelledby="preorder-saved-heading"
+            hidden
+          >
+            <header class="preorder-dialog-header">
+              <div>
+                <h3 id="preorder-saved-heading">Preorder saved</h3>
+                <p data-saved-pickup></p>
+              </div>
+              <button
+                class="order-icon-button"
+                type="button"
+                data-saved-edit
+                aria-label="Edit preorder"
+                title="Edit preorder"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="m14 6 4 4M4 20l1-5L16 4a2.8 2.8 0 0 1 4 4L9 19l-5 1Z"
+                  />
+                </svg>
+              </button>
+            </header>
+            <ul class="preorder-review-items" role="list"></ul>
+            <dl class="order-totals">
+              <div>
+                <dt>Total items</dt>
+                <dd data-order-count></dd>
+              </div>
+              <div>
+                <dt>Total due at pickup</dt>
+                <dd data-order-total></dd>
+              </div>
+            </dl>
+            <button
+              class="preorder-saved-trigger pill-link preorder-back"
+              type="button"
+              aria-haspopup="dialog"
+            >
+              View saved preorder
+            </button>
+          </section>
           <form id="preorder-form" hidden>
             <div class="preorder-workspace">
               <section
@@ -526,12 +567,10 @@
                 aria-labelledby="preorder-cart-heading"
               >
                 <div class="preorder-cart-header">
-                  <h3 id="preorder-cart-heading">Your cart</h3>
-                  <p class="preorder-basket-count" role="status">
-                    No bakes selected yet.
-                  </p>
+                  <h3 id="preorder-cart-heading">Your order</h3>
                 </div>
                 <ul class="preorder-cart-items" role="list"></ul>
+                <p class="preorder-cart-empty">No bakes selected yet.</p>
                 <button
                   class="cart-add-trigger"
                   type="button"
@@ -544,6 +583,20 @@
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </button>
+                <dl
+                  class="order-totals preorder-order-totals"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <div>
+                    <dt>Total items</dt>
+                    <dd data-order-count>0</dd>
+                  </div>
+                  <div>
+                    <dt>Total due at pickup</dt>
+                    <dd data-order-total>GH&#8373; 0.00</dd>
+                  </div>
+                </dl>
               </section>
               <section
                 class="preorder-details"
@@ -563,10 +616,6 @@
                 </div>
                 <div class="preorder-field">
                   <label class="preorder-label" for="preorder-name">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="8" r="3" />
-                      <path d="M5 20v-2a7 7 0 0 1 14 0v2" />
-                    </svg>
                     Your name
                   </label>
                   <input
@@ -580,11 +629,6 @@
                 </div>
                 <div class="preorder-field">
                   <label class="preorder-label" for="preorder-contact">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2z"
-                      />
-                    </svg>
                     Phone number
                   </label>
                   <input
@@ -595,12 +639,8 @@
                     placeholder="e.g. 024 123 4567"
                     inputmode="tel"
                     maxlength="28"
-                    aria-describedby="preorder-phone-hint"
                     required
                   />
-                  <p class="field-hint" id="preorder-phone-hint">
-                    Include the country code for international numbers.
-                  </p>
                 </div>
                 <div class="preorder-actions">
                   <button
@@ -635,7 +675,7 @@
               <ul class="preorder-bakes" role="list"></ul>
               <div class="preorder-actions">
                 <button
-                  class="preorder-action pill-link"
+                  class="preorder-back pill-link preorder-done"
                   type="button"
                   data-finish-bakes
                 >
@@ -719,7 +759,7 @@
               </div>
               <div class="preorder-actions">
                 <button
-                  class="preorder-action pill-link"
+                  class="preorder-back pill-link preorder-done"
                   type="button"
                   data-apply-pickup
                 >
@@ -732,13 +772,7 @@
                 <button class="bake-card" type="button">
                   <img alt="" loading="lazy" />
                   <span class="bake-card-name"></span>
-                  <svg
-                    class="icon bake-card-check"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path d="m5 12 4 4L19 6" />
-                  </svg>
+                  <span class="bake-card-action" aria-hidden="true"></span>
                 </button>
               </li>
             </template>
@@ -765,6 +799,17 @@
                     </svg>
                   </button>
                 </div>
+                <strong class="cart-bake-total"></strong>
+                <button
+                  class="cart-bake-remove order-icon-button"
+                  type="button"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5m4-5v5"
+                    />
+                  </svg>
+                </button>
               </li>
             </template>
           </form>
@@ -890,6 +935,16 @@
         </button>
       </header>
       <ul class="preorder-review-items" role="list"></ul>
+      <dl class="order-totals preorder-review-totals">
+        <div>
+          <dt>Total items</dt>
+          <dd data-order-count></dd>
+        </div>
+        <div>
+          <dt>Total due at pickup</dt>
+          <dd data-order-total></dd>
+        </div>
+      </dl>
       <dl class="preorder-review-details">
         <div>
           <dt>Pickup</dt>

@@ -19,7 +19,7 @@ function writeJson(key, value) {
   }
 }
 
-export function savePreorderDraft(form, editingId = null) {
+export function savePreorderDraft(form, editingId, step) {
   const fields = form.elements;
   writeJson(DRAFT_KEY, {
     bake: form.querySelector('[name="bake"]:checked')?.value ?? "",
@@ -29,6 +29,7 @@ export function savePreorderDraft(form, editingId = null) {
     customer: fields.customer.value,
     contact: fields.contact.value,
     editingId,
+    step,
   });
 }
 
@@ -55,7 +56,10 @@ export function restorePreorderDraft(form, updatePickupOptions) {
   if (typeof draft.customer === "string")
     fields.customer.value = draft.customer;
   if (typeof draft.contact === "string") fields.contact.value = draft.contact;
-  return typeof draft.editingId === "string" ? draft.editingId : null;
+  return {
+    editingId: typeof draft.editingId === "string" ? draft.editingId : null,
+    step: draft.step,
+  };
 }
 
 export function clearPreorderDraft() {

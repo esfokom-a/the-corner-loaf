@@ -21,42 +21,80 @@ function submitDemoOrder() {
 
 export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const fields = form.elements;
-  const updatePickupOptions = setupPreorderOptions(form);
   const group = form.querySelector("fieldset");
+  const steps = [...form.querySelectorAll("[data-preorder-step]")];
+  const progress = [...form.querySelectorAll(".preorder-progress li")];
+  const heading = document.querySelector("#preorder-heading");
   const submitButton = form.querySelector('[type="submit"]');
   const submitLabel = submitButton.querySelector("span");
-  const preorderActions = document.createElement("div");
-  preorderActions.className = "preorder-actions";
-  submitButton.before(preorderActions);
-  preorderActions.append(submitButton);
-  const cancelEditButton = document.createElement("button");
-  cancelEditButton.type = "button";
-  cancelEditButton.className = "preorder-cancel-edit";
-  cancelEditButton.setAttribute("aria-label", "Cancel editing preorder");
-  cancelEditButton.title = "Cancel editing preorder";
-  cancelEditButton.textContent = "×";
-  cancelEditButton.hidden = true;
-  preorderActions.append(cancelEditButton);
+  const backButton = form.querySelector(".preorder-back");
+  const cancelEditButton = form.querySelector(".preorder-cancel-edit");
   const feedback = form.querySelector("#preorder-feedback");
   const history = document.querySelector("#saved-preorders");
   const historyTrigger = document.querySelector("#preorder-history-trigger");
+  const fieldErrors = setupPreorderFieldErrors();
+  const continueLabels = ["Continue to pickup", "Continue to contact"];
   let pending = false;
   let editingId = null;
-  const fieldErrors = setupPreorderFieldErrors();
+  let activeStep = 0;
+
+  const updatePickupOptions = setupPreorderOptions(form, () => {
+    fieldErrors.clear();
+    showStep(0);
+    saveDraft();
+  });
+
+  function showStep(index, focus = false) {
+    activeStep = index;
+    for (const [position, step] of steps.entries()) {
+      step.hidden = position !== index;
+      if (position === index)
+        progress[position].setAttribute("aria-current", "step");
+      else progress[position].removeAttribute("aria-current");
+    }
+    backButton.hidden = index === 0;
+    cancelEditButton.hidden = editingId === null;
+    heading.textContent = editingId === null ? "Preorder" : "Edit preorder";
+    submitLabel.textContent =
+      continueLabels[index] ??
+      (editingId === null ? "Request preorder" : "Save changes");
+    if (focus) steps[index].focus();
+  }
+
+  function saveDraft() {
+    savePreorderDraft(form, editingId, steps[activeStep].dataset.preorderStep);
+  }
 
   function showFeedback(message, kind) {
     feedback.dataset.kind = kind;
     feedback.textContent = message;
   }
 
-  function resetPreorderForm() {
+  function checkOrder() {
+    const availability = updatePickupOptions();
+    const order = Object.fromEntries(
+      Array.from(new FormData(form), ([field, value]) => [field, value.trim()]),
+    );
+    order.contact = order.contact
+      .replace(/[\s().-]/g, "")
+      .replace(/^0([1-9]\d{8})$/, "+233$1");
+    const issue = getValidationIssue(form, order, availability);
+    return { order, issue };
+  }
+
+  function stepForIssue(issue) {
+    return issue
+      ? steps.indexOf(issue[0].closest("[data-preorder-step]"))
+      : steps.length - 1;
+  }
+
+  function resetPreorderForm(focus = false) {
     editingId = null;
     form.reset();
     updatePickupOptions();
     clearPreorderDraft();
     fieldErrors.clear();
-    submitLabel.textContent = "Request preorder";
-    cancelEditButton.hidden = true;
+    showStep(0, focus);
   }
 
   const renderHistory = setupPreorderHistory({
@@ -72,14 +110,12 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       fields.quantity.value = saved.order.quantity;
       fields.pickup.value = saved.order.pickup;
       fields.pickupTime.value = saved.order.pickupTime ?? "";
-      updatePickupOptions();
       fields.customer.value = saved.order.customer;
       fields.contact.value = saved.order.contact;
-      savePreorderDraft(form, editingId);
-      submitLabel.textContent = "Save changes";
-      cancelEditButton.hidden = false;
-      showFeedback("Editing saved preorder.", "pending");
-      fields.quantity.focus();
+      const { issue } = checkOrder();
+      showStep(Math.min(1, stepForIssue(issue)), true);
+      saveDraft();
+      showFeedback("", "");
     },
     onRemove(id) {
       if (editingId !== id) return;
@@ -91,23 +127,28 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   renderHistory();
   form.hidden = false;
   historyTrigger.hidden = false;
-  editingId = restorePreorderDraft(form, updatePickupOptions);
+  const draft = restorePreorderDraft(form, updatePickupOptions);
   if (
-    editingId &&
-    loadSessionPreorders().some((item) => item.id === editingId)
+    draft?.editingId &&
+    loadSessionPreorders().some((item) => item.id === draft.editingId)
   ) {
-    submitLabel.textContent = "Save changes";
-    cancelEditButton.hidden = false;
-    showFeedback(
-      "Editing saved preorder. Save changes when you are ready.",
-      "pending",
-    );
-  } else {
-    editingId = null;
+    editingId = draft.editingId;
   }
+  const savedStep = steps.findIndex(
+    (step) => step.dataset.preorderStep === draft?.step,
+  );
+  const startingStep = savedStep < 0 ? Number(editingId !== null) : savedStep;
+  const { issue } = checkOrder();
+  showStep(Math.min(startingStep, stepForIssue(issue)));
+
+  backButton.addEventListener("click", () => {
+    fieldErrors.clear();
+    showStep(activeStep - 1, true);
+    saveDraft();
+  });
 
   cancelEditButton.addEventListener("click", () => {
-    resetPreorderForm();
+    resetPreorderForm(true);
     showFeedback("", "");
   });
 
@@ -126,35 +167,41 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   form.addEventListener("input", ({ target }) => {
     fieldErrors.clearIfMatching(target.name);
-    savePreorderDraft(form, editingId);
+    saveDraft();
   });
 
-  form.addEventListener("change", () => savePreorderDraft(form, editingId));
+  form.addEventListener("change", saveDraft);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (pending) return;
 
-    const order = Object.fromEntries(
-      Array.from(new FormData(form), ([field, value]) => [field, value.trim()]),
-    );
-    order.contact = order.contact
-      .replace(/[\s().-]/g, "")
-      .replace(/^0([1-9]\d{8})$/, "+233$1");
-    const availability = updatePickupOptions();
-    const issue = getValidationIssue(form, order, availability);
+    const { order, issue } = checkOrder();
     fieldErrors.clear();
-    if (issue) {
+    if (issue && stepForIssue(issue) <= activeStep) {
       const [field, message] = issue;
+      showStep(stepForIssue(issue));
       fieldErrors.show(field, message);
+      saveDraft();
       showFeedback("", "");
+      return;
+    }
+    if (activeStep < steps.length - 1) {
+      showStep(activeStep + 1, true);
+      saveDraft();
       return;
     }
 
     pending = true;
-    group.disabled = true;
-    submitButton.disabled = true;
-    cancelEditButton.disabled = true;
+    for (const control of [
+      group,
+      submitButton,
+      backButton,
+      cancelEditButton,
+      historyTrigger,
+    ]) {
+      control.disabled = true;
+    }
     showFeedback("Preparing your preorder…", "pending");
 
     try {
@@ -171,14 +218,9 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
         );
         return;
       }
-      editingId = null;
       renderHistory();
-      clearPreorderDraft();
-      form.reset();
-      updatePickupOptions();
+      resetPreorderForm(true);
       showFeedback("Preorder saved for this tab.", "success");
-      submitLabel.textContent = "Request preorder";
-      cancelEditButton.hidden = true;
     } catch {
       showFeedback(
         "We couldn’t prepare your preorder. Your details are still here. Try again.",
@@ -186,9 +228,15 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       );
     } finally {
       pending = false;
-      group.disabled = false;
-      submitButton.disabled = false;
-      cancelEditButton.disabled = false;
+      for (const control of [
+        group,
+        submitButton,
+        backButton,
+        cancelEditButton,
+        historyTrigger,
+      ]) {
+        control.disabled = false;
+      }
     }
   });
 

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   chooseBake,
   choosePickup,
+  continueToContact,
   openSavedPreorders,
   pickupCalendar,
   pickupTimes,
@@ -23,18 +24,21 @@ test("clears a successful preorder and keeps its confirmation while preparing an
   const requests = page.locator("#preorder-list li");
 
   await chooseBake(form, "Meat Pies");
+  await quantity.fill("3");
   await choosePickup(form, "2026-12-09");
+  await continueToContact(form);
   await name.fill("First Customer");
   await phone.fill("0241234567");
-  await quantity.fill("3");
   await submit.click();
 
   await expect(feedback).toHaveAttribute("data-kind", "success");
   await expect(feedback).toHaveText("Preorder saved for this tab.");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(submit).toBeEnabled();
+  await expect(
+    form.getByRole("button", { name: "Continue to pickup" }),
+  ).toBeEnabled();
   await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(calendar).toBeVisible();
+  await expect(calendar).toBeHidden();
   await expect(
     calendar.locator(".pickup-days button:not(:disabled)"),
   ).toHaveCount(0);
@@ -47,6 +51,7 @@ test("clears a successful preorder and keeps its confirmation while preparing an
   await form.getByRole("button", { name: "Increase quantity" }).click();
   await chooseBake(form, "Sourdough Loaf");
   await choosePickup(form, "2026-12-08");
+  await continueToContact(form);
   await name.fill("Second Customer");
   await phone.fill("+233 24 123 4567");
   await expect(feedback).toHaveText("Preorder saved for this tab.");

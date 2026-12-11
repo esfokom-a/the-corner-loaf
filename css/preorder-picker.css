@@ -109,7 +109,8 @@
   grid-area: 1 / 1;
   align-self: start;
   inline-size: 100%;
-  aspect-ratio: 4 / 3;
+  min-block-size: 8rem;
+  aspect-ratio: 16 / 7;
 }
 
 .bake-option-card img {
@@ -157,4 +158,22 @@
 .bake-option input:focus-visible + .bake-option-card {
   outline: 2px solid var(--color-accent);
   outline-offset: 4px;
+}
+
+@media (min-width: 48rem) {
+  .bake-carousel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .bake-carousel-controls {
+    margin-block-start: 0;
+  }
+
+  .bake-thumbnails {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

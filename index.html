@@ -22,13 +22,10 @@
     <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
     <link href="css/visit.css?v=matching-opening-pill" rel="stylesheet" />
     <link
-      href="css/preorder-contact.css?v=saved-preorder-dialog"
+      href="css/preorder-contact.css?v=compact-preorder-steps"
       rel="stylesheet"
     />
-    <link
-      href="css/preorder-picker.css?v=hidden-bake-legend"
-      rel="stylesheet"
-    />
+    <link href="css/preorder-picker.css?v=wide-bake-picker" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   </head>
@@ -514,10 +511,12 @@
       >
         <div class="container preorder-layout">
           <header class="section-heading preorder-heading">
-            <h2 id="preorder-heading">Preorder</h2>
-            <p class="section-description">
-              Choose a bake, then a pickup date and time.
-            </p>
+            <div>
+              <h2 id="preorder-heading">Preorder</h2>
+              <p class="section-description">
+                Choose a bake, then a pickup date and time.
+              </p>
+            </div>
             <button
               class="preorder-history-trigger pill-link"
               id="preorder-history-trigger"
@@ -535,9 +534,24 @@
             </p></noscript
           >
           <form id="preorder-form" hidden>
+            <ol
+              class="preorder-progress"
+              aria-label="Preorder progress"
+              role="list"
+            >
+              <li id="preorder-step-bake" aria-current="step">Bake</li>
+              <li id="preorder-step-pickup">Pickup</li>
+              <li id="preorder-step-contact">Contact</li>
+            </ol>
             <fieldset class="preorder-fields">
               <legend class="visually-hidden">Your preorder</legend>
-              <div class="preorder-selection">
+              <div
+                class="preorder-selection"
+                data-preorder-step="bake"
+                role="group"
+                aria-labelledby="preorder-step-bake"
+                tabindex="-1"
+              >
                 <fieldset class="preorder-field bake-picker" tabindex="-1">
                   <legend class="visually-hidden">Choose a bake</legend>
                   <div class="bake-carousel">
@@ -635,7 +649,14 @@
                   </div>
                 </div>
               </div>
-              <div class="preorder-group">
+              <div
+                class="preorder-group"
+                data-preorder-step="pickup"
+                role="group"
+                aria-labelledby="preorder-step-pickup"
+                tabindex="-1"
+                hidden
+              >
                 <div class="preorder-field">
                   <p class="preorder-label" id="pickup-date-label">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -723,7 +744,14 @@
                   </p>
                 </div>
               </div>
-              <div class="preorder-group">
+              <div
+                class="preorder-group"
+                data-preorder-step="contact"
+                role="group"
+                aria-labelledby="preorder-step-contact"
+                tabindex="-1"
+                hidden
+              >
                 <div class="preorder-field">
                   <label class="preorder-label" for="preorder-name">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -767,13 +795,27 @@
                 </div>
               </div>
             </fieldset>
-            <button class="preorder-action pill-link" type="submit">
-              <span>Request preorder</span>
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="12" />
-                <path d="m8 16 8-8m-6 0h6v6" />
-              </svg>
-            </button>
+            <div class="preorder-actions">
+              <button class="preorder-back pill-link" type="button" hidden>
+                Back
+              </button>
+              <button
+                class="preorder-cancel-edit"
+                type="button"
+                aria-label="Cancel editing preorder"
+                title="Cancel editing preorder"
+                hidden
+              >
+                ×
+              </button>
+              <button class="preorder-action pill-link" type="submit">
+                <span>Continue to pickup</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="12" />
+                  <path d="m8 16 8-8m-6 0h6v6" />
+                </svg>
+              </button>
+            </div>
             <div
               class="preorder-feedback"
               id="preorder-feedback"

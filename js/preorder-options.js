@@ -7,7 +7,7 @@ import {
   getPickupTimes,
 } from "./pickup-dates.js";
 
-export function setupPreorderOptions(form) {
+export function setupPreorderOptions(form, onMenuSelect) {
   const hours = readBakeryHours(document.querySelector(".hours-list"));
   const menu = document.querySelector("#bakes");
   const picker = form.querySelector(".bake-picker");
@@ -161,6 +161,7 @@ export function setupPreorderOptions(form) {
     input.checked = true;
     update();
     if (changed) input.dispatchEvent(new Event("input", { bubbles: true }));
+    return true;
   }
 
   function moveBake(step) {
@@ -218,7 +219,7 @@ export function setupPreorderOptions(form) {
       .closest("[data-preorder-bake]")
       .querySelector("h3")
       .textContent.trim();
-    selectBake(bakes.get(name));
+    if (selectBake(bakes.get(name))) onMenuSelect();
   });
   return update;
 }

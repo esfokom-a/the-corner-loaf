@@ -53,10 +53,16 @@ test("refreshes the opening status and menu without a reload", async ({
   );
 
   await expect(status).toHaveAttribute("data-status", "open");
-  await expect(status).toContainText(/Closes at 2:00\s*pm today/i);
+  await expect(status).toContainText(/Until 2:00\s*pm today/i);
+  await expect(status.locator(".status-detail strong")).toHaveText(
+    /2:00\s*pm/i,
+  );
   await page.clock.fastForward(10_000);
   await expect(status).toHaveAttribute("data-status", "closed");
   await expect(status).toContainText(/Opens Monday at 7:00\s*am/i);
+  await expect(status.locator(".status-detail strong")).toHaveText(
+    /7:00\s*am/i,
+  );
   await expect(page.locator("#today-bakes h3")).toHaveCount(3);
 
   await page.clock.fastForward(10 * 60 * 60_000);
@@ -141,7 +147,7 @@ test("opens at the published weekday opening time", async ({ page }) => {
   await expect(status).toContainText(/Opens today at 7:00\s*am/i);
   await page.clock.fastForward(10_000);
   await expect(status).toHaveAttribute("data-status", "open");
-  await expect(status).toContainText(/Closes at 5:00\s*pm today/i);
+  await expect(status).toContainText(/Until 5:00\s*pm today/i);
   await page.clock.fastForward(10 * 60 * 60_000);
   await expect(status).toHaveAttribute("data-status", "closed");
   await expect(status).toContainText(/Opens Tuesday at 7:00\s*am/i);

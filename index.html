@@ -20,7 +20,7 @@
       rel="stylesheet"
     />
     <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
-    <link href="css/visit.css?v=matching-opening-pill" rel="stylesheet" />
+    <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
     <link
       href="css/preorder-contact.css?v=compact-preorder-steps"
       rel="stylesheet"
@@ -100,14 +100,26 @@
 
       <section class="opening-panel" aria-labelledby="opening-heading">
         <div class="container opening-layout">
-          <div class="opening-summary">
-            <span class="status-dot" aria-hidden="true"></span>
-            <div aria-live="polite" aria-atomic="true">
-              <h2 id="opening-heading">Bakery hours</h2>
-              <p class="status-detail">
-                Check the weekly hours before you visit.
-              </p>
+          <div class="opening-summary" aria-live="polite" aria-atomic="true">
+            <div class="status-sign">
+              <svg viewBox="0 0 80 24" aria-hidden="true">
+                <g id="status-sign-cord">
+                  <path
+                    d="M4 23 40 3l36 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <circle cx="40" cy="3" r="3" fill="currentColor" />
+                </g>
+              </svg>
+              <h2 id="opening-heading" class="status-sign-face">
+                Bakery hours
+              </h2>
             </div>
+            <p class="status-detail">
+              Check the weekly hours before you visit.
+            </p>
           </div>
           <a class="status-link pill-link" href="#visit">
             Opening hours
@@ -479,24 +491,29 @@
             <h3>Opening hours</h3>
             <dl class="hours-list">
               <div class="hours-row" data-open-days="1 2 3 4 5">
-                <dt>Monday&ndash;Friday</dt>
+                <dt>Monday &ndash; Friday</dt>
                 <dd>
-                  <time datetime="07:00">7am</time>&ndash;<time datetime="17:00"
-                    >5pm</time
-                  >
+                  <time datetime="07:00">7am</time> &ndash;
+                  <time datetime="17:00">5pm</time>
                 </dd>
               </div>
               <div class="hours-row" data-open-days="6">
                 <dt>Saturday</dt>
                 <dd>
-                  <time datetime="07:00">7am</time>&ndash;<time datetime="14:00"
-                    >2pm</time
-                  >
+                  <time datetime="07:00">7am</time> &ndash;
+                  <time datetime="14:00">2pm</time>
                 </dd>
               </div>
               <div class="hours-row">
                 <dt>Sunday</dt>
-                <dd>Closed</dd>
+                <dd>
+                  <span class="status-sign sunday-closed">
+                    <svg viewBox="0 0 80 24" aria-hidden="true">
+                      <use href="#status-sign-cord" />
+                    </svg>
+                    <span class="status-sign-face">Closed</span>
+                  </span>
+                </dd>
               </div>
             </dl>
           </div>

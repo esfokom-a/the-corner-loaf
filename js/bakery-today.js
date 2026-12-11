@@ -12,6 +12,7 @@ export function setupBakeryToday(hours) {
   const panel = document.querySelector(".opening-panel");
   const heading = panel.querySelector("#opening-heading");
   const detail = panel.querySelector(".status-detail");
+  const timeLabel = document.createElement("strong");
   const menu = document.querySelector("#bakes");
   const menuHeading = menu.querySelector("#bakes-heading");
   const todayList = menu.querySelector("#today-bakes");
@@ -24,22 +25,30 @@ export function setupBakeryToday(hours) {
   }));
   // The menu has no rendered weekday until the first refresh.
   let renderedDay;
-  let renderedStatus;
   let timer;
 
   function refresh() {
     clearTimeout(timer);
     const now = new Date();
     const clock = getAccraClock(now);
-    const status = getOpeningStatus(hours, clock);
-    if (
-      renderedStatus?.open !== status.open ||
-      renderedStatus?.detail !== status.detail
-    ) {
-      panel.dataset.status = status.open ? "open" : "closed";
-      heading.textContent = status.open ? "Open now" : "Closed now";
-      detail.textContent = status.detail;
-      renderedStatus = status;
+    const {
+      open,
+      beforeTime,
+      time = "",
+      afterTime = "",
+    } = getOpeningStatus(hours, clock);
+    const status = open ? "open" : "closed";
+    if (panel.dataset.status !== status) {
+      panel.dataset.status = status;
+      heading.textContent = open ? "Open now" : "Closed now";
+    }
+    if (detail.textContent !== `${beforeTime}${time}${afterTime}`) {
+      if (time) {
+        timeLabel.textContent = time;
+        detail.replaceChildren(beforeTime, timeLabel, afterTime);
+      } else {
+        detail.textContent = beforeTime;
+      }
     }
 
     const day = clock.date.getUTCDay();

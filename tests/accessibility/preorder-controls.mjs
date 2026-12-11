@@ -2,51 +2,35 @@ export function pickupCalendar(scope) {
   return scope.locator("#pickup-calendar");
 }
 
-export function pickupTimes(scope) {
-  return scope.locator("#pickup-time");
+export function pickupTime(scope) {
+  return scope.getByRole("combobox", { name: "Time", exact: true });
 }
 
-export function timeSlot(scope, time) {
-  return pickupTimes(scope).locator('button[value="' + time + '"]');
-}
-
-export async function backToBake(scope) {
-  const step = scope.locator('[data-preorder-step="bake"]');
-  for (
-    let remaining = 2;
-    remaining && !(await step.isVisible());
-    remaining -= 1
-  ) {
-    await scope.getByRole("button", { name: "Back", exact: true }).click();
+export async function addBake(scope, ...names) {
+  await scope.getByRole("button", { name: "Add bakes", exact: true }).click();
+  const dialog = scope.getByRole("dialog", { name: "Add bakes" });
+  for (const name of names) {
+    await dialog
+      .getByRole("button", { name: `Add ${name}`, exact: true })
+      .click();
   }
+  await dialog.getByRole("button", { name: "Done", exact: true }).click();
 }
 
-export async function chooseBake(scope, name) {
-  await backToBake(scope);
-  const bake = scope.getByRole("radio", { name });
-  const next = scope.getByRole("button", { name: "Next bake" });
-  const count = await scope.locator(".bake-option").count();
-  for (let step = 0; step < count && !(await bake.isVisible()); step += 1) {
-    await next.click();
-  }
-  if (!(await bake.isChecked())) await bake.press("Space");
+export async function openPickup(scope) {
+  await scope.locator("[data-open-pickup]").click();
 }
 
-export async function continueToPickup(scope) {
-  await scope.getByRole("button", { name: "Continue to pickup" }).click();
-}
-
-export async function continueToContact(scope) {
-  await scope.getByRole("button", { name: "Continue to contact" }).click();
+export async function selectPickup(scope, date, time) {
+  if (!(await pickupCalendar(scope).isVisible())) await openPickup(scope);
+  await pickupCalendar(scope).locator(`button[value="${date}"]`).click();
+  await pickupTime(scope).selectOption(time);
 }
 
 export async function choosePickup(scope, date, time = "09:00") {
-  if (!(await pickupCalendar(scope).isVisible())) await continueToPickup(scope);
-  await pickupCalendar(scope).locator(`button[value="${date}"]`).click();
-  await timeSlot(scope, time).click();
-}
-
-export async function openSavedPreorders(page) {
-  await page.getByRole("button", { name: "View saved preorders" }).click();
-  return page.getByRole("dialog", { name: "Saved preorders" });
+  await selectPickup(scope, date, time);
+  await scope
+    .getByRole("dialog", { name: "Pickup", exact: true })
+    .getByRole("button", { name: "Done", exact: true })
+    .click();
 }

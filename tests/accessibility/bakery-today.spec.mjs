@@ -32,14 +32,15 @@ test("shows the bakes scheduled for each day in Accra", async ({ page }) => {
   await expect(otherBakesHint).toBeHidden();
   await page.getByRole("link", { name: "Preorder Sourdough Loaf" }).click();
   await expect(
-    page.getByRole("radio", { name: "Sourdough Loaf" }),
-  ).toBeChecked();
+    page.getByRole("spinbutton", { name: "Quantity for Sourdough Loaf" }),
+  ).toHaveValue("1");
+  await page.getByRole("button", { name: "Choose pickup" }).click();
   await expect(
     page.locator('.pickup-days button[value="2026-12-15"]'),
   ).toBeEnabled();
-  await expect(page.locator("#preorder-next")).toContainText(
-    "13 December 2026",
-  );
+  await expect(
+    page.locator('.pickup-days button[value="2026-12-13"]'),
+  ).toBeEnabled();
 });
 
 test("refreshes the opening status and menu without a reload", async ({

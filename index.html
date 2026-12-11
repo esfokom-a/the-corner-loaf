@@ -19,7 +19,7 @@
       rel="stylesheet"
     />
     <link href="css/header-footer.css?v=orange-navigation" rel="stylesheet" />
-    <link href="css/bakes.css?v=ee04-bake-schedule" rel="stylesheet" />
+    <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
     <link href="css/visit.css?v=full-width-visit" rel="stylesheet" />
     <link
       href="css/preorder-contact.css?v=preorder-inline-pickup"
@@ -118,268 +118,332 @@
       <section
         tabindex="-1"
         id="bakes"
-        class="container section"
+        class="bakes-section"
         aria-labelledby="bakes-heading"
       >
-        <div class="section-heading">
-          <p class="eyebrow">Our small-batch staples</p>
-          <h2 id="bakes-heading">Weekly bakes</h2>
-          <p class="section-description">
-            This is our baking schedule. Stock can change during the day.
-            <a href="#contact">Contact us to check availability</a> before you
-            visit.
-          </p>
+        <div class="container bakes-layout">
+          <div class="section-heading">
+            <p class="eyebrow">Our small-batch staples</p>
+            <h2 id="bakes-heading">Weekly bakes</h2>
+          </div>
+          <ul class="product-list" role="list" id="today-bakes">
+            <li
+              class="product"
+              id="bake-sourdough"
+              data-preorder-bake
+              data-bake-days="2 5"
+              data-preview="assets/sourdough-loaf.webp"
+            >
+              <img
+                class="product-image"
+                src="assets/sourdough-loaf.webp"
+                srcset="
+                  assets/sourdough-loaf-small.webp 176w,
+                  assets/sourdough-loaf.webp       640w
+                "
+                sizes="(min-width: 48rem) 160px, 96px"
+                alt="Round sourdough loaf with a golden, scored crust"
+                width="640"
+                height="640"
+                decoding="async"
+              />
+              <div class="product-copy">
+                <h3>Sourdough Loaf</h3>
+                <div
+                  class="bake-schedule"
+                  role="group"
+                  aria-label="Bake days: Tuesday and Friday"
+                >
+                  <abbr title="Tuesday" aria-hidden="true">TUE</abbr>
+                  <abbr title="Friday" aria-hidden="true">FRI</abbr>
+                </div>
+                <p class="product-description">Crusty, soft and chewy.</p>
+              </div>
+              <div class="product-order">
+                <p class="product-price">
+                  <span class="product-currency">GH&#8373;</span> 35.00
+                </p>
+                <a
+                  class="card-preorder pill-link"
+                  href="#preorder"
+                  aria-label="Preorder Sourdough Loaf"
+                >
+                  Preorder
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="m8 16 8-8m-6 0h6v6" />
+                  </svg>
+                </a>
+              </div>
+            </li>
+            <li
+              class="product"
+              data-preorder-bake
+              data-bake-days="1 3 5"
+              data-preview="assets/whole-wheat-loaf.webp"
+            >
+              <img
+                class="product-image"
+                src="assets/whole-wheat-loaf.webp"
+                srcset="
+                  assets/whole-wheat-loaf-small.webp 176w,
+                  assets/whole-wheat-loaf.webp       554w
+                "
+                sizes="(min-width: 48rem) 160px, 96px"
+                alt="Whole wheat loaf on a wooden board"
+                width="554"
+                height="554"
+                decoding="async"
+              />
+              <div class="product-copy">
+                <h3>Whole Wheat Loaf</h3>
+                <div
+                  class="bake-schedule"
+                  role="group"
+                  aria-label="Bake days: Monday, Wednesday, and Friday"
+                >
+                  <abbr title="Monday" aria-hidden="true">MON</abbr>
+                  <abbr title="Wednesday" aria-hidden="true">WED</abbr>
+                  <abbr title="Friday" aria-hidden="true">FRI</abbr>
+                </div>
+                <p class="product-description">Hearty with a nutty flavour.</p>
+              </div>
+              <div class="product-order">
+                <p class="product-price">
+                  <span class="product-currency">GH&#8373;</span> 28.00
+                </p>
+                <a
+                  class="card-preorder pill-link"
+                  href="#preorder"
+                  aria-label="Preorder Whole Wheat Loaf"
+                >
+                  Preorder
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="m8 16 8-8m-6 0h6v6" />
+                  </svg>
+                </a>
+              </div>
+            </li>
+            <li
+              class="product"
+              data-preorder-bake
+              data-bake-days="1 2 3 4 5 6"
+              data-preview="assets/chin-chin.webp"
+            >
+              <img
+                class="product-image"
+                src="assets/chin-chin.webp"
+                srcset="
+                  assets/chin-chin-small.webp 176w,
+                  assets/chin-chin.webp       500w
+                "
+                sizes="(min-width: 48rem) 160px, 96px"
+                alt="Golden chin chin pieces in a glass bowl"
+                width="500"
+                height="500"
+                decoding="async"
+              />
+              <div class="product-copy">
+                <h3>Chin Chin</h3>
+                <div
+                  class="bake-schedule"
+                  role="group"
+                  aria-label="Bake days: Monday through Saturday"
+                >
+                  <abbr title="Monday" aria-hidden="true">MON</abbr>
+                  <abbr title="Tuesday" aria-hidden="true">TUE</abbr>
+                  <abbr title="Wednesday" aria-hidden="true">WED</abbr>
+                  <abbr title="Thursday" aria-hidden="true">THU</abbr>
+                  <abbr title="Friday" aria-hidden="true">FRI</abbr>
+                  <abbr title="Saturday" aria-hidden="true">SAT</abbr>
+                </div>
+                <p class="product-description">Crunchy, lightly sweet bites.</p>
+              </div>
+              <div class="product-order">
+                <p class="product-price">
+                  <span class="product-currency">GH&#8373;</span> 20.00
+                </p>
+                <a
+                  class="card-preorder pill-link"
+                  href="#preorder"
+                  aria-label="Preorder Chin Chin"
+                >
+                  Preorder
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="m8 16 8-8m-6 0h6v6" />
+                  </svg>
+                </a>
+              </div>
+            </li>
+            <li
+              class="product"
+              data-preorder-bake
+              data-bake-days="6"
+              data-preview="assets/butter-croissants.webp"
+            >
+              <img
+                class="product-image"
+                src="assets/butter-croissants.webp"
+                srcset="
+                  assets/butter-croissants-small.webp 176w,
+                  assets/butter-croissants.webp       640w
+                "
+                sizes="(min-width: 48rem) 160px, 96px"
+                alt="Golden butter croissant"
+                width="640"
+                height="640"
+                decoding="async"
+                loading="lazy"
+              />
+              <div class="product-copy">
+                <h3>Butter Croissants</h3>
+                <div
+                  class="bake-schedule"
+                  role="group"
+                  aria-label="Bake days: Saturday mornings"
+                >
+                  <abbr title="Saturday mornings" aria-hidden="true">SAT</abbr>
+                </div>
+                <p class="product-description">
+                  Buttery, flaky croissants, baked in the morning only.
+                </p>
+              </div>
+              <div class="product-order">
+                <p class="product-price">
+                  <span class="product-currency">GH&#8373;</span> 18.00
+                </p>
+                <a
+                  class="card-preorder pill-link"
+                  href="#preorder"
+                  aria-label="Preorder Butter Croissants"
+                >
+                  Preorder
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="m8 16 8-8m-6 0h6v6" />
+                  </svg>
+                </a>
+              </div>
+            </li>
+            <li
+              class="product"
+              data-preorder-bake
+              data-bake-days="4 6"
+              data-preview="assets/banana-bread.webp"
+            >
+              <img
+                class="product-image"
+                src="assets/banana-bread.webp"
+                srcset="
+                  assets/banana-bread-small.webp 176w,
+                  assets/banana-bread.webp       640w
+                "
+                sizes="(min-width: 48rem) 160px, 96px"
+                alt="Two slices of banana bread"
+                width="640"
+                height="640"
+                decoding="async"
+                loading="lazy"
+              />
+              <div class="product-copy">
+                <h3>Banana Bread</h3>
+                <div
+                  class="bake-schedule"
+                  role="group"
+                  aria-label="Bake days: Thursday and Saturday"
+                >
+                  <abbr title="Thursday" aria-hidden="true">THU</abbr>
+                  <abbr title="Saturday" aria-hidden="true">SAT</abbr>
+                </div>
+                <p class="product-description">
+                  Moist banana bread with a light sweetness. Price shown is for
+                  one slice.
+                </p>
+              </div>
+              <div class="product-order">
+                <p class="product-price">
+                  <span class="product-currency">GH&#8373;</span> 15.00
+                </p>
+                <a
+                  class="card-preorder pill-link"
+                  href="#preorder"
+                  aria-label="Preorder Banana Bread"
+                >
+                  Preorder
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="m8 16 8-8m-6 0h6v6" />
+                  </svg>
+                </a>
+              </div>
+            </li>
+            <li
+              class="product"
+              data-preorder-bake
+              data-bake-days="3 5"
+              data-same-day
+              data-preview="assets/meat-pies.webp"
+            >
+              <img
+                class="product-image"
+                src="assets/meat-pies.webp"
+                srcset="
+                  assets/meat-pies-small.webp 176w,
+                  assets/meat-pies.webp       640w
+                "
+                sizes="(min-width: 48rem) 160px, 96px"
+                alt="Golden meat pie with a crimped edge"
+                width="640"
+                height="640"
+                decoding="async"
+                loading="lazy"
+              />
+              <div class="product-copy">
+                <h3>Meat Pies</h3>
+                <div
+                  class="bake-schedule"
+                  role="group"
+                  aria-label="Bake days: Wednesday and Friday"
+                >
+                  <abbr title="Wednesday" aria-hidden="true">WED</abbr>
+                  <abbr title="Friday" aria-hidden="true">FRI</abbr>
+                </div>
+                <p class="product-description">
+                  Short-crust pastry filled with spiced minced meat and
+                  vegetables.
+                </p>
+              </div>
+              <div class="product-order">
+                <p class="product-price">
+                  <span class="product-currency">GH&#8373;</span> 12.00
+                </p>
+                <a
+                  class="card-preorder pill-link"
+                  href="#preorder"
+                  aria-label="Preorder Meat Pies"
+                >
+                  Preorder
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="m8 16 8-8m-6 0h6v6" />
+                  </svg>
+                </a>
+              </div>
+            </li>
+          </ul>
+          <p id="today-bakes-empty" hidden>No bakes are scheduled for today.</p>
+          <details class="other-bakes" hidden>
+            <summary>
+              <span>Our other bakes</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="product-list" role="list"></ul>
+          </details>
         </div>
-        <ul class="product-list" id="today-bakes">
-          <li
-            class="product"
-            id="bake-sourdough"
-            data-preorder-bake
-            data-bake-days="2 5"
-            data-preview="assets/sourdough-loaf.webp"
-          >
-            <img
-              class="product-image"
-              src="assets/sourdough-loaf.webp"
-              srcset="
-                assets/sourdough-loaf-small.webp 176w,
-                assets/sourdough-loaf.webp       640w
-              "
-              sizes="(min-width: 48rem) 33vw, 88px"
-              alt="Round sourdough loaf with a golden, scored crust"
-              width="640"
-              height="640"
-              decoding="async"
-            />
-            <div class="product-copy">
-              <h3>Sourdough Loaf</h3>
-              <p class="product-price">GH&#8373; 35.00</p>
-              <p class="bake-schedule">Tuesday &amp; Friday</p>
-              <a
-                class="card-preorder"
-                href="#preorder"
-                aria-label="Preorder Sourdough Loaf"
-                >Preorder</a
-              >
-            </div>
-            <div class="product-description">
-              <p>Crusty, soft and chewy.</p>
-              <details class="product-more">
-                <summary aria-label="Read more about Sourdough Loaf">
-                  Read more
-                </summary>
-                <p class="product-full-description">
-                  Long-fermented for a classic sourdough flavour. Slice it for
-                  toast, serve it alongside soup, or enjoy it simply with
-                  butter.
-                </p>
-              </details>
-            </div>
-          </li>
-          <li
-            class="product"
-            data-preorder-bake
-            data-bake-days="1 3 5"
-            data-preview="assets/whole-wheat-loaf.webp"
-          >
-            <img
-              class="product-image"
-              src="assets/whole-wheat-loaf.webp"
-              srcset="
-                assets/whole-wheat-loaf-small.webp 176w,
-                assets/whole-wheat-loaf.webp       554w
-              "
-              sizes="(min-width: 48rem) 33vw, 88px"
-              alt="Whole wheat loaf on a wooden board"
-              width="554"
-              height="554"
-              decoding="async"
-            />
-            <div class="product-copy">
-              <h3>Whole Wheat Loaf</h3>
-              <p class="product-price">GH&#8373; 28.00</p>
-              <p class="bake-schedule">Monday, Wednesday &amp; Friday</p>
-              <a
-                class="card-preorder"
-                href="#preorder"
-                aria-label="Preorder Whole Wheat Loaf"
-                >Preorder</a
-              >
-            </div>
-            <div class="product-description">
-              <p>Hearty with a nutty flavour.</p>
-              <details class="product-more">
-                <summary aria-label="Read more about Whole Wheat Loaf">
-                  Read more
-                </summary>
-                <p class="product-full-description">
-                  Made with whole wheat for a dense, satisfying crumb. A good
-                  choice for breakfast toast, generous sandwiches, or a slice
-                  with your favourite spread.
-                </p>
-              </details>
-            </div>
-          </li>
-          <li
-            class="product"
-            data-preorder-bake
-            data-bake-days="1 2 3 4 5 6"
-            data-preview="assets/chin-chin.webp"
-          >
-            <img
-              class="product-image"
-              src="assets/chin-chin.webp"
-              srcset="
-                assets/chin-chin-small.webp 176w,
-                assets/chin-chin.webp       500w
-              "
-              sizes="(min-width: 48rem) 33vw, 88px"
-              alt="Golden chin chin pieces in a glass bowl"
-              width="500"
-              height="500"
-              decoding="async"
-            />
-            <div class="product-copy">
-              <h3>Chin Chin</h3>
-              <p class="product-price">GH&#8373; 20.00</p>
-              <p class="bake-schedule">Monday&ndash;Saturday</p>
-              <a
-                class="card-preorder"
-                href="#preorder"
-                aria-label="Preorder Chin Chin"
-                >Preorder</a
-              >
-            </div>
-            <div class="product-description">
-              <p>Crunchy, lightly sweet bites.</p>
-              <details class="product-more">
-                <summary aria-label="Read more about Chin Chin">
-                  Read more
-                </summary>
-                <p class="product-full-description">
-                  Enjoy a handful with tea or coffee, share a bag with friends,
-                  or keep some close for an afternoon snack. Each bag contains
-                  200g.
-                </p>
-              </details>
-            </div>
-          </li>
-          <li
-            class="product"
-            data-preorder-bake
-            data-bake-days="6"
-            data-preview="assets/butter-croissants.webp"
-          >
-            <img
-              class="product-image"
-              src="assets/butter-croissants.webp"
-              srcset="
-                assets/butter-croissants-small.webp 176w,
-                assets/butter-croissants.webp       640w
-              "
-              sizes="(min-width: 48rem) 33vw, 88px"
-              alt="Golden butter croissant"
-              width="640"
-              height="640"
-              decoding="async"
-              loading="lazy"
-            />
-            <div class="product-copy">
-              <h3>Butter Croissants</h3>
-              <p class="product-price">GH&#8373; 18.00</p>
-              <p class="bake-schedule">Saturday mornings</p>
-              <a
-                class="card-preorder"
-                href="#preorder"
-                aria-label="Preorder Butter Croissants"
-                >Preorder</a
-              >
-            </div>
-            <p class="product-description">
-              Buttery, flaky croissants, baked in the morning only.
-            </p>
-          </li>
-          <li
-            class="product"
-            data-preorder-bake
-            data-bake-days="4 6"
-            data-preview="assets/banana-bread.webp"
-          >
-            <img
-              class="product-image"
-              src="assets/banana-bread.webp"
-              srcset="
-                assets/banana-bread-small.webp 176w,
-                assets/banana-bread.webp       640w
-              "
-              sizes="(min-width: 48rem) 33vw, 88px"
-              alt="Two slices of banana bread"
-              width="640"
-              height="640"
-              decoding="async"
-              loading="lazy"
-            />
-            <div class="product-copy">
-              <h3>Banana Bread</h3>
-              <p class="product-price">GH&#8373; 15.00</p>
-              <p class="bake-schedule">Thursday &amp; Saturday</p>
-              <a
-                class="card-preorder"
-                href="#preorder"
-                aria-label="Preorder Banana Bread"
-                >Preorder</a
-              >
-            </div>
-            <p class="product-description">
-              Moist banana bread with a light sweetness. Price shown is for one
-              slice.
-            </p>
-          </li>
-          <li
-            class="product"
-            data-preorder-bake
-            data-bake-days="3 5"
-            data-same-day
-            data-preview="assets/meat-pies.webp"
-          >
-            <img
-              class="product-image"
-              src="assets/meat-pies.webp"
-              srcset="
-                assets/meat-pies-small.webp 176w,
-                assets/meat-pies.webp       640w
-              "
-              sizes="(min-width: 48rem) 33vw, 88px"
-              alt="Golden meat pie with a crimped edge"
-              width="640"
-              height="640"
-              decoding="async"
-              loading="lazy"
-            />
-            <div class="product-copy">
-              <h3>Meat Pies</h3>
-              <p class="product-price">GH&#8373; 12.00</p>
-              <p class="bake-schedule">Wednesday &amp; Friday</p>
-              <a
-                class="card-preorder"
-                href="#preorder"
-                aria-label="Preorder Meat Pies"
-                >Preorder</a
-              >
-            </div>
-            <p class="product-description">
-              Short-crust pastry filled with spiced minced meat and vegetables.
-            </p>
-          </li>
-        </ul>
-        <p id="today-bakes-empty" hidden>No bakes are scheduled for today.</p>
-        <details class="other-bakes" hidden>
-          <summary>Our other bakes</summary>
-          <p class="other-bakes-note">
-            See the days each bake is usually available.
-          </p>
-          <ul class="product-list"></ul>
-        </details>
       </section>
 
       <section

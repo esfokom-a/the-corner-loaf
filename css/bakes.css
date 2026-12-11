@@ -154,14 +154,23 @@
   display: none;
 }
 
-.other-bakes > summary span {
+.other-bakes-title {
   padding: var(--space-4) var(--space-8);
   border: 1px solid transparent;
   border-radius: var(--radius-small);
 }
 
-.other-bakes > summary:hover span {
+.other-bakes > summary:hover .other-bakes-title {
   border-color: currentColor;
+}
+
+.other-bakes-hint {
+  color: var(--color-muted);
+  font: var(--text-small) / var(--leading-body) var(--font-body);
+}
+
+.other-bakes[open] .other-bakes-hint {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {

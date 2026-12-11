@@ -26,7 +26,10 @@ test("shows the bakes scheduled for each day in Accra", async ({ page }) => {
   await expect(
     page.getByText("No bakes are scheduled for today."),
   ).toBeVisible();
+  const otherBakesHint = page.getByText("Show more bakes", { exact: true });
+  await expect(otherBakesHint).toBeVisible();
   await page.getByText("Our other bakes", { exact: true }).click();
+  await expect(otherBakesHint).toBeHidden();
   await page.getByRole("link", { name: "Preorder Sourdough Loaf" }).click();
   await expect(
     page.getByRole("radio", { name: "Sourdough Loaf" }),

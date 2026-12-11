@@ -202,16 +202,21 @@
   color: var(--color-accent);
 }
 
-.preorder-field > :is(input[autocomplete="name"], input[autocomplete="tel"]) {
+:is(#preorder-name, #preorder-contact) {
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 3rem;
-  padding: var(--space-8) var(--space-16);
+  min-block-size: 2.75rem;
+  padding: var(--space-4) var(--space-16);
   border: 1px solid var(--color-muted);
-  border-radius: var(--radius-control);
-  background: transparent;
+  border-radius: var(--radius-panel);
+  background: #fff;
   color: var(--color-text);
   font: inherit;
+}
+
+:is(#preorder-name, #preorder-contact):is(:focus, [aria-invalid="true"]) {
+  border: 2px solid var(--color-accent);
+  outline: none;
 }
 
 .preorder-field input::placeholder {

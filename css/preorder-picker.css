@@ -6,13 +6,6 @@
   border: 0;
 }
 
-.bake-picker legend {
-  padding: 0;
-  margin-block-end: var(--space-12);
-  margin-inline: auto;
-  font-size: var(--text-item);
-}
-
 .bake-slides {
   margin-inline: 4px;
 }

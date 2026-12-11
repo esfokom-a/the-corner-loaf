@@ -70,10 +70,8 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       }
       fields.quantity.value = saved.order.quantity;
       fields.pickup.value = saved.order.pickup;
-      const { times } = updatePickupOptions();
-      fields.pickupTime.value = times.includes(saved.order.pickupTime)
-        ? saved.order.pickupTime
-        : "";
+      fields.pickupTime.value = saved.order.pickupTime ?? "";
+      updatePickupOptions();
       fields.customer.value = saved.order.customer;
       fields.contact.value = saved.order.contact;
       savePreorderDraft(form, editingId);
@@ -97,6 +95,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   });
 
   renderHistory();
+  form.hidden = false;
   editingId = restorePreorderDraft(form, updatePickupOptions);
   if (
     editingId &&
@@ -202,5 +201,4 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   });
 
   form.noValidate = true;
-  form.hidden = false;
 }

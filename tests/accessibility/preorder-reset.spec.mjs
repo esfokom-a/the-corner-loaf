@@ -3,6 +3,7 @@ import {
   chooseBake,
   choosePickup,
   pickupCalendar,
+  pickupTimes,
 } from "./preorder-controls.mjs";
 
 test("clears a successful preorder and keeps its confirmation while preparing another", async ({
@@ -36,7 +37,8 @@ test("clears a successful preorder and keeps its confirmation while preparing an
   await expect(
     calendar.locator(".pickup-days button:not(:disabled)"),
   ).toHaveCount(0);
-  await expect(form.getByLabel("Pickup time")).toHaveValue("");
+  await expect(pickupTimes(form)).toHaveAttribute("aria-disabled", "true");
+  await expect(form.locator(".bake-option-card:visible")).toHaveCount(0);
   await expect(name).toHaveValue("");
   await expect(phone).toHaveValue("");
   await expect(quantity).toHaveValue("1");

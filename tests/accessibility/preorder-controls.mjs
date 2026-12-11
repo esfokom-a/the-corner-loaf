@@ -1,5 +1,13 @@
 export function pickupCalendar(scope) {
-  return scope.getByRole("group", { name: "Pickup calendar" });
+  return scope.getByRole("group", { name: "Pickup date" });
+}
+
+export function pickupTimes(scope) {
+  return scope.getByRole("group", { name: "Pickup time" });
+}
+
+export function timeSlot(scope, time) {
+  return pickupTimes(scope).locator('button[value="' + time + '"]');
 }
 
 export async function chooseBake(scope, name) {
@@ -14,5 +22,5 @@ export async function chooseBake(scope, name) {
 
 export async function choosePickup(scope, date, time = "09:00") {
   await pickupCalendar(scope).locator(`button[value="${date}"]`).click();
-  await scope.getByLabel("Pickup time").selectOption(time);
+  await timeSlot(scope, time).click();
 }

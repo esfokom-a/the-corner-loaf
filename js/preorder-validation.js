@@ -2,7 +2,7 @@ export function getValidationIssue(form, order, { dates, times }) {
   const fields = form.elements;
   if (!order.bake) {
     return [
-      form.querySelector('[name="bake"]'),
+      form.querySelector(".bake-picker"),
       "Choose a bake to see its pickup dates.",
     ];
   }
@@ -20,7 +20,7 @@ export function getValidationIssue(form, order, { dates, times }) {
   }
   if (!times.includes(order.pickupTime)) {
     return [
-      fields.pickupTime,
+      form.querySelector("#pickup-time"),
       "Choose an available pickup time for this date.",
     ];
   }
@@ -75,8 +75,12 @@ export function setupPreorderFieldErrors() {
     if (!invalidField) return;
     if (
       fieldName === invalidField.name ||
+      (fieldName === "bake" &&
+        invalidField.classList.contains("bake-picker")) ||
       (["pickup", "bake"].includes(fieldName) &&
-        ["pickup-calendar", "preorder-pickup-time"].includes(invalidField.id))
+        invalidField.id === "pickup-calendar") ||
+      (["pickupTime", "pickup", "bake"].includes(fieldName) &&
+        invalidField.id === "pickup-time")
     )
       clear();
   }

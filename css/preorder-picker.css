@@ -153,32 +153,12 @@
   font-weight: 600;
 }
 
-.bake-option-prompt {
-  display: block;
-  margin-block-start: var(--space-4);
-  font-size: var(--text-small);
-}
-
-.bake-option-check {
-  position: absolute;
-  inset-block-start: var(--space-12);
-  inset-inline-end: 50%;
-  display: none;
-  inline-size: 2rem;
-  block-size: 2rem;
-  padding: var(--space-8);
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: #fff;
-  transform: translateX(50%);
-}
-
-.bake-option input:checked + .bake-option-card .bake-option-check {
-  display: block;
-}
-
-.bake-option input:checked + .bake-option-card .bake-option-prompt {
-  visibility: hidden;
+.bake-empty {
+  padding: var(--space-24) var(--space-16);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-panel);
+  color: var(--color-muted);
+  text-align: center;
 }
 
 .bake-option input:focus-visible + .bake-option-card {

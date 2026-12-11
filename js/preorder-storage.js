@@ -37,9 +37,10 @@ export function restorePreorderDraft(form, updatePickupOptions) {
   if (!draft || typeof draft !== "object") return;
 
   const fields = form.elements;
-  if (typeof draft.bake === "string" && draft.bake) {
-    for (const radio of form.querySelectorAll('[name="bake"]')) {
-      radio.checked = radio.value === draft.bake;
+  if (typeof draft.bake === "string") {
+    const radios = [...form.querySelectorAll('[name="bake"]')];
+    if (!draft.bake || radios.some((radio) => radio.value === draft.bake)) {
+      for (const radio of radios) radio.checked = radio.value === draft.bake;
     }
   }
   if (typeof draft.quantity === "string" && draft.quantity) {
@@ -48,9 +49,9 @@ export function restorePreorderDraft(form, updatePickupOptions) {
   if (typeof draft.pickup === "string") {
     fields.pickup.value = draft.pickup;
   }
-  const { times } = updatePickupOptions();
-  if (times.includes(draft.pickupTime))
+  if (typeof draft.pickupTime === "string")
     fields.pickupTime.value = draft.pickupTime;
+  updatePickupOptions();
   if (typeof draft.customer === "string")
     fields.customer.value = draft.customer;
   if (typeof draft.contact === "string") fields.contact.value = draft.contact;

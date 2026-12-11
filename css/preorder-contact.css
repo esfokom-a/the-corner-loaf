@@ -1,3 +1,8 @@
+.preorder-section,
+.preorder-section + .faq-section {
+  margin-block-start: 0;
+}
+
 .faq-section {
   padding: var(--space-full-width-section) var(--page-gutter);
   background: var(--color-faq-background);
@@ -73,7 +78,7 @@
 }
 
 .preorder-layout {
-  max-inline-size: 36rem;
+  max-inline-size: 44rem;
 }
 
 .preorder-heading,
@@ -168,12 +173,19 @@
 }
 
 .preorder-group {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-24);
-  margin-block-start: var(--space-24);
+  margin-block-start: var(--space-32);
   padding-block-start: var(--space-24);
   border-block-start: 1px solid var(--color-border);
+}
+
+@media (min-width: 40rem) {
+  .preorder-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
 }
 
 .preorder-selection {
@@ -181,6 +193,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-16);
+  max-inline-size: 36rem;
+  margin-inline: auto;
 }
 
 .preorder-label {
@@ -189,6 +203,7 @@
   gap: var(--space-8);
   margin-block-end: var(--space-8);
   font-weight: 700;
+  line-height: 1.3;
 }
 
 .preorder-label .icon {
@@ -197,20 +212,27 @@
   color: var(--color-accent);
 }
 
-.preorder-field :where(input:not([type="radio"], [type="hidden"]), select) {
-  width: 100%;
-  min-width: 0;
-  min-height: 2.75rem;
-  padding: var(--space-8) var(--space-12);
+.preorder-field > :is(input[autocomplete="name"], input[autocomplete="tel"]) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: var(--space-8) var(--space-16);
   border: 1px solid var(--color-muted);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
 }
 
-.preorder-field [aria-invalid="true"] {
-  border: 2px solid var(--color-accent);
+.preorder-field input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.preorder-field [aria-invalid="true"],
+.preorder-field[aria-invalid="true"] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .preorder-quantity-field {
@@ -289,18 +311,11 @@
   font-weight: 700;
 }
 
-.preorder-field select:disabled {
-  color: var(--color-muted);
-  background: var(--color-faq-background);
-  cursor: default;
-}
-
-.pickup-calendar {
-  margin-block-start: var(--space-8);
+.pickup-calendar,
+.pickup-time {
   padding: var(--space-8);
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
 }
 
 .pickup-month-nav {
@@ -309,14 +324,17 @@
   align-items: center;
   text-align: center;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .pickup-weekdays,
 .pickup-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
   text-align: center;
-  font-size: clamp(0.625rem, 4vw, 0.9375rem);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
 }
 
 .pickup-weekdays {
@@ -324,11 +342,12 @@
   color: var(--color-muted);
 }
 
-.pickup-calendar button {
+.pickup-calendar button,
+.pickup-time button {
   min-inline-size: 0;
-  min-block-size: 2.5rem;
+  min-block-size: max(40px, 2.5rem);
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-small);
   background: transparent;
   color: var(--color-text);
@@ -348,21 +367,52 @@
   cursor: default;
 }
 
-.pickup-days button:not(:disabled) {
-  background: var(--color-warm);
+.pickup-days button:enabled,
+.pickup-time button:enabled {
+  border-color: var(--color-border);
+  border-color: color-mix(in srgb, var(--color-open) 55%, var(--color-warm));
+  color: var(--color-open);
   font-weight: 700;
-  margin: 1px;
 }
 
-.pickup-calendar button:not(:disabled):hover,
-.pickup-days button[aria-pressed="true"]:not(:disabled) {
-  background: var(--color-accent);
-  color: white;
+.pickup-calendar button:enabled:hover,
+.pickup-time button:enabled:hover {
+  border-color: var(--color-open);
+  background: var(--color-sage);
+  color: var(--color-open);
 }
 
-.pickup-calendar button:focus-visible {
+.pickup-days button[aria-pressed="true"]:enabled,
+.pickup-time button[aria-pressed="true"]:enabled {
+  border-color: var(--color-visit-background);
+  background: var(--color-visit-background);
+  color: #fff;
+}
+
+.pickup-calendar button:focus-visible,
+.pickup-time button:focus-visible {
   outline-offset: -3px;
   outline-color: currentColor;
+}
+
+.pickup-time-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.25rem), 1fr));
+  gap: var(--space-8);
+  font-size: var(--text-small);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.pickup-time-empty {
+  padding: var(--space-12) var(--space-8);
+  font-size: var(--text-small);
+}
+
+.pickup-calendar:not(:has(.pickup-days button:enabled)),
+.pickup-time[aria-disabled="true"] {
+  background: color-mix(in srgb, var(--color-warm) 92%, var(--color-muted));
+  color: var(--color-muted);
 }
 
 .preorder-feedback:not(:empty) {

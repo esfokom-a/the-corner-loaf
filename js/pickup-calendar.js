@@ -69,6 +69,7 @@ export function setupPickupCalendar(form) {
       return;
     }
     if (!availableDates.includes(button.value)) return;
+    if (pickup.value !== button.value) form.elements.pickupTime.value = "";
     pickup.value = button.value;
     pickup.dispatchEvent(new Event("input", { bubbles: true }));
   });
@@ -103,7 +104,7 @@ export function setupPickupCalendar(form) {
       targetMonth = selected.slice(0, 7);
     } else if (!dates.length) {
       targetMonth = getAccraClock(now).date.toISOString().slice(0, 7);
-    } else if (!dates.some((date) => date.startsWith(month))) {
+    } else if (!month || !dates.some((date) => date.startsWith(month))) {
       targetMonth = dates[0].slice(0, 7);
     }
 

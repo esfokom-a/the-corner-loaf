@@ -21,14 +21,8 @@
     <link href="css/header-footer.css?v=orange-navigation" rel="stylesheet" />
     <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
     <link href="css/visit.css?v=matching-opening-pill" rel="stylesheet" />
-    <link
-      href="css/preorder-contact.css?v=preorder-inline-pickup"
-      rel="stylesheet"
-    />
-    <link
-      href="css/preorder-picker.css?v=bake-carousel-stepper"
-      rel="stylesheet"
-    />
+    <link href="css/preorder-contact.css?v=hourly-pickup" rel="stylesheet" />
+    <link href="css/preorder-picker.css?v=default-bake" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   </head>
@@ -516,8 +510,7 @@
           <header class="section-heading preorder-heading">
             <h2 id="preorder-heading">Preorder</h2>
             <p class="section-description">
-              Choose a bake, then a pickup date and time. Your selection is
-              saved in this tab. Contact Marcus to place an order.
+              Choose a bake, then a pickup date and time.
             </p>
           </header>
           <noscript
@@ -529,7 +522,7 @@
             <fieldset class="preorder-fields">
               <legend class="visually-hidden">Your preorder</legend>
               <div class="preorder-selection">
-                <fieldset class="preorder-field bake-picker">
+                <fieldset class="preorder-field bake-picker" tabindex="-1">
                   <legend>
                     <span class="preorder-label">
                       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -541,7 +534,11 @@
                     </span>
                   </legend>
                   <div class="bake-carousel">
-                    <div class="bake-slides"></div>
+                    <div class="bake-slides">
+                      <p class="bake-empty" hidden>
+                        Choose a bake using the thumbnails or arrows.
+                      </p>
+                    </div>
                     <div class="bake-carousel-controls">
                       <button
                         type="button"
@@ -589,17 +586,7 @@
                         <img alt="" loading="lazy" />
                         <span class="bake-option-overlay">
                           <span class="bake-option-caption"></span>
-                          <span class="bake-option-prompt" aria-hidden="true"
-                            >Select this bake</span
-                          >
                         </span>
-                        <svg
-                          class="icon bake-option-check"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="m5 12 4 4L19 6" />
-                        </svg>
                       </span>
                     </label>
                   </template>
@@ -643,7 +630,7 @@
               </div>
               <div class="preorder-group">
                 <div class="preorder-field">
-                  <p class="preorder-label">
+                  <p class="preorder-label" id="pickup-date-label">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                       <rect x="3" y="5" width="18" height="16" rx="2" />
                       <path d="M8 3v4m8-4v4M3 10h18m-12 5h2m4 0h2" />
@@ -655,7 +642,7 @@
                     class="pickup-calendar"
                     id="pickup-calendar"
                     role="group"
-                    aria-label="Pickup calendar"
+                    aria-labelledby="pickup-date-label"
                     aria-describedby="preorder-next"
                     tabindex="-1"
                   >
@@ -699,22 +686,31 @@
                   </p>
                 </div>
                 <div class="preorder-field">
-                  <label class="preorder-label" for="preorder-pickup-time">
+                  <p class="preorder-label" id="pickup-time-label">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" />
                       <path d="M12 7v5l3 2" />
                     </svg>
                     Pickup time
-                  </label>
-                  <select
+                  </p>
+                  <input
+                    type="hidden"
                     id="preorder-pickup-time"
                     name="pickupTime"
+                  />
+                  <div
+                    class="pickup-time"
+                    id="pickup-time"
+                    role="group"
+                    aria-labelledby="pickup-time-label"
                     aria-describedby="pickup-time-hint"
-                    disabled
-                    required
+                    tabindex="-1"
                   >
-                    <option value="">Choose a date first</option>
-                  </select>
+                    <p class="pickup-time-empty" role="status">
+                      Choose a pickup date first.
+                    </p>
+                    <div class="pickup-time-slots"></div>
+                  </div>
                   <p class="field-hint" id="pickup-time-hint">
                     Accra local time
                   </p>
@@ -733,6 +729,7 @@
                     id="preorder-name"
                     name="customer"
                     autocomplete="name"
+                    placeholder="e.g. Ama Mensah"
                     maxlength="80"
                     required
                   />
@@ -751,13 +748,14 @@
                     name="contact"
                     type="tel"
                     autocomplete="tel"
+                    placeholder="e.g. 024 123 4567"
                     inputmode="tel"
                     maxlength="28"
                     aria-describedby="preorder-phone-hint"
                     required
                   />
                   <p class="field-hint" id="preorder-phone-hint">
-                    For example, 024 123 4567 or +233 24 123 4567.
+                    Include the country code for international numbers.
                   </p>
                 </div>
               </div>

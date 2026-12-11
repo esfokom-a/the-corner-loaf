@@ -48,7 +48,7 @@ export function getPickupTimes(date, hours, now = new Date()) {
   if (!range) return [];
 
   const times = [];
-  for (let slot = range.opens; slot < range.closes; slot += 30) {
+  for (let slot = range.opens + 60; slot <= range.closes - 60; slot += 60) {
     if (day.getTime() === today.getTime() && slot <= minutes) continue;
     times.push(new Date(slot * 60_000).toISOString().slice(11, 16));
   }

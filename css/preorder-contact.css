@@ -486,27 +486,38 @@
   gap: var(--space-4);
 }
 
-.preorder-history button {
-  min-block-size: 2.75rem;
-  padding: var(--space-4) var(--space-12);
-  border: 1px solid transparent;
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--color-muted);
-  font: 700 var(--text-small) / var(--leading-body) var(--font-body);
+.preorder-history-actions button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-surface);
   cursor: pointer;
 }
 
-.preorder-history button[data-action="edit"] {
-  border-color: var(--color-open);
-  color: var(--color-visit-background);
+.preorder-history-actions .icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
 }
 
-.preorder-history button[data-action="edit"]:hover {
-  background: var(--color-sage);
+.preorder-history-actions button[data-action="edit"]:hover {
+  background: var(--color-visit-background);
 }
 
-.preorder-history button[data-action="remove"]:hover {
-  color: var(--color-closed);
-  text-decoration: underline;
+.preorder-history-actions button[data-action="remove"]:hover {
+  background: var(--color-closed);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .preorder-history-actions button {
+    transition: scale 160ms ease;
+  }
+
+  .preorder-history-actions button:hover {
+    scale: 1.1;
+  }
 }

@@ -354,10 +354,17 @@ test("recovers the preorder list from mixed saved records", async ({
     "closed",
   );
   await expect(list.locator("li")).toHaveText([
-    "Legacy selectionRemove",
-    "Incomplete selectionRemove",
-    "1 × Meat PiesEditRemove",
+    "Legacy selection",
+    "Incomplete selection",
+    "1 × Meat Pies",
   ]);
+  await expect(list.getByRole("button", { name: "Edit" })).toHaveAttribute(
+    "title",
+    "Edit",
+  );
+  await expect(
+    list.getByRole("button", { name: "Remove" }).first(),
+  ).toHaveAttribute("title", "Remove");
   const incompleteSelection = list
     .getByRole("listitem")
     .filter({ hasText: "Incomplete selection" });

@@ -3,6 +3,12 @@ import {
   removeSessionPreorder,
 } from "./preorder-storage.js";
 
+const svgNamespace = "http://www.w3.org/2000/svg";
+const actionIcons = {
+  Edit: "m14 6 4 4M4 20l4-1L20 7l-4-4L4 15z",
+  Remove: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5",
+};
+
 export function setupPreorderHistory({
   history,
   requestList,
@@ -38,7 +44,16 @@ export function setupPreorderHistory({
         button.dataset.action = label.toLowerCase();
         button.dataset.id = preorder.id;
         button.setAttribute("aria-describedby", summary.id);
-        button.textContent = label;
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        const icon = document.createElementNS(svgNamespace, "svg");
+        icon.setAttribute("class", "icon");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS(svgNamespace, "path");
+        path.setAttribute("d", actionIcons[label]);
+        icon.append(path);
+        button.append(icon);
         actions.append(button);
       }
       entry.append(summary, actions);

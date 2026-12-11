@@ -1,17 +1,14 @@
-export function getValidationIssue(form, order, { times }) {
-  const fields = form.elements;
-  if (!order.bake) {
+function getBasketIssue(form, order) {
+  if (!order.items.length) {
     return [
-      form.querySelector(".bake-picker"),
-      "Choose a bake to see its pickup dates.",
+      form.querySelector("[data-open-bakes]"),
+      "Add at least one bake to continue.",
     ];
   }
-  if (!order.quantity && !fields.quantity.validity.badInput) {
-    return [fields.quantity, "Enter a quantity or use the arrow buttons."];
-  }
-  if (!fields.quantity.validity.valid) {
-    return [fields.quantity, "Enter a whole quantity from 1 to 99."];
-  }
+  return null;
+}
+
+export function getPickupIssue(form, order, { times }) {
   if (!order.pickup) {
     return [
       form.querySelector("#pickup-calendar"),
@@ -24,6 +21,14 @@ export function getValidationIssue(form, order, { times }) {
       "Choose an available pickup time for this date.",
     ];
   }
+  return null;
+}
+
+export function getValidationIssue(form, order, availability) {
+  const issue =
+    getBasketIssue(form, order) ?? getPickupIssue(form, order, availability);
+  if (issue) return issue;
+  const fields = form.elements;
   if (!order.customer) return [fields.customer, "Enter your name."];
   if (!order.contact) return [fields.contact, "Enter your phone number."];
   const phonePattern = order.contact.startsWith("+233")
@@ -75,11 +80,8 @@ export function setupPreorderFieldErrors() {
     if (!invalidField) return;
     if (
       fieldName === invalidField.name ||
-      (fieldName === "bake" &&
-        invalidField.classList.contains("bake-picker")) ||
-      (["pickup", "bake"].includes(fieldName) &&
-        invalidField.id === "pickup-calendar") ||
-      (["pickupTime", "pickup", "bake"].includes(fieldName) &&
+      (fieldName === "pickup" && invalidField.id === "pickup-calendar") ||
+      (["pickupTime", "pickup"].includes(fieldName) &&
         invalidField.id === "pickup-time")
     )
       clear();

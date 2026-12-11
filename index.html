@@ -148,7 +148,6 @@
               id="bake-sourdough"
               data-preorder-bake
               data-bake-days="2 5"
-              data-preview="assets/sourdough-loaf.webp"
             >
               <img
                 class="product-image"
@@ -192,12 +191,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              data-preorder-bake
-              data-bake-days="1 3 5"
-              data-preview="assets/whole-wheat-loaf.webp"
-            >
+            <li class="product" data-preorder-bake data-bake-days="1 3 5">
               <img
                 class="product-image"
                 src="assets/whole-wheat-loaf.webp"
@@ -241,12 +235,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              data-preorder-bake
-              data-bake-days="1 2 3 4 5 6"
-              data-preview="assets/chin-chin.webp"
-            >
+            <li class="product" data-preorder-bake data-bake-days="1 2 3 4 5 6">
               <img
                 class="product-image"
                 src="assets/chin-chin.webp"
@@ -293,12 +282,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              data-preorder-bake
-              data-bake-days="6"
-              data-preview="assets/butter-croissants.webp"
-            >
+            <li class="product" data-preorder-bake data-bake-days="6">
               <img
                 class="product-image"
                 src="assets/butter-croissants.webp"
@@ -343,12 +327,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              data-preorder-bake
-              data-bake-days="4 6"
-              data-preview="assets/banana-bread.webp"
-            >
+            <li class="product" data-preorder-bake data-bake-days="4 6">
               <img
                 class="product-image"
                 src="assets/banana-bread.webp"
@@ -395,13 +374,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              data-preorder-bake
-              data-bake-days="3 5"
-              data-same-day
-              data-preview="assets/meat-pies.webp"
-            >
+            <li class="product" data-preorder-bake data-bake-days="3 5">
               <img
                 class="product-image"
                 src="assets/meat-pies.webp"
@@ -531,247 +504,66 @@
       >
         <div class="container preorder-layout">
           <header class="section-heading preorder-heading">
-            <div>
-              <h2 id="preorder-heading">Preorder</h2>
-              <p class="section-description">
-                Choose a bake, then a pickup date and time.
-              </p>
-            </div>
+            <h2 id="preorder-heading">Preorder</h2>
+            <p class="section-description">
+              Choose your bakes and arrange one pickup for the whole order.
+            </p>
             <button
-              class="preorder-history-trigger pill-link"
-              id="preorder-history-trigger"
+              class="preorder-saved-trigger pill-link"
               type="button"
               aria-haspopup="dialog"
-              aria-controls="saved-preorders"
               hidden
             >
-              View saved preorders
+              View saved preorder
             </button>
           </header>
           <noscript
             ><p>
-              Enable JavaScript to choose a bake and a pickup date.
+              Enable JavaScript to choose your bakes and a pickup date.
             </p></noscript
           >
           <form id="preorder-form" hidden>
-            <ol
-              class="preorder-progress"
-              aria-label="Preorder progress"
-              role="list"
-            >
-              <li id="preorder-step-bake" aria-current="step">Bake</li>
-              <li id="preorder-step-pickup">Pickup</li>
-              <li id="preorder-step-contact">Contact</li>
-            </ol>
-            <fieldset class="preorder-fields">
-              <legend class="visually-hidden">Your preorder</legend>
-              <div
-                class="preorder-selection"
-                data-preorder-step="bake"
-                role="group"
-                aria-labelledby="preorder-step-bake"
-                tabindex="-1"
+            <div class="preorder-workspace">
+              <section
+                class="preorder-cart preorder-field"
+                aria-labelledby="preorder-cart-heading"
               >
-                <fieldset class="preorder-field bake-picker" tabindex="-1">
-                  <legend class="visually-hidden">Choose a bake</legend>
-                  <div class="bake-carousel">
-                    <div class="bake-slides">
-                      <p class="bake-empty" hidden>
-                        Choose a bake using the thumbnails or arrows.
-                      </p>
-                    </div>
-                    <div class="bake-carousel-controls">
-                      <button
-                        type="button"
-                        class="bake-carousel-arrow"
-                        data-bake-step="-1"
-                        aria-label="Previous bake"
-                      >
-                        <svg
-                          class="icon"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="m15 6-6 6 6 6" />
-                        </svg>
-                      </button>
-                      <div
-                        class="bake-thumbnails"
-                        role="group"
-                        aria-label="Bake thumbnails"
-                      ></div>
-                      <button
-                        type="button"
-                        class="bake-carousel-arrow"
-                        data-bake-step="1"
-                        aria-label="Next bake"
-                      >
-                        <svg
-                          class="icon"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="m9 6 6 6-6 6" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                  <p
-                    class="visually-hidden bake-carousel-status"
-                    role="status"
-                  ></p>
-                  <template id="bake-option-template">
-                    <label class="bake-option" hidden>
-                      <input type="radio" name="bake" required />
-                      <span class="bake-option-card">
-                        <img alt="" loading="lazy" />
-                        <span class="bake-option-overlay">
-                          <span class="bake-option-caption"></span>
-                        </span>
-                      </span>
-                    </label>
-                  </template>
-                </fieldset>
-                <div class="preorder-field preorder-quantity-field">
-                  <label class="preorder-label" for="preorder-quantity">
-                    Quantity
-                  </label>
-                  <div class="preorder-quantity">
-                    <button
-                      type="button"
-                      data-step="1"
-                      aria-label="Increase quantity"
-                    >
-                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m6 15 6-6 6 6" />
-                      </svg>
-                    </button>
-                    <input
-                      id="preorder-quantity"
-                      name="quantity"
-                      type="number"
-                      inputmode="numeric"
-                      min="1"
-                      max="99"
-                      step="1"
-                      value="1"
-                      required
-                    />
-                    <button
-                      type="button"
-                      data-step="-1"
-                      aria-label="Decrease quantity"
-                    >
-                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="preorder-group"
-                data-preorder-step="pickup"
-                role="group"
-                aria-labelledby="preorder-step-pickup"
-                tabindex="-1"
-                hidden
-              >
-                <div class="preorder-field">
-                  <p class="preorder-label" id="pickup-date-label">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <rect x="3" y="5" width="18" height="16" rx="2" />
-                      <path d="M8 3v4m8-4v4M3 10h18m-12 5h2m4 0h2" />
-                    </svg>
-                    Pickup date
+                <div class="preorder-cart-header">
+                  <h3 id="preorder-cart-heading">Your cart</h3>
+                  <p class="preorder-basket-count" role="status">
+                    No bakes selected yet.
                   </p>
-                  <input type="hidden" id="preorder-pickup" name="pickup" />
-                  <div
-                    class="pickup-calendar"
-                    id="pickup-calendar"
-                    role="group"
-                    aria-labelledby="pickup-date-label"
-                    aria-describedby="preorder-next"
-                    tabindex="-1"
+                </div>
+                <ul class="preorder-cart-items" role="list"></ul>
+                <button
+                  class="cart-add-trigger"
+                  type="button"
+                  data-open-bakes
+                  aria-haspopup="dialog"
+                  aria-label="Add bakes"
+                  title="Add bakes"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </section>
+              <section
+                class="preorder-details"
+                aria-labelledby="preorder-details-heading"
+              >
+                <h3 id="preorder-details-heading">Pickup &amp; contact</h3>
+                <div class="preorder-pickup-choice">
+                  <p class="preorder-pickup-summary" role="status"></p>
+                  <button
+                    class="preorder-back pill-link"
+                    type="button"
+                    data-open-pickup
+                    aria-haspopup="dialog"
                   >
-                    <div class="pickup-month-nav">
-                      <button
-                        type="button"
-                        data-month-step="-1"
-                        aria-label="Previous month"
-                      >
-                        <svg
-                          class="icon"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="m15 6-6 6 6 6" />
-                        </svg>
-                      </button>
-                      <p class="pickup-month" aria-live="polite"></p>
-                      <button
-                        type="button"
-                        data-month-step="1"
-                        aria-label="Next month"
-                      >
-                        <svg
-                          class="icon"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="m9 6 6 6-6 6" />
-                        </svg>
-                      </button>
-                    </div>
-                    <div class="pickup-weekdays" aria-hidden="true">
-                      <span>M</span><span>T</span><span>W</span><span>T</span
-                      ><span>F</span><span>S</span><span>S</span>
-                    </div>
-                    <div class="pickup-days"></div>
-                  </div>
-                  <p id="preorder-next" role="status">
-                    Choose a bake to see its pickup dates.
-                  </p>
+                    Choose pickup
+                  </button>
                 </div>
-                <div class="preorder-field">
-                  <p class="preorder-label" id="pickup-time-label">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v5l3 2" />
-                    </svg>
-                    Pickup time
-                  </p>
-                  <input
-                    type="hidden"
-                    id="preorder-pickup-time"
-                    name="pickupTime"
-                  />
-                  <div
-                    class="pickup-time"
-                    id="pickup-time"
-                    role="group"
-                    aria-labelledby="pickup-time-label"
-                    aria-describedby="pickup-time-hint"
-                    tabindex="-1"
-                  >
-                    <p class="pickup-time-empty" role="status">
-                      Choose a pickup date first.
-                    </p>
-                    <div class="pickup-time-slots"></div>
-                  </div>
-                  <p class="field-hint" id="pickup-time-hint">
-                    Accra local time
-                  </p>
-                </div>
-              </div>
-              <div
-                class="preorder-group"
-                data-preorder-step="contact"
-                role="group"
-                aria-labelledby="preorder-step-contact"
-                tabindex="-1"
-                hidden
-              >
                 <div class="preorder-field">
                   <label class="preorder-label" for="preorder-name">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -813,34 +605,171 @@
                     Include the country code for international numbers.
                   </p>
                 </div>
-              </div>
-            </fieldset>
-            <div class="preorder-actions">
-              <button class="preorder-back pill-link" type="button" hidden>
-                Back
-              </button>
-              <button
-                class="preorder-cancel-edit"
-                type="button"
-                aria-label="Cancel editing preorder"
-                title="Cancel editing preorder"
-                hidden
-              >
-                ×
-              </button>
-              <button class="preorder-action pill-link" type="submit">
-                <span>Continue to pickup</span>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="12" />
-                  <path d="m8 16 8-8m-6 0h6v6" />
-                </svg>
-              </button>
+                <div class="preorder-actions">
+                  <button
+                    class="preorder-back preorder-cancel-edit pill-link"
+                    type="button"
+                    hidden
+                  >
+                    Cancel changes
+                  </button>
+                  <button class="preorder-action pill-link" type="submit">
+                    Review preorder
+                  </button>
+                </div>
+              </section>
             </div>
-            <div
-              class="preorder-feedback"
-              id="preorder-feedback"
-              role="status"
-            ></div>
+            <dialog
+              class="preorder-dialog preorder-picker-dialog"
+              id="preorder-bake-dialog"
+              aria-labelledby="preorder-bake-dialog-heading"
+            >
+              <header class="preorder-dialog-header">
+                <h2 id="preorder-bake-dialog-heading">Add bakes</h2>
+                <button
+                  class="preorder-dialog-close"
+                  type="button"
+                  aria-label="Close bake catalog"
+                  data-close-bakes
+                >
+                  ×
+                </button>
+              </header>
+              <ul class="preorder-bakes" role="list"></ul>
+              <div class="preorder-actions">
+                <button
+                  class="preorder-action pill-link"
+                  type="button"
+                  data-finish-bakes
+                >
+                  Done
+                </button>
+              </div>
+            </dialog>
+            <dialog
+              class="preorder-dialog"
+              id="preorder-pickup-dialog"
+              aria-labelledby="preorder-pickup-dialog-heading"
+              aria-describedby="preorder-pickup-zone"
+            >
+              <header class="preorder-dialog-header">
+                <div>
+                  <h2 id="preorder-pickup-dialog-heading">Pickup</h2>
+                  <p id="preorder-pickup-zone">Accra local time</p>
+                </div>
+                <button
+                  class="preorder-dialog-close"
+                  type="button"
+                  aria-label="Close pickup picker"
+                  data-close-pickup
+                >
+                  ×
+                </button>
+              </header>
+              <div class="preorder-pickup-fields">
+                <div class="preorder-field">
+                  <input type="hidden" id="preorder-pickup" name="pickup" />
+                  <div
+                    class="pickup-calendar"
+                    id="pickup-calendar"
+                    role="group"
+                    aria-label="Pickup date"
+                    tabindex="-1"
+                  >
+                    <div class="pickup-month-nav">
+                      <button
+                        type="button"
+                        data-month-step="-1"
+                        aria-label="Previous month"
+                      >
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="m15 6-6 6 6 6" />
+                        </svg>
+                      </button>
+                      <p class="pickup-month" aria-live="polite"></p>
+                      <button
+                        type="button"
+                        data-month-step="1"
+                        aria-label="Next month"
+                      >
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="m9 6 6 6-6 6" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="pickup-weekdays" aria-hidden="true">
+                      <span>Mo</span><span>Tu</span><span>We</span
+                      ><span>Th</span><span>Fr</span><span>Sa</span
+                      ><span>Su</span>
+                    </div>
+                    <div class="pickup-days"></div>
+                  </div>
+                </div>
+                <div class="preorder-field pickup-time-field">
+                  <label for="pickup-time">Time</label>
+                  <select id="pickup-time" name="pickupTime" disabled>
+                    <option value="">Select</option>
+                  </select>
+                </div>
+              </div>
+              <div class="preorder-actions">
+                <button
+                  class="preorder-action pill-link"
+                  type="button"
+                  data-apply-pickup
+                >
+                  Done
+                </button>
+              </div>
+            </dialog>
+            <template id="bake-option-template">
+              <li class="preorder-bake">
+                <button class="bake-card" type="button">
+                  <img alt="" loading="lazy" />
+                  <span class="bake-card-name"></span>
+                  <svg
+                    class="icon bake-card-check"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </button>
+              </li>
+            </template>
+            <template id="cart-bake-template">
+              <li class="preorder-cart-item" hidden>
+                <img alt="" loading="lazy" />
+                <span class="cart-bake-name"></span>
+                <div class="bake-quantity" role="group">
+                  <button type="button" data-quantity-step="-1">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m15 6-6 6 6 6" />
+                    </svg>
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    max="99"
+                    step="1"
+                    inputmode="numeric"
+                  />
+                  <button type="button" data-quantity-step="1">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                  </button>
+                </div>
+              </li>
+            </template>
           </form>
         </div>
       </section>
@@ -949,26 +878,56 @@
     </main>
 
     <dialog
-      class="preorder-history"
-      id="saved-preorders"
-      aria-labelledby="preorder-history-heading"
+      class="preorder-dialog"
+      id="preorder-review"
+      aria-labelledby="preorder-review-heading"
     >
-      <header class="preorder-history-header">
-        <h2 id="preorder-history-heading">Saved preorders</h2>
-        <form method="dialog">
-          <button
-            class="preorder-cancel-edit"
-            type="submit"
-            aria-label="Close saved preorders"
-            autofocus
-          >
-            ×
-          </button>
-        </form>
+      <header class="preorder-dialog-header">
+        <h2 id="preorder-review-heading" tabindex="-1">Review your preorder</h2>
+        <button
+          class="preorder-dialog-close"
+          type="button"
+          aria-label="Close preorder summary"
+        >
+          ×
+        </button>
       </header>
-      <p class="preorder-history-empty">No saved preorders yet.</p>
-      <p class="preorder-history-status" role="status"></p>
-      <ul id="preorder-list" role="list"></ul>
+      <ul class="preorder-review-items" role="list"></ul>
+      <dl class="preorder-review-details">
+        <div>
+          <dt>Pickup</dt>
+          <dd data-review-pickup></dd>
+        </div>
+        <div>
+          <dt>Name</dt>
+          <dd data-review-customer></dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd data-review-contact></dd>
+        </div>
+      </dl>
+      <p class="preorder-review-feedback preorder-feedback" role="status"></p>
+      <div class="preorder-actions">
+        <button
+          class="preorder-back pill-link"
+          type="button"
+          data-review-remove
+          hidden
+        >
+          Remove saved preorder
+        </button>
+        <button class="preorder-back pill-link" type="button" data-review-edit>
+          Back to preorder
+        </button>
+        <button
+          class="preorder-action pill-link"
+          type="button"
+          data-review-confirm
+        >
+          Save preorder
+        </button>
+      </div>
     </dialog>
 
     <footer class="site-footer">

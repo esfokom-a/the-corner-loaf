@@ -1,7 +1,8 @@
-const DRAFT_KEY = "corner-loaf:preorder-draft";
-const LIST_KEY = "corner-loaf:preorder-list";
+const draftKey = "corner-loaf:preorder-draft";
+const orderKey = "corner-loaf:preorder";
+const legacyListKey = "corner-loaf:preorder-list";
 
-function readJson(key, fallback) {
+function readJson(key, fallback = null) {
   try {
     const raw = window.sessionStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
@@ -19,114 +20,75 @@ function writeJson(key, value) {
   }
 }
 
-export function savePreorderDraft(form, editingId, step) {
-  const fields = form.elements;
-  writeJson(DRAFT_KEY, {
-    bake: form.querySelector('[name="bake"]:checked')?.value ?? "",
-    quantity: fields.quantity.value,
-    pickup: fields.pickup.value,
-    pickupTime: fields.pickupTime.value,
-    customer: fields.customer.value,
-    contact: fields.contact.value,
-    editingId,
-    step,
-  });
-}
-
-export function restorePreorderDraft(form, updatePickupOptions) {
-  const draft = readJson(DRAFT_KEY, null);
-  if (!draft || typeof draft !== "object") return;
-
-  const fields = form.elements;
-  if (typeof draft.bake === "string") {
-    const radios = [...form.querySelectorAll('[name="bake"]')];
-    if (!draft.bake || radios.some((radio) => radio.value === draft.bake)) {
-      for (const radio of radios) radio.checked = radio.value === draft.bake;
+function normalizeOrder(order, catalog) {
+  if (!order || typeof order !== "object") return null;
+  const entries = Array.isArray(order.items)
+    ? order.items
+    : [{ bake: order.bake, quantity: Number(order.quantity) }];
+  const items = new Map();
+  for (const entry of entries) {
+    if (
+      catalog.has(entry?.bake) &&
+      Number.isInteger(entry.quantity) &&
+      entry.quantity >= 1 &&
+      entry.quantity <= 99
+    ) {
+      items.set(entry.bake, entry.quantity);
     }
   }
-  if (typeof draft.quantity === "string" && draft.quantity) {
-    fields.quantity.value = draft.quantity;
-  }
-  if (typeof draft.pickup === "string") {
-    fields.pickup.value = draft.pickup;
-  }
-  if (typeof draft.pickupTime === "string")
-    fields.pickupTime.value = draft.pickupTime;
-  updatePickupOptions();
-  if (typeof draft.customer === "string")
-    fields.customer.value = draft.customer;
-  if (typeof draft.contact === "string") fields.contact.value = draft.contact;
+  const text = (key) => (typeof order[key] === "string" ? order[key] : "");
   return {
-    editingId: typeof draft.editingId === "string" ? draft.editingId : null,
-    step: draft.step,
+    items: Array.from(items, ([bake, quantity]) => ({ bake, quantity })),
+    pickup: text("pickup"),
+    pickupTime: text("pickupTime"),
+    customer: text("customer"),
+    contact: text("contact"),
   };
+}
+
+export function loadPreorderDraft(catalog) {
+  return normalizeOrder(readJson(draftKey), catalog);
+}
+
+export function savePreorderDraft(order) {
+  writeJson(draftKey, order);
 }
 
 export function clearPreorderDraft() {
   try {
-    window.sessionStorage.removeItem(DRAFT_KEY);
+    window.sessionStorage.removeItem(draftKey);
   } catch {
-    // Ignore storage failures.
+    // Session storage may be unavailable.
   }
 }
 
-export function loadSessionPreorders() {
-  const items = readJson(LIST_KEY, []);
-  if (!Array.isArray(items)) return [];
-  let migrated = false;
-  const preorders = items.flatMap((item) => {
-    if (typeof item === "string") {
-      migrated = true;
-      return [{ id: crypto.randomUUID(), summary: item, order: null }];
-    }
-    if (typeof item?.summary !== "string") {
-      migrated = true;
-      return [];
-    }
-    const hasId = typeof item.id === "string" && item.id !== "";
-    const hasOrder = [
-      "bake",
-      "quantity",
-      "pickup",
-      "customer",
-      "contact",
-    ].every((field) => typeof item.order?.[field] === "string");
-    if (hasId && (hasOrder || item.order === null)) return [item];
+export function loadSavedPreorder(catalog) {
+  const stored = readJson(orderKey);
+  // A cleared order also suppresses the legacy order from this tab.
+  if (stored === false) return null;
+  const current = normalizeOrder(stored, catalog);
+  const canReview = (order) =>
+    order?.items.length &&
+    order.customer &&
+    order.contact &&
+    /^\d{4}-\d{2}-\d{2}$/.test(order.pickup) &&
+    Number.isFinite(Date.parse(order.pickup)) &&
+    (!order.pickupTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(order.pickupTime));
+  if (canReview(current)) return current;
 
-    migrated = true;
-    return [
-      {
-        id: hasId ? item.id : crypto.randomUUID(),
-        summary: item.summary,
-        // Keep the summary removable when incomplete details prevent editing.
-        order: hasOrder ? item.order : null,
-      },
-    ];
-  });
-  if (migrated) writeJson(LIST_KEY, preorders);
-  return preorders;
+  const legacy = readJson(legacyListKey);
+  if (!Array.isArray(legacy)) return null;
+  return (
+    legacy
+      .map((record) => normalizeOrder(record?.order, catalog))
+      .findLast(canReview) ?? null
+  );
 }
 
-export function saveSessionPreorder(order, summary) {
-  const next = [
-    ...loadSessionPreorders(),
-    { id: crypto.randomUUID(), order, summary },
-  ].slice(-20);
-  return writeJson(LIST_KEY, next);
+export function savePreorder(order) {
+  return writeJson(orderKey, order);
 }
 
-export function updateSessionPreorder(id, order, summary) {
-  const preorders = loadSessionPreorders();
-  const index = preorders.findIndex((item) => item.id === id);
-  if (index < 0) return false;
-  preorders[index] = { ...preorders[index], order, summary };
-  return writeJson(LIST_KEY, preorders);
-}
-
-export function removeSessionPreorder(id) {
-  const preorders = loadSessionPreorders();
-  const index = preorders.findIndex((item) => item.id === id);
-  if (index < 0) return false;
-  preorders.splice(index, 1);
-  return writeJson(LIST_KEY, preorders);
+export function removePreorder() {
+  return writeJson(orderKey, false);
 }

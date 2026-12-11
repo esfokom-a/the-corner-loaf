@@ -25,6 +25,7 @@
 
   --font-heading: "Fraunces", Georgia, serif;
   --font-body: Arial, sans-serif;
+  --font-nav: "Barlow Semi Condensed", var(--font-body);
 
   --text-small: 0.875rem;
   --text-body: 1rem;
@@ -113,6 +114,10 @@ a:hover {
   outline-offset: 4px;
 }
 
+:where(main, nav, section)[tabindex="-1"]:target:focus {
+  outline: none;
+}
+
 summary {
   font: inherit;
   cursor: pointer;
@@ -129,6 +134,38 @@ section {
 .container {
   width: min(var(--content-width), calc(100% - 2 * var(--page-gutter)));
   margin-inline: auto;
+}
+
+.pill-link {
+  --pill-background: var(--color-text);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-block-size: 2.125rem;
+  padding: var(--space-4) var(--space-12);
+  border-radius: 999px;
+  background: var(--pill-background);
+  color: var(--color-surface);
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.pill-link .icon {
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.pill-link circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.pill-link path {
+  stroke: var(--pill-background);
 }
 
 /* The focused link enters normal flow above the header, keeping the title clear. */

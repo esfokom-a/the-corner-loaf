@@ -11,14 +11,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Fraunces:wght@600&display=swap"
       rel="stylesheet"
     />
     <link
       href="css/styles.css?v=shared-pills-and-anchor-focus"
       rel="stylesheet"
     />
-    <link href="css/header-footer.css?v=full-width-footer" rel="stylesheet" />
+    <link href="css/header-footer.css?v=orange-navigation" rel="stylesheet" />
     <link href="css/bakes.css?v=ee04-bake-schedule" rel="stylesheet" />
     <link href="css/visit.css?v=full-width-visit" rel="stylesheet" />
     <link
@@ -35,52 +35,72 @@
   <body id="top">
     <a class="skip-link" href="#main">Skip to main content</a>
 
-    <header class="site-header container">
-      <div class="bakery-intro">
-        <p class="eyebrow">Small batches. Made by Marcus.</p>
-        <h1>The Corner Loaf</h1>
-        <div class="brand-rule" aria-hidden="true"></div>
-        <p class="intro-description">
-          Your neighbourhood bakery on Boundary Road, East Legon, Accra.
-        </p>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-wordmark" href="#top">The Corner Loaf</a>
+        <!-- The open and close links carry the accessible names for their decorative icons. -->
+        <a
+          class="menu-toggle"
+          href="#navigation"
+          aria-label="Open navigation"
+          aria-controls="navigation"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </a>
+        <nav
+          id="navigation"
+          class="site-menu"
+          aria-label="Main navigation"
+          tabindex="-1"
+        >
+          <div class="menu-heading">
+            <p class="menu-title">Explore The Corner Loaf</p>
+            <a class="menu-close" href="#top" aria-label="Close navigation">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 5 14 14M19 5 5 19" />
+              </svg>
+            </a>
+          </div>
+          <ul class="nav-list" role="list">
+            <li><a class="nav-link" href="#bakes">Menu today</a></li>
+            <li><a class="nav-link" href="#visit">Location &amp; hours</a></li>
+            <li><a class="nav-link" href="#preorder">Preorder</a></li>
+            <li><a class="nav-link" href="#faq">Preorder FAQs</a></li>
+            <li><a class="nav-link" href="#about">About Marcus</a></li>
+            <li><a class="nav-link" href="#contact">Contact</a></li>
+          </ul>
+        </nav>
       </div>
-      <!-- The open and close links carry the accessible names for their decorative icons. -->
-      <a
-        class="menu-toggle"
-        href="#navigation"
-        aria-label="Open navigation"
-        aria-controls="navigation"
-      >
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </a>
-      <nav
-        id="navigation"
-        class="site-menu"
-        aria-label="Main navigation"
-        tabindex="-1"
-      >
-        <div class="menu-heading">
-          <p class="eyebrow">The Corner Loaf / Explore</p>
-          <a class="menu-close" href="#top" aria-label="Close navigation">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 5 14 14M19 5 5 19" />
-            </svg>
-          </a>
-        </div>
-        <ul class="nav-list">
-          <li><a class="nav-link" href="#bakes">Menu today</a></li>
-          <li><a class="nav-link" href="#visit">Location &amp; hours</a></li>
-          <li><a class="nav-link" href="#preorder">Preorder</a></li>
-          <li><a class="nav-link" href="#faq">Preorder FAQs</a></li>
-          <li><a class="nav-link" href="#about">About Marcus</a></li>
-          <li><a class="nav-link" href="#contact">Contact</a></li>
-        </ul>
-      </nav>
     </header>
 
     <main id="main" tabindex="-1">
+      <div class="bakery-hero">
+        <div class="container bakery-hero-layout">
+          <div class="bakery-intro">
+            <p class="eyebrow">Small batches. Made by Marcus.</p>
+            <h1>The Corner Loaf</h1>
+            <p class="intro-description">
+              Your neighbourhood bakery on Boundary Road, East Legon, Accra.
+            </p>
+          </div>
+          <img
+            class="hero-image"
+            src="assets/bakery-still-life.webp"
+            srcset="
+              assets/bakery-still-life-small.webp  768w,
+              assets/bakery-still-life.webp       1440w
+            "
+            sizes="(min-width: 75rem) 680px, (min-width: 48rem) 58vw, calc(100vw - 2rem)"
+            alt="Sourdough, butter croissants, banana bread, a meat pie and chin chin"
+            width="1440"
+            height="960"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+
       <section
         class="container opening-panel"
         aria-labelledby="opening-heading"

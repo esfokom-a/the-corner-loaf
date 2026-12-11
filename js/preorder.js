@@ -24,6 +24,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const updatePickupOptions = setupPreorderOptions(form);
   const group = form.querySelector("fieldset");
   const submitButton = form.querySelector('[type="submit"]');
+  const submitLabel = submitButton.querySelector("span");
   const preorderActions = document.createElement("div");
   preorderActions.className = "preorder-actions";
   submitButton.before(preorderActions);
@@ -62,7 +63,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     updatePickupOptions();
     clearPreorderDraft();
     fieldErrors.clear();
-    submitButton.textContent = "Request preorder";
+    submitLabel.textContent = "Request preorder";
     cancelEditButton.hidden = true;
   }
 
@@ -83,7 +84,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       fields.customer.value = saved.order.customer;
       fields.contact.value = saved.order.contact;
       savePreorderDraft(form, editingId);
-      submitButton.textContent = "Save changes";
+      submitLabel.textContent = "Save changes";
       cancelEditButton.hidden = false;
       showFeedback(
         "Editing saved preorder",
@@ -115,7 +116,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     editingId &&
     loadSessionPreorders().some((item) => item.id === editingId)
   ) {
-    submitButton.textContent = "Save changes";
+    submitLabel.textContent = "Save changes";
     cancelEditButton.hidden = false;
     showFeedback(
       "Editing saved preorder. Save changes when you are ready.",
@@ -196,7 +197,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       form.reset();
       updatePickupOptions();
       showFeedback("Preorder selection saved for this tab", "success", summary);
-      submitButton.textContent = "Request preorder";
+      submitLabel.textContent = "Request preorder";
       cancelEditButton.hidden = true;
     } catch {
       showFeedback(

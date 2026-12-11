@@ -21,7 +21,10 @@
     />
     <link href="css/bakes.css?v=bake-cutouts" rel="stylesheet" />
     <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
-    <link href="css/preorder-contact.css?v=saved-order-card" rel="stylesheet" />
+    <link
+      href="css/preorder-contact.css?v=quiet-preorder-form"
+      rel="stylesheet"
+    />
     <link href="css/preorder-picker.css?v=order-totals" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -752,9 +755,14 @@
                 </div>
                 <div class="preorder-field pickup-time-field">
                   <label for="pickup-time">Time</label>
-                  <select id="pickup-time" name="pickupTime" disabled>
-                    <option value="">Select</option>
-                  </select>
+                  <div class="pickup-time-control">
+                    <select id="pickup-time" name="pickupTime" disabled>
+                      <option value="">Select</option>
+                    </select>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
                 </div>
               </div>
               <div class="preorder-actions">

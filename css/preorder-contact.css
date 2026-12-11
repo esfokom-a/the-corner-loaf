@@ -148,15 +148,34 @@
 }
 
 .preorder-details h3 {
-  font: 600 var(--text-section) / var(--leading-heading) var(--font-heading);
+  font: 600 var(--text-item) / var(--leading-heading) var(--font-heading);
 }
 
 .preorder-pickup-choice {
   display: grid;
-  justify-items: start;
   gap: var(--space-8);
   padding-block-end: var(--space-12);
   border-block-end: 1px solid var(--color-border);
+}
+
+.preorder-details :is([type="submit"], [data-open-pickup]) {
+  inline-size: 100%;
+}
+
+[data-open-pickup]:hover {
+  --pill-background: var(--color-sage);
+  border-color: var(--color-visit-background);
+  color: var(--color-visit-background);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-open-pickup] {
+    transition: scale 160ms ease;
+  }
+
+  [data-open-pickup]:hover {
+    scale: 1.025;
+  }
 }
 
 .preorder-pickup-summary {
@@ -174,35 +193,31 @@
 }
 
 .preorder-label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  margin-block-end: var(--space-8);
-  font-weight: 700;
+  display: block;
+  margin-block-end: var(--space-4);
+  font-size: var(--text-small);
+  font-weight: 600;
   line-height: 1.3;
 }
 
-.preorder-label .icon {
-  inline-size: 1.125em;
-  block-size: 1.125em;
-  color: var(--color-accent);
-}
-
-:is(#preorder-name, #preorder-contact) {
+:is(#preorder-name, #preorder-contact, #pickup-time) {
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 2.75rem;
-  padding: var(--space-4) var(--space-16);
+  padding: var(--space-4) var(--space-12);
   border: 1px solid var(--color-muted);
-  border-radius: var(--radius-panel);
-  background: #fff;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
 }
 
-:is(#preorder-name, #preorder-contact):is(:focus, [aria-invalid="true"]) {
-  border: 2px solid var(--color-accent);
-  outline: none;
+:is(#preorder-name, #preorder-contact, #pickup-time):is(
+  :focus-visible,
+  [aria-invalid="true"]
+) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 
 .preorder-field input::placeholder {
@@ -345,15 +360,25 @@
 }
 
 #pickup-time {
-  inline-size: 100%;
-  min-block-size: 2.5rem;
-  padding: var(--space-4) var(--space-8);
-  border: 1px solid var(--color-muted);
-  border-radius: var(--radius-small);
-  background: #fff;
-  color: var(--color-text);
-  font: inherit;
+  appearance: none;
+  padding-inline-end: var(--space-32);
   cursor: pointer;
+}
+
+.pickup-time-control {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.pickup-time-control .icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-8);
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--color-muted);
+  pointer-events: none;
+  translate: 0 -50%;
 }
 
 #pickup-time:disabled {
@@ -405,6 +430,14 @@
 
 .preorder-saved .order-icon-button {
   flex-shrink: 0;
+}
+
+.preorder-done {
+  min-block-size: 2.25rem;
+}
+
+.preorder-done:hover {
+  --pill-background: var(--color-sage);
 }
 
 .preorder-dialog {

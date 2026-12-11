@@ -229,7 +229,7 @@
 }
 
 #preorder-pickup-dialog {
-  inline-size: min(calc(100% - 2 * var(--page-gutter)), 27rem);
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), 22rem);
   padding: clamp(10px, 4vw, var(--space-20));
 }
 
@@ -262,12 +262,6 @@
 .preorder-pickup-fields {
   display: grid;
   gap: var(--space-12);
-}
-
-.pickup-calendar {
-  padding: var(--space-8);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
 }
 
 .pickup-month-nav {
@@ -322,10 +316,6 @@
   color: var(--color-muted);
   opacity: 0.55;
   cursor: default;
-}
-
-.pickup-days button:enabled {
-  border: 1px solid var(--color-visit-divider);
 }
 
 .pickup-calendar button:enabled:hover {

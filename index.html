@@ -14,10 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Fraunces:wght@600&display=swap"
       rel="stylesheet"
     />
-    <link
-      href="css/styles.css?v=shared-pills-and-anchor-focus"
-      rel="stylesheet"
-    />
+    <link href="css/styles.css?v=unframed-marcus" rel="stylesheet" />
     <link href="css/header-footer.css?v=orange-navigation" rel="stylesheet" />
     <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
     <link href="css/visit.css?v=matching-opening-pill" rel="stylesheet" />
@@ -863,34 +860,31 @@
       >
         <div class="container about-layout">
           <div class="about-content">
-            <p class="eyebrow">A small bakery. A familiar face.</p>
+            <p class="eyebrow">Founder and baker</p>
             <h2 id="about-heading" class="about-heading">Meet Marcus</h2>
-            <p class="about-copy">
+            <p class="about-lead">
               Marcus started The Corner Loaf after years of baking at home for
-              friends and family. What started as a hobby turned into a proper
-              small bakery when demand grew too much to keep up with.
+              friends and family.
             </p>
             <p class="about-copy">
-              Everything is made by hand in small batches. No mass production,
-              no shortcuts. Just bread, pastries and a neighbourhood shop to
-              stop by.
+              As demand grew, his hobby became a neighbourhood bakery. Marcus
+              makes bread and pastries by hand in small batches here in East
+              Legon.
             </p>
           </div>
-          <picture class="about-portrait">
-            <source
-              media="(min-width: 48rem)"
-              srcset="assets/marcus.webp"
-              width="1120"
-              height="1120"
-            />
-            <img
-              src="assets/marcus-small.webp"
-              width="640"
-              height="640"
-              alt="Marcus, the baker at The Corner Loaf, wearing an apron"
-              loading="lazy"
-            />
-          </picture>
+          <img
+            class="about-portrait"
+            src="assets/marcus-headshot.webp"
+            srcset="
+              assets/marcus-headshot-small.webp 400w,
+              assets/marcus-headshot.webp       800w
+            "
+            sizes="(min-width: 48rem) 320px, (min-width: 21rem) 304px, calc(100vw - 2rem)"
+            width="800"
+            height="1000"
+            alt="Marcus, the baker at The Corner Loaf, wearing an apron"
+            loading="lazy"
+          />
         </div>
       </section>
     </main>

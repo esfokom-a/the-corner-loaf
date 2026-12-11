@@ -1,38 +1,87 @@
 .opening-panel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-24);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-warm);
+  padding-block: var(--space-12);
+  background: var(--color-sage);
 }
+
+.opening-layout,
+.opening-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-16);
+  text-align: center;
+}
+
+.opening-layout {
+  flex-wrap: wrap;
+}
+
+.opening-summary {
+  gap: var(--space-8);
+}
+
+.opening-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-8);
+}
+
+#opening-heading {
+  font: 700 var(--text-body) / var(--leading-body) var(--font-body);
+}
+
 .status-dot {
-  width: 0.75rem;
-  height: 0.75rem;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
   border-radius: 50%;
   flex-shrink: 0;
   background: var(--color-muted);
 }
+
 .opening-panel[data-status="open"] .status-dot {
   background: var(--color-open);
 }
+
 .opening-panel[data-status="closed"] .status-dot {
   background: var(--color-closed);
 }
+
 .status-detail {
-  margin-top: var(--space-4);
   color: var(--color-muted);
+  font-size: var(--text-small);
 }
+
 .status-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: 2.75rem;
-  font-weight: 700;
-  grid-column: 2;
-  justify-self: start;
+  /* Keep the strip at its existing height around the shorter pill. */
+  margin-block: 0.3125rem;
+  padding-inline: var(--space-16);
+  box-shadow: 0 0 0 1px var(--color-visit-divider);
+}
+
+.status-link:hover {
+  --pill-background: var(--color-surface);
+
+  color: var(--color-text);
+}
+
+.status-link:focus-visible {
+  outline-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .status-link {
+    transition: transform 160ms ease;
+  }
+
+  .status-link:hover {
+    transform: scale(1.1);
+  }
+}
+
+.bakes-section + .visit-section {
+  margin-block-start: 0;
 }
 
 .visit-section {
@@ -75,26 +124,14 @@
 }
 
 .directions-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  min-height: 2.75rem;
+  --pill-background: var(--color-surface);
+
   margin-block-start: var(--space-16);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
   color: var(--color-visit-background);
-  font-weight: 700;
-  text-decoration: none;
 }
 
 .directions-link:hover {
-  background: var(--color-warm);
-}
-.directions-link .icon {
-  width: 1.125rem;
-  height: 1.125rem;
+  --pill-background: var(--color-warm);
 }
 .hours-list {
   margin: var(--space-8) 0 0;
@@ -126,15 +163,6 @@
 }
 
 @media (min-width: 48rem) {
-  .opening-panel {
-    display: flex;
-    flex-wrap: nowrap;
-  }
-
-  .status-link {
-    margin-left: auto;
-  }
-
   .visit-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-48);

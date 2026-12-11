@@ -20,7 +20,7 @@
     />
     <link href="css/header-footer.css?v=orange-navigation" rel="stylesheet" />
     <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
-    <link href="css/visit.css?v=full-width-visit" rel="stylesheet" />
+    <link href="css/visit.css?v=matching-opening-pill" rel="stylesheet" />
     <link
       href="css/preorder-contact.css?v=preorder-inline-pickup"
       rel="stylesheet"
@@ -101,18 +101,25 @@
         </div>
       </div>
 
-      <section
-        class="container opening-panel"
-        aria-labelledby="opening-heading"
-      >
-        <span class="status-dot" aria-hidden="true"></span>
-        <div aria-live="polite" aria-atomic="true">
-          <h2 id="opening-heading">Bakery hours</h2>
-          <p class="status-detail">Check the weekly hours before you visit.</p>
+      <section class="opening-panel" aria-labelledby="opening-heading">
+        <div class="container opening-layout">
+          <div class="opening-summary">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div aria-live="polite" aria-atomic="true">
+              <h2 id="opening-heading">Bakery hours</h2>
+              <p class="status-detail">
+                Check the weekly hours before you visit.
+              </p>
+            </div>
+          </div>
+          <a class="status-link pill-link" href="#visit">
+            Opening hours
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" />
+              <path d="m7 10 5 5 5-5" />
+            </svg>
+          </a>
         </div>
-        <a class="status-link" href="#visit"
-          >Opening hours <span aria-hidden="true">&darr;</span></a
-        >
       </section>
 
       <section
@@ -461,14 +468,14 @@
             <h3>Address</h3>
             <address>17 Boundary Road<br />East Legon, Accra</address>
             <a
-              class="directions-link"
+              class="directions-link pill-link"
               href="https://www.google.com/maps/search/?api=1&amp;query=17%20Boundary%20Road%2C%20East%20Legon%2C%20Accra"
             >
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
               Get directions
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" />
+                <path d="m8 16 8-8m-6 0h6v6" />
+              </svg>
             </a>
           </div>
           <div>

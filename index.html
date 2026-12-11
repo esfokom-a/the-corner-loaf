@@ -22,7 +22,7 @@
     <link href="css/bakes.css?v=other-bakes-hover" rel="stylesheet" />
     <link href="css/visit.css?v=matching-opening-pill" rel="stylesheet" />
     <link
-      href="css/preorder-contact.css?v=preorder-history-icons"
+      href="css/preorder-contact.css?v=saved-preorder-dialog"
       rel="stylesheet"
     />
     <link
@@ -518,6 +518,16 @@
             <p class="section-description">
               Choose a bake, then a pickup date and time.
             </p>
+            <button
+              class="preorder-history-trigger pill-link"
+              id="preorder-history-trigger"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="saved-preorders"
+              hidden
+            >
+              View saved preorders
+            </button>
           </header>
           <noscript
             ><p>
@@ -770,14 +780,6 @@
               role="status"
             ></div>
           </form>
-          <section
-            class="preorder-history"
-            aria-labelledby="preorder-history-heading"
-            hidden
-          >
-            <h3 id="preorder-history-heading">Your preorder selections</h3>
-            <ul id="preorder-list" role="list"></ul>
-          </section>
         </div>
       </section>
 
@@ -885,6 +887,29 @@
         </div>
       </section>
     </main>
+
+    <dialog
+      class="preorder-history"
+      id="saved-preorders"
+      aria-labelledby="preorder-history-heading"
+    >
+      <header class="preorder-history-header">
+        <h2 id="preorder-history-heading">Saved preorders</h2>
+        <form method="dialog">
+          <button
+            class="preorder-cancel-edit"
+            type="submit"
+            aria-label="Close saved preorders"
+            autofocus
+          >
+            ×
+          </button>
+        </form>
+      </header>
+      <p class="preorder-history-empty">No saved preorders yet.</p>
+      <p class="preorder-history-status" role="status"></p>
+      <ul id="preorder-list" role="list"></ul>
+    </dialog>
 
     <footer class="site-footer">
       <div class="container footer-grid">

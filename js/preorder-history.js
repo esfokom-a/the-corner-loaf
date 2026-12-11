@@ -11,11 +11,22 @@ const actionIcons = {
 
 export function setupPreorderHistory({
   history,
-  requestList,
+  trigger,
   isPending,
   onEdit,
   onRemove,
 }) {
+  const requestList = history.querySelector("ul");
+  const empty = history.querySelector(".preorder-history-empty");
+  const status = history.querySelector(".preorder-history-status");
+  const closeButton = history.querySelector("button");
+
+  trigger.addEventListener("click", () => {
+    if (isPending()) return;
+    status.textContent = "";
+    history.showModal();
+  });
+
   function render() {
     requestList.replaceChildren();
     for (const preorder of loadSessionPreorders()) {
@@ -59,7 +70,7 @@ export function setupPreorderHistory({
       entry.append(summary, actions);
       requestList.append(entry);
     }
-    history.hidden = requestList.children.length === 0;
+    empty.hidden = requestList.children.length > 0;
   }
 
   requestList.addEventListener("click", ({ target }) => {
@@ -72,21 +83,26 @@ export function setupPreorderHistory({
       const rowIndex = Array.from(requestList.children).indexOf(row);
       const shouldRestoreFocus = document.activeElement === button;
       if (!removeSessionPreorder(id)) {
-        onRemove(false, id);
+        status.textContent =
+          "We couldn’t remove this preorder. Please try again.";
         return;
       }
-      onRemove(true, id);
+      onRemove(id);
+      render();
+      status.textContent = "Preorder selection removed.";
       if (shouldRestoreFocus) {
         const nextRow =
           requestList.children[rowIndex] ?? requestList.lastElementChild;
         const nextControl = nextRow?.querySelector('[data-action="remove"]');
-        (nextControl ?? document.querySelector('[type="submit"]'))?.focus();
+        (nextControl ?? closeButton).focus();
       }
       return;
     }
 
     const saved = loadSessionPreorders().find((item) => item.id === id);
-    if (saved?.order) onEdit(saved);
+    if (!saved?.order) return;
+    history.close();
+    onEdit(saved);
   });
 
   return render;

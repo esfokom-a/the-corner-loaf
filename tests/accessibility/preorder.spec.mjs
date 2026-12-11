@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   chooseBake,
   choosePickup,
+  openSavedPreorders,
   pickupCalendar,
   pickupTimes,
   timeSlot,
@@ -296,9 +297,13 @@ test("validates, preserves a failed request, and saves a retry once", async ({
     submit.click();
     submit.click();
   });
-  await expect(feedback).toContainText("5 × Meat Pies");
-  await expect(feedback).toContainText("9 December 2026");
-  await expect(page.locator("#preorder-list li")).toHaveCount(1);
+  await expect(feedback).toHaveText("Preorder saved for this tab.");
+  await expect(page.locator("#preorder-list li")).toContainText(
+    "5 × Meat Pies",
+  );
+  await expect(page.locator("#preorder-list li")).toContainText(
+    "9 December 2026",
+  );
   await expect(button).toBeEnabled();
   expect(attempts).toBe(2);
   expect(submittedContact).toBe("+233241234567");
@@ -353,6 +358,7 @@ test("recovers the preorder list from mixed saved records", async ({
     "data-status",
     "closed",
   );
+  await openSavedPreorders(page);
   await expect(list.locator("li")).toHaveText([
     "Legacy selection",
     "Incomplete selection",
@@ -437,6 +443,7 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   await form.getByRole("button", { name: "Request preorder" }).click();
   await expect(list.locator("li")).toHaveCount(1);
 
+  await openSavedPreorders(page);
   await list.getByRole("button", { name: "Edit" }).click();
   const save = form.getByRole("button", { name: "Save changes" });
   const cancel = form.getByRole("button", {
@@ -454,6 +461,7 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   );
   await expect(list.locator("li")).toContainText("2 × Sourdough Loaf");
 
+  await openSavedPreorders(page);
   await list.getByRole("button", { name: "Edit" }).click();
   await expect(quantity).toHaveValue("2");
   await expect(quantity).not.toHaveAttribute("aria-invalid");
@@ -481,6 +489,7 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   ).toBeVisible();
   await expect(cancel).toBeHidden();
 
+  await openSavedPreorders(page);
   await list.getByRole("button", { name: "Edit" }).click();
   await form.getByRole("button", { name: "Cancel editing preorder" }).click();
   await expect(
@@ -488,13 +497,20 @@ test("edits, validates, cancels, and removes saved preorder selections", async (
   ).toBeVisible();
   await expect(list.locator("li")).toContainText("4 × Butter Croissants");
 
+  await openSavedPreorders(page);
   await list.getByRole("button", { name: "Edit" }).click();
+  const dialog = await openSavedPreorders(page);
   await list.getByRole("button", { name: "Remove" }).press("Enter");
   await expect(list.locator("li")).toHaveCount(0);
+  await expect(dialog.getByText("No saved preorders yet.")).toBeVisible();
   await expect(
-    form.getByRole("button", { name: "Request preorder" }),
+    dialog.getByRole("button", { name: "Close saved preorders" }),
   ).toBeFocused();
-  await expect(page.locator(".preorder-history")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "View saved preorders" }),
+  ).toBeFocused();
   await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(quantity).toHaveValue("1");
   await expect(
@@ -525,6 +541,7 @@ test("restores edit mode after reload and updates the original saved preorder", 
   await form.getByRole("button", { name: "Request preorder" }).click();
   await expect(list.locator("li")).toHaveCount(1);
 
+  await openSavedPreorders(page);
   await list.getByRole("button", { name: "Edit" }).click();
   await form.getByRole("spinbutton", { name: "Quantity" }).fill("4");
   await page.reload();
@@ -565,9 +582,12 @@ test("removing another saved preorder keeps the current edit active", async ({
   await form.getByRole("button", { name: "Request preorder" }).click();
   await expect(list.locator("li")).toHaveCount(2);
 
+  await openSavedPreorders(page);
   await list.getByRole("button", { name: "Edit" }).first().click();
   await quantity.fill("3");
+  await openSavedPreorders(page);
   await list.getByRole("button", { name: "Remove" }).nth(1).click();
+  await page.keyboard.press("Escape");
   await expect(list.locator("li")).toHaveCount(1);
   await expect(
     form.getByRole("button", { name: "Save changes" }),

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   chooseBake,
   choosePickup,
+  openSavedPreorders,
   pickupCalendar,
   pickupTimes,
 } from "./preorder-controls.mjs";
@@ -29,8 +30,8 @@ test("clears a successful preorder and keeps its confirmation while preparing an
   await submit.click();
 
   await expect(feedback).toHaveAttribute("data-kind", "success");
-  await expect(feedback).toContainText("3 × Meat Pies");
-  await expect(feedback).toContainText("9 December 2026");
+  await expect(feedback).toHaveText("Preorder saved for this tab.");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(submit).toBeEnabled();
   await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(calendar).toBeVisible();
@@ -48,10 +49,11 @@ test("clears a successful preorder and keeps its confirmation while preparing an
   await choosePickup(form, "2026-12-08");
   await name.fill("Second Customer");
   await phone.fill("+233 24 123 4567");
-  await expect(feedback).toContainText("3 × Meat Pies");
+  await expect(feedback).toHaveText("Preorder saved for this tab.");
   await submit.click();
 
-  await expect(feedback).toContainText("2 × Sourdough Loaf");
   await expect(requests).toHaveCount(2);
+  await openSavedPreorders(page);
+  await expect(requests.last()).toContainText("2 × Sourdough Loaf");
   await expect(requests.first()).toContainText("3 × Meat Pies");
 });

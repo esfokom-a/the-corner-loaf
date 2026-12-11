@@ -24,3 +24,8 @@ export async function choosePickup(scope, date, time = "09:00") {
   await pickupCalendar(scope).locator(`button[value="${date}"]`).click();
   await timeSlot(scope, time).click();
 }
+
+export async function openSavedPreorders(page) {
+  await page.getByRole("button", { name: "View saved preorders" }).click();
+  return page.getByRole("dialog", { name: "Saved preorders" });
+}

@@ -38,23 +38,15 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   cancelEditButton.hidden = true;
   preorderActions.append(cancelEditButton);
   const feedback = form.querySelector("#preorder-feedback");
-  const history = document.querySelector(".preorder-history");
-  const requestList = history.querySelector("ul");
+  const history = document.querySelector("#saved-preorders");
+  const historyTrigger = document.querySelector("#preorder-history-trigger");
   let pending = false;
   let editingId = null;
   const fieldErrors = setupPreorderFieldErrors();
 
-  function showFeedback(message, kind, detail = "") {
+  function showFeedback(message, kind) {
     feedback.dataset.kind = kind;
-    if (!detail) {
-      feedback.textContent = message;
-      return;
-    }
-    const title = document.createElement("strong");
-    title.textContent = message;
-    const description = document.createElement("p");
-    description.textContent = detail;
-    feedback.replaceChildren(title, description);
+    feedback.textContent = message;
   }
 
   function resetPreorderForm() {
@@ -69,7 +61,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   const renderHistory = setupPreorderHistory({
     history,
-    requestList,
+    trigger: historyTrigger,
     isPending: () => pending,
     onEdit(saved) {
       editingId = saved.id;
@@ -86,31 +78,19 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       savePreorderDraft(form, editingId);
       submitLabel.textContent = "Save changes";
       cancelEditButton.hidden = false;
-      showFeedback(
-        "Editing saved preorder",
-        "pending",
-        fields.pickup.value && !fields.pickupTime.value
-          ? "Choose an available pickup time before saving changes."
-          : saved.summary,
-      );
+      showFeedback("Editing saved preorder.", "pending");
+      fields.quantity.focus();
     },
-    onRemove(removed, id) {
-      if (!removed) {
-        showFeedback(
-          "We couldn’t remove this preorder. Please try again.",
-          "error",
-        );
-        return;
-      }
-      if (editingId === id) resetPreorderForm();
-      renderHistory();
-      if (editingId !== null) savePreorderDraft(form, editingId);
-      showFeedback("Preorder selection removed.", "success");
+    onRemove(id) {
+      if (editingId !== id) return;
+      resetPreorderForm();
+      showFeedback("", "");
     },
   });
 
   renderHistory();
   form.hidden = false;
+  historyTrigger.hidden = false;
   editingId = restorePreorderDraft(form, updatePickupOptions);
   if (
     editingId &&
@@ -196,7 +176,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       clearPreorderDraft();
       form.reset();
       updatePickupOptions();
-      showFeedback("Preorder selection saved for this tab", "success", summary);
+      showFeedback("Preorder saved for this tab.", "success");
       submitLabel.textContent = "Request preorder";
       cancelEditButton.hidden = true;
     } catch {

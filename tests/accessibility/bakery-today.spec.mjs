@@ -38,7 +38,7 @@ test("shows the bakes scheduled for each day in Accra", async ({ page }) => {
     page.locator('.pickup-days button[value="2026-12-15"]'),
   ).toBeEnabled();
   await expect(page.locator("#preorder-next")).toContainText(
-    "15 December 2026",
+    "13 December 2026",
   );
 });
 

@@ -1,5 +1,4 @@
-import { getAccraClock } from "./bakery-schedule.js";
-import { formatPickupDate } from "./pickup-dates.js";
+import { formatPickupDate, isPickupDate } from "./pickup-dates.js";
 
 const monthLabel = new Intl.DateTimeFormat("en-GH", {
   timeZone: "UTC",
@@ -8,6 +7,7 @@ const monthLabel = new Intl.DateTimeFormat("en-GH", {
 });
 
 const daySteps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+const lastMonth = "9999-12";
 
 export function setupPickupCalendar(form) {
   const pickup = form.elements.pickup;
@@ -16,7 +16,7 @@ export function setupPickupCalendar(form) {
   const days = calendar.querySelector(".pickup-days");
   const previous = calendar.querySelector('[data-month-step="-1"]');
   const next = calendar.querySelector('[data-month-step="1"]');
-  let availableDates = [];
+  let earliest = "";
   let month = "";
   let selected = "";
 
@@ -27,10 +27,8 @@ export function setupPickupCalendar(form) {
   function renderMonth() {
     const start = new Date(`${month}-01T00:00:00Z`);
     heading.textContent = monthLabel.format(start);
-    previous.disabled =
-      !availableDates.length || month <= availableDates[0].slice(0, 7);
-    next.disabled =
-      !availableDates.length || month >= availableDates.at(-1).slice(0, 7);
+    previous.disabled = month <= earliest.slice(0, 7);
+    next.disabled = month >= lastMonth;
 
     const cells = document.createDocumentFragment();
     for (let blank = 0; blank < (start.getUTCDay() + 6) % 7; blank += 1) {
@@ -46,7 +44,7 @@ export function setupPickupCalendar(form) {
       button.type = "button";
       button.value = date;
       button.textContent = day.getUTCDate();
-      button.disabled = !availableDates.includes(date);
+      button.disabled = date < earliest;
       button.setAttribute("aria-label", formatPickupDate(date));
       button.setAttribute("aria-pressed", String(date === pickup.value));
       cells.append(button);
@@ -64,11 +62,10 @@ export function setupPickupCalendar(form) {
       );
       month = firstDay.toISOString().slice(0, 7);
       renderMonth();
-      if (button.disabled)
-        focusDate(availableDates.find((date) => date.startsWith(month)));
+      if (button.disabled) days.querySelector("button:enabled")?.focus();
       return;
     }
-    if (!availableDates.includes(button.value)) return;
+    if (!isPickupDate(button.value, earliest)) return;
     if (pickup.value !== button.value) form.elements.pickupTime.value = "";
     pickup.value = button.value;
     pickup.dispatchEvent(new Event("input", { bubbles: true }));
@@ -80,12 +77,8 @@ export function setupPickupCalendar(form) {
     event.preventDefault();
     const target = new Date(`${event.target.value}T00:00:00Z`);
     target.setUTCDate(target.getUTCDate() + step);
-    const threshold = target.toISOString().slice(0, 10);
-    const date =
-      step > 0
-        ? availableDates.find((day) => day >= threshold)
-        : availableDates.findLast((day) => day <= threshold);
-    if (!date) return;
+    const date = target.toISOString().slice(0, 10);
+    if (!isPickupDate(date, earliest)) return;
     if (!date.startsWith(month)) {
       month = date.slice(0, 7);
       renderMonth();
@@ -93,19 +86,17 @@ export function setupPickupCalendar(form) {
     focusDate(date);
   });
 
-  return function update(dates, now) {
-    const datesChanged = dates.join() !== availableDates.join();
+  return function update(nextEarliest) {
+    const datesChanged = earliest !== nextEarliest;
     const selectionChanged = pickup.value !== selected;
-    availableDates = dates;
+    earliest = nextEarliest;
     selected = pickup.value;
 
     let targetMonth = month;
     if (selectionChanged && selected) {
       targetMonth = selected.slice(0, 7);
-    } else if (!dates.length) {
-      targetMonth = getAccraClock(now).date.toISOString().slice(0, 7);
-    } else if (!month || !dates.some((date) => date.startsWith(month))) {
-      targetMonth = dates[0].slice(0, 7);
+    } else if (!month || month < earliest.slice(0, 7)) {
+      targetMonth = earliest.slice(0, 7);
     }
 
     if (!datesChanged && month === targetMonth) {
@@ -128,9 +119,9 @@ export function setupPickupCalendar(form) {
     renderMonth();
     if (focusedDate) {
       const nextFocus =
-        dates.includes(focusedDate) && focusedDate.startsWith(month)
+        isPickupDate(focusedDate, earliest) && focusedDate.startsWith(month)
           ? focusedDate
-          : dates.find((date) => date.startsWith(month));
+          : days.querySelector("button:enabled")?.value;
       if (nextFocus) focusDate(nextFocus);
       else calendar.focus();
     }

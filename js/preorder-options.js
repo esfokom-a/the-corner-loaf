@@ -1,9 +1,10 @@
-import { getBakeDays, readBakeryHours } from "./bakery-schedule.js";
+import { readBakeryHours } from "./bakery-schedule.js";
 import { setupPickupCalendar } from "./pickup-calendar.js";
 import {
   formatPickupDate,
   formatPickupTime,
-  getPickupDates,
+  getEarliestPickupDate,
+  isPickupDate,
   getPickupTimes,
 } from "./pickup-dates.js";
 
@@ -59,8 +60,6 @@ export function setupPreorderOptions(form, onMenuSelect) {
       option,
       thumbnail,
       index: bakes.size,
-      days: getBakeDays(card),
-      sameDay: card.hasAttribute("data-same-day"),
     });
   }
 
@@ -98,15 +97,10 @@ export function setupPreorderOptions(form, onMenuSelect) {
       bakes.get(picker.querySelector("input:checked")?.value) ?? null;
     showBake(bake);
     const now = new Date();
-    const dates = bake ? getPickupDates(bake, hours, now) : [];
-    if (!dates.includes(pickup.value)) pickup.value = "";
-    updateCalendar(dates, now);
-
-    const message = dates.length
-      ? `Next pickup: ${formatPickupDate(dates[0])}.`
-      : bake
-        ? "No pickup dates are available for this bake."
-        : "Choose a bake to see its pickup dates.";
+    const earliest = getEarliestPickupDate(hours, now);
+    if (!isPickupDate(pickup.value, earliest)) pickup.value = "";
+    updateCalendar(earliest);
+    const message = `Earliest pickup: ${formatPickupDate(earliest)}.`;
     if (nextDate.textContent.trim() !== message) nextDate.textContent = message;
 
     const times = getPickupTimes(pickup.value, hours, now);
@@ -151,7 +145,7 @@ export function setupPreorderOptions(form, onMenuSelect) {
       if (timeEmpty.textContent !== emptyMessage)
         timeEmpty.textContent = emptyMessage;
     }
-    return { dates, times };
+    return { times };
   }
 
   function selectBake(bake) {

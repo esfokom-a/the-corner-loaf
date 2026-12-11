@@ -1,4 +1,4 @@
-export function getValidationIssue(form, order, { dates, times }) {
+export function getValidationIssue(form, order, { times }) {
   const fields = form.elements;
   if (!order.bake) {
     return [
@@ -12,10 +12,10 @@ export function getValidationIssue(form, order, { dates, times }) {
   if (!fields.quantity.validity.valid) {
     return [fields.quantity, "Enter a whole quantity from 1 to 99."];
   }
-  if (!dates.includes(order.pickup)) {
+  if (!order.pickup) {
     return [
       form.querySelector("#pickup-calendar"),
-      "Choose an available pickup date for this bake.",
+      "Choose an available pickup date for your order.",
     ];
   }
   if (!times.includes(order.pickupTime)) {

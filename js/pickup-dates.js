@@ -19,15 +19,20 @@ export function getEarliestPickupDate(hours, now) {
   const { date } = getAccraClock(now);
   const today = date.toISOString().slice(0, 10);
   if (getPickupTimes(today, hours, now).length) return today;
-  date.setUTCDate(date.getUTCDate() + 1);
+  for (let offset = 0; offset < 7; offset += 1) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    if (hours.has(date.getUTCDay())) break;
+  }
   return date.toISOString().slice(0, 10);
 }
 
-export function isPickupDate(value, earliest) {
+export function isPickupDate(value, earliest, hours) {
   if (value < earliest || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return (
-    Number.isFinite(date.getTime()) && date.toISOString().startsWith(value)
+    Number.isFinite(date.getTime()) &&
+    date.toISOString().startsWith(value) &&
+    hours.has(date.getUTCDay())
   );
 }
 
@@ -35,9 +40,7 @@ export function getPickupTimes(date, hours, now = new Date()) {
   if (!date) return [];
   const { date: today, minutes } = getAccraClock(now);
   const day = new Date(`${date}T00:00:00Z`);
-  // Closed days can accept a preferred time for the bakery to confirm.
-  const range =
-    hours.get(day.getUTCDay()) ?? hours.get(1) ?? hours.values().next().value;
+  const range = hours.get(day.getUTCDay());
   if (!range) return [];
 
   const times = [];

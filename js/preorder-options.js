@@ -12,7 +12,7 @@ export function setupPreorderOptions(form) {
   const hours = readBakeryHours(document.querySelector(".hours-list"));
   const { pickup, pickupTime } = form.elements;
   const calendar = form.querySelector("#pickup-calendar");
-  const updateCalendar = setupPickupCalendar(form);
+  const updateCalendar = setupPickupCalendar(form, hours);
   const pickupSummary = form.querySelector(".preorder-pickup-summary");
   const pickupTrigger = form.querySelector("[data-open-pickup]");
   const placeholder = pickupTime.options[0];
@@ -22,7 +22,7 @@ export function setupPreorderOptions(form) {
   function update(preferredTime = pickupTime.value) {
     const now = new Date();
     const earliest = getEarliestPickupDate(hours, now);
-    if (!isPickupDate(pickup.value, earliest)) pickup.value = "";
+    if (!isPickupDate(pickup.value, earliest, hours)) pickup.value = "";
     updateCalendar(earliest);
 
     const times = getPickupTimes(pickup.value, hours, now);

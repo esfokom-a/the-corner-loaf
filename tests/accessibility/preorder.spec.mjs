@@ -106,7 +106,7 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await expect(dialog.locator("li")).toHaveCount(2);
 });
 
-test("offers future pickup days independently of the cart, including Sundays", async ({
+test("offers future opening days independently of the cart", async ({
   page,
 }) => {
   await page.clock.setFixedTime(monday);
@@ -114,14 +114,17 @@ test("offers future pickup days independently of the cart, including Sundays", a
   await openPickup(page);
   const calendar = pickupCalendar(page);
   await expect(calendar.locator('button[value="2026-12-06"]')).toBeDisabled();
-  await expect(calendar.locator('button[value="2026-12-13"]')).toBeEnabled();
+  await expect(calendar.locator('button[value="2026-12-13"]')).toBeDisabled();
+  await calendar.locator('button[value="2026-12-12"]').press("ArrowRight");
+  await expect(calendar.locator('button[value="2026-12-14"]')).toBeFocused();
   for (const month of ["January 2027", "February 2027", "March 2027"]) {
     await calendar.getByRole("button", { name: "Next month" }).click();
     await expect(calendar.locator(".pickup-month")).toHaveText(month);
   }
-  await choosePickup(page, "2027-03-14");
+  await expect(calendar.locator('button[value="2027-03-14"]')).toBeDisabled();
+  await choosePickup(page, "2027-03-15");
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "14 March 2027",
+    "15 March 2027",
   );
   await addBake(page, "Sourdough Loaf", "Butter Croissants");
   await page
@@ -134,7 +137,7 @@ test("offers future pickup days independently of the cart, including Sundays", a
     page.locator(".preorder-cart-item:visible .cart-bake-name"),
   ).toHaveText(["Butter Croissants"]);
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "14 March 2027",
+    "15 March 2027",
   );
 });
 

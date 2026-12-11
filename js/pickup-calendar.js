@@ -9,7 +9,7 @@ const monthLabel = new Intl.DateTimeFormat("en-GH", {
 const daySteps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const lastMonth = "9999-12";
 
-export function setupPickupCalendar(form) {
+export function setupPickupCalendar(form, hours) {
   const pickup = form.elements.pickup;
   const calendar = form.querySelector("#pickup-calendar");
   const heading = calendar.querySelector(".pickup-month");
@@ -44,7 +44,7 @@ export function setupPickupCalendar(form) {
       button.type = "button";
       button.value = date;
       button.textContent = day.getUTCDate();
-      button.disabled = date < earliest;
+      button.disabled = date < earliest || !hours.has(day.getUTCDay());
       button.setAttribute("aria-label", formatPickupDate(date));
       button.setAttribute("aria-pressed", String(date === pickup.value));
       cells.append(button);
@@ -65,7 +65,7 @@ export function setupPickupCalendar(form) {
       if (button.disabled) days.querySelector("button:enabled")?.focus();
       return;
     }
-    if (!isPickupDate(button.value, earliest)) return;
+    if (!isPickupDate(button.value, earliest, hours)) return;
     if (pickup.value !== button.value) form.elements.pickupTime.value = "";
     pickup.value = button.value;
     pickup.dispatchEvent(new Event("input", { bubbles: true }));
@@ -77,8 +77,15 @@ export function setupPickupCalendar(form) {
     event.preventDefault();
     const target = new Date(`${event.target.value}T00:00:00Z`);
     target.setUTCDate(target.getUTCDate() + step);
+    for (
+      let attempt = 0;
+      attempt < 7 && !hours.has(target.getUTCDay());
+      attempt += 1
+    ) {
+      target.setUTCDate(target.getUTCDate() + Math.sign(step));
+    }
     const date = target.toISOString().slice(0, 10);
-    if (!isPickupDate(date, earliest)) return;
+    if (!isPickupDate(date, earliest, hours)) return;
     if (!date.startsWith(month)) {
       month = date.slice(0, 7);
       renderMonth();
@@ -119,7 +126,8 @@ export function setupPickupCalendar(form) {
     renderMonth();
     if (focusedDate) {
       const nextFocus =
-        isPickupDate(focusedDate, earliest) && focusedDate.startsWith(month)
+        isPickupDate(focusedDate, earliest, hours) &&
+        focusedDate.startsWith(month)
           ? focusedDate
           : days.querySelector("button:enabled")?.value;
       if (nextFocus) focusDate(nextFocus);

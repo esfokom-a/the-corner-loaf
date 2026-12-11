@@ -48,7 +48,9 @@ test.describe("mobile homepage", () => {
     const name = "How far in advance do I need to order?";
     const faq = page.getByRole("region", { name: "Preorder questions" });
     const summary = faq.locator("summary").filter({ hasText: name });
-    const answer = faq.getByText("You can request any future pickup date.");
+    const answer = faq.getByText(
+      "You can request pickup Monday through Saturday.",
+    );
 
     // Chromium exposes native summary controls as disclosure triangles.
     const cdp = await page.context().newCDPSession(page);

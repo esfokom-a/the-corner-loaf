@@ -40,7 +40,7 @@ test("shows the bakes scheduled for each day in Accra", async ({ page }) => {
   ).toBeEnabled();
   await expect(
     page.locator('.pickup-days button[value="2026-12-13"]'),
-  ).toBeEnabled();
+  ).toBeDisabled();
 });
 
 test("refreshes the opening status and menu without a reload", async ({

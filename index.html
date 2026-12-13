@@ -25,7 +25,7 @@
       href="css/preorder-contact.css?v=quiet-preorder-form"
       rel="stylesheet"
     />
-    <link href="css/preorder-picker.css?v=order-totals" rel="stylesheet" />
+    <link href="css/preorder-picker.css?v=bake-list" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   </head>
@@ -676,15 +676,6 @@
                 </button>
               </header>
               <ul class="preorder-bakes" role="list"></ul>
-              <div class="preorder-actions">
-                <button
-                  class="preorder-back pill-link preorder-done"
-                  type="button"
-                  data-finish-bakes
-                >
-                  Done
-                </button>
-              </div>
             </dialog>
             <dialog
               class="preorder-dialog"
@@ -780,7 +771,6 @@
                 <button class="bake-card" type="button">
                   <img alt="" loading="lazy" />
                   <span class="bake-card-name"></span>
-                  <span class="bake-card-action" aria-hidden="true"></span>
                 </button>
               </li>
             </template>
@@ -796,7 +786,7 @@
                   </button>
                   <input
                     type="number"
-                    min="0"
+                    min="1"
                     max="99"
                     step="1"
                     inputmode="numeric"

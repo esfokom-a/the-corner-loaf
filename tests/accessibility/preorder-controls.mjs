@@ -7,14 +7,13 @@ export function pickupTime(scope) {
 }
 
 export async function addBake(scope, ...names) {
-  await scope.getByRole("button", { name: "Add bakes", exact: true }).click();
   const dialog = scope.getByRole("dialog", { name: "Add bakes" });
   for (const name of names) {
+    await scope.getByRole("button", { name: "Add bakes", exact: true }).click();
     await dialog
       .getByRole("button", { name: `Add ${name}`, exact: true })
       .click();
   }
-  await dialog.getByRole("button", { name: "Done", exact: true }).click();
 }
 
 export async function openPickup(scope) {

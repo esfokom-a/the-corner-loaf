@@ -192,11 +192,9 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   form.noValidate = true;
 
   catalogTrigger.addEventListener("click", () => catalogDialog.showModal());
-  for (const button of catalogDialog.querySelectorAll(
-    "[data-close-bakes], [data-finish-bakes]",
-  )) {
-    button.addEventListener("click", () => catalogDialog.close());
-  }
+  catalogDialog
+    .querySelector("[data-close-bakes]")
+    .addEventListener("click", () => catalogDialog.close());
 
   pickupTrigger.addEventListener("click", () => {
     updatePickup();

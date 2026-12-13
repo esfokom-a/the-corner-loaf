@@ -453,7 +453,8 @@
 }
 
 .preorder-picker-dialog {
-  inline-size: min(calc(100% - 2 * var(--page-gutter)), 46rem);
+  border: 1.5px solid var(--color-text);
+  background: var(--color-surface);
 }
 
 .preorder-dialog::backdrop {

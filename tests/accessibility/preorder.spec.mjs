@@ -13,32 +13,27 @@ test.use({ timezoneId: "America/Los_Angeles" });
 const monday = new Date("2026-12-07T00:05:00Z");
 const savedKey = "corner-loaf:preorder";
 
-test("shows clear add and remove actions in the spaced bake catalog", async ({
+test("adds one missing bake at a time and reserves removal for the bin", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Add bakes", exact: true }).click();
-  const photos = page.locator(".preorder-bakes");
-  const bake = photos.locator(".bake-card").first();
-  const columns = () =>
-    photos.evaluate(
-      (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
-    );
-  expect(await columns()).toBe(3);
-  await expect(photos).not.toHaveCSS("gap", "0px");
-  await expect(bake).toHaveAccessibleName("Add Sourdough Loaf");
-  await bake.click();
-  await expect(bake).toHaveAccessibleName("Remove Sourdough Loaf");
-  await expect(bake.locator(".bake-card-action")).toHaveText("Remove");
-  await bake.click();
-  await expect(bake).toHaveAccessibleName("Add Sourdough Loaf");
-  await bake.click();
+  await addBake(page, "Sourdough Loaf");
+  const picker = page.locator("#preorder-bake-dialog");
+  await expect(picker).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Decrease Sourdough Loaf quantity" }),
+  ).toBeDisabled();
+  const quantity = page.getByRole("spinbutton", {
+    name: "Quantity for Sourdough Loaf",
+  });
+  await quantity.fill("0");
+  await quantity.blur();
   await page.setViewportSize({ width: 390, height: 800 });
-  expect(await columns()).toBe(2);
-  await page
-    .getByRole("dialog", { name: "Add bakes" })
-    .getByRole("button", { name: "Done" })
-    .click();
+  await page.locator("[data-open-bakes]").click();
+  await expect(picker.getByRole("button", { name: /Sourdough/ })).toHaveCount(
+    0,
+  );
+  await page.keyboard.press("Escape");
   await expect(
     page.getByRole("spinbutton", { name: "Quantity for Sourdough Loaf" }),
   ).toHaveValue("1");
@@ -155,9 +150,7 @@ test("offers future opening days independently of the cart", async ({
     "15 March 2027",
   );
   await addBake(page, "Sourdough Loaf", "Butter Croissants");
-  await page
-    .getByRole("button", { name: "Decrease Sourdough Loaf quantity" })
-    .click();
+  await page.getByRole("button", { name: "Remove Sourdough Loaf" }).click();
   await expect(
     page.getByRole("button", { name: "Add bakes", exact: true }),
   ).toBeFocused();

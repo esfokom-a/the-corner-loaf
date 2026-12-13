@@ -76,9 +76,9 @@
   inline-size: 100%;
   aspect-ratio: 1;
   object-fit: contain;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
+  border: 1.5px solid var(--color-text);
+  border-radius: 50%;
+  padding: 3px;
 }
 
 .cart-bake-name {
@@ -189,68 +189,53 @@
   }
 }
 
+.cart-add-trigger:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .preorder-bakes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-16) var(--space-12);
+  gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-@media (min-width: 42rem) {
-  .preorder-bakes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 .bake-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: var(--space-4);
-  inline-size: 100%;
-  block-size: 100%;
-  padding: 0;
-  border: 0;
-  background: #fff;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: white;
   color: var(--color-text);
-  cursor: pointer;
+  font: 600 var(--text-item)/1.25 var(--font-heading);
   text-align: start;
-  font: inherit;
-  font-size: var(--text-small);
-  overflow-wrap: anywhere;
+  cursor: pointer;
 }
-
 .bake-card img {
-  grid-column: 1 / -1;
-  display: block;
-  inline-size: 100%;
+  width: 3rem;
   aspect-ratio: 1;
   object-fit: contain;
-  background: var(--color-surface);
 }
-
-.bake-card:hover img,
-.bake-card[data-selected="true"] img {
-  background: var(--color-sage);
+.bake-card:is(:hover, :focus-visible) {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
 }
-
-.bake-card-name {
-  padding-inline-start: var(--space-4);
-  font-weight: 600;
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .bake-card,
+  .cart-bake-remove {
+    transition: scale 160ms ease;
+  }
+  .bake-card:hover {
+    scale: 1.025;
+  }
+  .cart-bake-remove:hover {
+    scale: 1.15;
+  }
 }
-
-.bake-card-action {
-  padding: var(--space-4);
-  color: var(--color-visit-background);
-  font-weight: 700;
-}
-
-.bake-card[data-selected="true"] .bake-card-action {
-  color: var(--color-closed);
-}
-
 .order-totals {
   display: grid;
   gap: var(--space-4);

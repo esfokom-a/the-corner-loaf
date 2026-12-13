@@ -50,21 +50,19 @@ export function setupPreorderBasket(form, onChange) {
 
   function render(bake) {
     const {
-      name,
       quantity,
       unitPrice,
       input,
       row,
-      add,
+      option,
       increase,
-      action,
+      decrease,
       lineTotal,
     } = bake;
     input.value = quantity;
     row.hidden = quantity === 0;
-    add.setAttribute("aria-label", `${quantity ? "Remove" : "Add"} ${name}`);
-    add.dataset.selected = String(quantity > 0);
-    action.textContent = quantity ? "Remove" : "Add";
+    option.hidden = quantity > 0;
+    decrease.disabled = quantity <= 1;
     lineTotal.textContent = formatPreorderPrice(quantity * unitPrice);
     increase.disabled = quantity >= maxQuantity;
   }
@@ -81,6 +79,7 @@ export function setupPreorderBasket(form, onChange) {
 
   function renderSummary() {
     const items = getItems();
+    openCatalog.disabled = items.length === catalog.size;
     empty.hidden = items.length > 0;
     renderOrderTotals(totals, items);
   }
@@ -90,12 +89,11 @@ export function setupPreorderBasket(form, onChange) {
     const focus = document.activeElement;
     bake.quantity = quantity;
     render(bake);
+    if (changed) renderSummary();
     if (bake.row.contains(focus) && quantity === 0) openCatalog.focus();
     if (focus === bake.increase && bake.increase.disabled) bake.input.focus();
-    if (changed) {
-      renderSummary();
-      onChange();
-    }
+    if (focus === bake.decrease && bake.decrease.disabled) bake.input.focus();
+    if (changed) onChange();
   }
 
   for (const card of menu.querySelectorAll("[data-preorder-bake]")) {
@@ -107,7 +105,7 @@ export function setupPreorderBasket(form, onChange) {
     const row = cartTemplate.content.firstElementChild.cloneNode(true);
     const thumbnail = card.querySelector("img");
     for (const [element, sizes] of [
-      [option, "(min-width: 48rem) 216px, 45vw"],
+      [option, "48px"],
       [row, "72px"],
     ]) {
       const image = element.querySelector("img");
@@ -118,7 +116,7 @@ export function setupPreorderBasket(form, onChange) {
     option.querySelector(".bake-card-name").textContent = name;
     row.querySelector(".cart-bake-name").textContent = name;
     const add = option.querySelector(".bake-card");
-    const action = option.querySelector(".bake-card-action");
+    add.setAttribute("aria-label", "Add " + name);
     const lineTotal = row.querySelector(".cart-bake-total");
     const remove = row.querySelector(".cart-bake-remove");
     const stepper = row.querySelector(".bake-quantity");
@@ -136,8 +134,8 @@ export function setupPreorderBasket(form, onChange) {
       name,
       quantity: 0,
       unitPrice,
-      add,
-      action,
+      option,
+      decrease,
       lineTotal,
       row,
       input,
@@ -149,7 +147,9 @@ export function setupPreorderBasket(form, onChange) {
     cart.append(row);
 
     add.addEventListener("click", () => {
-      setQuantity(bake, bake.quantity ? 0 : 1);
+      list.closest("dialog").close();
+      setQuantity(bake, 1);
+      input.focus({ preventScroll: true });
     });
     remove.addEventListener("click", () => setQuantity(bake, 0));
     decrease.addEventListener("click", () =>
@@ -168,7 +168,7 @@ export function setupPreorderBasket(form, onChange) {
       setQuantity(
         bake,
         Number.isFinite(value)
-          ? Math.min(maxQuantity, Math.max(0, Math.trunc(value)))
+          ? Math.min(maxQuantity, Math.max(1, Math.trunc(value)))
           : bake.quantity,
       );
     });
@@ -176,7 +176,7 @@ export function setupPreorderBasket(form, onChange) {
       if (event.key !== "Enter") return;
       event.preventDefault();
       input.blur();
-      (bake.quantity ? input : openCatalog).focus();
+      input.focus();
     });
   }
 

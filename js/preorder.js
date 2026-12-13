@@ -60,6 +60,21 @@ export function setupPreorder(form) {
   const updatePickup = setupPreorderOptions(form);
   let saved = loadSavedPreorder(basket.catalog);
 
+  const badge = document.querySelector(".nav-order-count");
+  function updateNavCount(order) {
+    const count =
+      order?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
+    badge.hidden = !count;
+    badge.textContent = count;
+    badge.parentElement.setAttribute(
+      "aria-label",
+      count
+        ? `Preorder, ${count} saved ${count === 1 ? "item" : "items"}`
+        : "Preorder",
+    );
+  }
+  updateNavCount(saved);
+
   function readOrder() {
     return {
       items: basket.getItems(),
@@ -267,6 +282,7 @@ export function setupPreorder(form) {
     }
     if (!editor.hidden) closeEditor();
     saved = null;
+    updateNavCount(saved);
     removal.close();
     form.reset();
     basket.restore([]);
@@ -323,6 +339,7 @@ export function setupPreorder(form) {
       return;
     }
     saved = order;
+    updateNavCount(saved);
     showSavedState();
     edit.focus();
   });

@@ -97,6 +97,7 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
   await page.getByRole("button", { name: "Save preorder" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("[data-saved-edit]")).toBeFocused();
+  await expect(page.locator(".nav-order-count")).toHaveText("5");
   await expect(
     page.getByRole("button", { name: "View saved preorder" }),
   ).toHaveCount(0);
@@ -337,6 +338,7 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(card).toBeHidden();
+  await expect(page.locator(".nav-order-count")).toBeHidden();
   await expect(page.locator(".preorder-cart-empty")).toBeVisible();
 });
 

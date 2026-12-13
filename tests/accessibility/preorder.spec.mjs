@@ -110,6 +110,10 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await expect(dialog).toContainText(/9 Dec.*10\s*am/i);
   await expect(dialog).toContainText("+233241234567");
   await dialog.getByRole("button", { name: "Save preorder" }).click();
+  await expect(dialog).toBeHidden();
+  const view = page.getByRole("button", { name: "View saved preorder" });
+  await expect(view).toBeFocused();
+  await view.click();
   await expect(dialog).toHaveAccessibleName("Preorder saved");
   await expect(dialog.locator(".preorder-review-feedback")).toBeEmpty();
   for (const summary of [
@@ -247,7 +251,8 @@ test("retains details on a storage error and retries the same preorder", async (
     window.allowPreorderSave = true;
   });
   await save.click();
-  await expect(dialog).toHaveAccessibleName("Preorder saved");
+  await expect(dialog).toBeHidden();
+  await expect(page.locator(".preorder-saved")).toBeVisible();
   const stored = await page.evaluate(
     (key) => JSON.parse(sessionStorage.getItem(key)),
     savedKey,
@@ -296,7 +301,8 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
   await addBake(page, "Chin Chin");
   await reviewOrder(page);
   await dialog.getByRole("button", { name: "Save preorder" }).click();
-  await expect(dialog).toHaveAccessibleName("Preorder saved");
+  await expect(dialog).toBeHidden();
+  await view.click();
   await expect(dialog.locator("li")).toHaveCount(2);
   await dialog.getByRole("button", { name: "Remove saved preorder" }).click();
   await dialog.getByRole("button", { name: "Keep preorder" }).click();

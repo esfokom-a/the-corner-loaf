@@ -340,7 +340,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       }
       saved = order;
       showSavedState();
-      showSummary(saved, "saved");
+      dialog.close();
     } catch {
       setReviewFeedback(
         "We couldn’t prepare your preorder. Your details are still here. Try again.",

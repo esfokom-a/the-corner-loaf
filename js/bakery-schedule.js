@@ -65,7 +65,9 @@ export function getOpeningStatus(hours, { date, minutes }) {
   if (today && minutes >= today.opens && minutes < today.closes) {
     return {
       open: true,
-      detail: `Closes at ${formatTime(today.closes)} today.`,
+      beforeTime: "Until ",
+      time: formatTime(today.closes),
+      afterTime: " today",
     };
   }
 
@@ -76,10 +78,12 @@ export function getOpeningStatus(hours, { date, minutes }) {
       const day = offset === 0 ? "today" : weekday.format(next);
       return {
         open: false,
-        detail: `Opens ${day} at ${formatTime(range.opens)}.`,
+        beforeTime: `Opens ${day} at `,
+        time: formatTime(range.opens),
+        afterTime: ".",
       };
     }
     next.setUTCDate(next.getUTCDate() + 1);
   }
-  return { open: false, detail: "Check the weekly opening hours." };
+  return { open: false, beforeTime: "Check the weekly opening hours." };
 }

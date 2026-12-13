@@ -7,11 +7,15 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 ## Project structure
 
 - `index.html` contains the full page, including the weekly opening hours and the bake days on each menu card.
-- `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the photo picker. Each stylesheet keeps its responsive rules beside the relevant styles.
-- `assets/` holds the food photos, including the 176 px WebP variants used by `srcset`, plus the favicon and WhatsApp icon.
+- `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake picker and pickup calendar. Each stylesheet keeps its responsive rules beside the relevant styles.
+- `assets/` holds the food photos and transparent bake cutouts. The cutouts use 176 px and 640 px WebP variants for the menu, catalog, and cart. The folder also holds the favicon and WhatsApp icon.
 - `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle validation, pickup dates, and session storage.
 
-Fraunces uses Google Fonts’ `display=swap` setting. Headings render in Georgia or the browser’s serif fallback while the web font loads.
+## Typography
+
+Section headings use Fraunces at weight 600. Google Fonts uses `display=swap`, so headings render in Georgia or the browser’s serif fallback while the web font loads. Preorder, Preorder questions, Meet Marcus, and Visit the bakery share the `--text-feature-heading` size in `css/styles.css`, which scales from `1.75rem` on narrow screens to `3.25rem` on wide screens. The shared `--font-body` in `css/styles.css` sets Inter for body copy, FAQ text, and form controls, with Arial as the fallback. Navigation labels use Barlow Semi Condensed.
+
+Location & Hours uses the forest-green `--color-visit-background` with cream text and a cream Get directions button.
 
 ## Stylesheet caching
 
@@ -67,9 +71,9 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 The opening status uses Accra time and the published weekly hours. **Menu today** shows the bakes scheduled for that day. The menu keeps its schedule visible after closing, and the **Our other bakes** disclosure gives customers options for another day. The display uses the weekly bake schedule, so customers can contact Marcus to confirm stock. Without JavaScript, the page shows the weekly opening hours and all bakes with their bake days.
 
-Each menu card links to **Preorder** and selects that bake in the photo picker. The picker shows all six bakes before a customer chooses. Pickup options cover the next four weeks and follow the same bake days and opening hours as the menu. Croissants require advance booking for Saturday. Meat pies allow same-day pickup on Wednesday or Friday when more than two hours remain before closing. Marcus confirms stock and the collection time.
+**Preorder** puts the order and contact details on one screen. Add or remove bakes in the photo catalog, or use the quantity and remove controls on each order row. The order shows line prices, the item count, and the total due at pickup in Ghana cedis. Each menu card can also add its bake. The pickup dialog accepts future opening days regardless of the bakes selected. Today is available while pickup slots remain. Times are in Accra local time, and Marcus confirms stock and collection time.
 
-The EE04 form runs in demo mode. A successful request clears the form and leaves its confirmation visible. In-progress form drafts and submitted session requests are saved in `sessionStorage` so refreshing the page mid-task preserves them. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers, strips visual separators, and converts local numbers to `+233` format before submission. The illustrative croissant, banana bread, and meat pie images use the same full-size and `-small.webp` naming pattern as the menu’s other images.
+The preorder runs in demo mode. A dialog shows the items, quantities, pickup, and contact details before saving. The tab keeps one saved order, which customers can reopen, edit, or remove. The draft and saved order persist across reloads in `sessionStorage`. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers and normalizes local numbers to `+233` before saving.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 

@@ -413,7 +413,35 @@
 }
 
 .preorder-saved-trigger {
-  margin-block-start: var(--space-12);
+  display: flex;
+  margin: var(--space-16) auto 0;
+}
+.preorder-saved .preorder-saved-trigger:hover {
+  --pill-background: var(--color-text);
+  color: var(--color-surface);
+  box-shadow: 0 3px 8px rgb(56 39 30 / 22%);
+}
+.preorder-back.compact-pill:hover:enabled {
+  --pill-background: var(--color-text);
+  color: var(--color-surface);
+  border-color: var(--pill-background);
+}
+.preorder-back[data-review-remove]:hover:enabled {
+  --pill-background: var(--color-closed);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .preorder-saved,
+  .preorder-saved-trigger,
+  .preorder-back.compact-pill {
+    transition: scale 160ms ease;
+  }
+  .preorder-saved:hover {
+    scale: 1.015;
+  }
+  .preorder-saved-trigger:hover,
+  .preorder-back.compact-pill:hover:enabled {
+    scale: 1.05;
+  }
 }
 
 .preorder-saved {

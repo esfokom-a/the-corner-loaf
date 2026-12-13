@@ -111,21 +111,13 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await expect(dialog).toContainText("+233241234567");
   await dialog.getByRole("button", { name: "Save preorder" }).click();
   await expect(dialog).toBeHidden();
-  const view = page.getByRole("button", { name: "View saved preorder" });
-  await expect(view).toBeFocused();
-  await view.click();
-  await expect(dialog).toHaveAccessibleName("Preorder saved");
-  await expect(dialog.locator(".preorder-review-feedback")).toBeEmpty();
-  for (const summary of [
-    page.locator("[data-saved-pickup]"),
-    dialog.locator("[data-review-pickup]"),
-  ]) {
-    await expect(summary).toHaveText("Wed 9 Dec 10 am Accra time");
-  }
-  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator("[data-saved-edit]")).toBeFocused();
   await expect(
     page.getByRole("button", { name: "View saved preorder" }),
-  ).toBeFocused();
+  ).toHaveCount(0);
+  await expect(page.locator("[data-saved-pickup]")).toHaveText(
+    "Wed 9 Dec 10 am Accra time",
+  );
   await expect(page.locator(".preorder-saved [data-order-total]")).toHaveText(
     "GH₵ 154.00",
   );
@@ -137,8 +129,7 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   ).toHaveValue("2");
   await page.getByRole("button", { name: "Cancel changes" }).click();
   await page.reload();
-  await page.getByRole("button", { name: "View saved preorder" }).click();
-  await expect(dialog.locator("li")).toHaveCount(2);
+  await expect(page.locator(".preorder-saved li")).toHaveCount(2);
 });
 
 test("offers future opening days independently of the cart", async ({
@@ -217,7 +208,7 @@ test("restores an in-progress order and keeps the basket when leaving review", a
   await expect(page.getByLabel("Your name")).toHaveValue("Ama Mensah");
   const dialog = await reviewOrder(page);
   await expect(dialog.locator("li")).toHaveCount(2);
-  await expect(dialog.locator("[data-review-edit]")).toBeHidden();
+  await expect(dialog.locator("[data-review-keep]")).toBeHidden();
   await dialog.getByRole("button", { name: "Close preorder summary" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByLabel("Phone number")).toHaveValue("024 123 4567");
@@ -285,35 +276,34 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
     );
   });
   await page.goto("/");
-  const view = page.getByRole("button", { name: "View saved preorder" });
-  await view.click();
+  const card = page.locator(".preorder-saved");
+  const edit = card.getByRole("button", { name: "Edit preorder" });
+  const remove = card.getByRole("button", { name: "Remove saved preorder" });
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator(".order-item-name")).toHaveText([
-    "Sourdough Loaf",
-  ]);
-  await expect(dialog.locator("[data-order-total]")).toHaveText("GH₵ 70.00");
-  await dialog.getByRole("button", { name: "Edit preorder" }).click();
+  await expect(card.locator(".order-item-name")).toHaveText(["Sourdough Loaf"]);
+  await expect(card.locator("[data-order-total]")).toHaveText("GH₵ 70.00");
+  await edit.click();
   await addBake(page, "Chin Chin");
   await page.getByRole("button", { name: "Cancel changes" }).click();
-  await view.click();
-  await expect(dialog.locator("li")).toHaveCount(1);
-  await dialog.getByRole("button", { name: "Edit preorder" }).click();
+  await expect(card.locator("li")).toHaveCount(1);
+  await edit.click();
   await addBake(page, "Chin Chin");
   await reviewOrder(page);
   await dialog.getByRole("button", { name: "Save preorder" }).click();
   await expect(dialog).toBeHidden();
-  await view.click();
+  await remove.click();
+  await expect(dialog).toHaveAccessibleName("Remove saved preorder?");
   await expect(dialog.locator("li")).toHaveCount(2);
-  await dialog.getByRole("button", { name: "Remove saved preorder" }).click();
   await dialog.getByRole("button", { name: "Keep preorder" }).click();
-  await expect(dialog.locator("li")).toHaveCount(2);
-  await dialog.getByRole("button", { name: "Remove saved preorder" }).click();
+  await expect(remove).toBeFocused();
+  await expect(card.locator("li")).toHaveCount(2);
+  await remove.click();
   await dialog
     .getByRole("button", { name: "Remove preorder", exact: true })
     .click();
   await expect(dialog).toBeHidden();
   await page.reload();
-  await expect(view).toBeHidden();
+  await expect(card).toBeHidden();
   await expect(page.locator(".preorder-cart-empty")).toBeVisible();
 });
 

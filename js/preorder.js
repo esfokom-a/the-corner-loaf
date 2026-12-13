@@ -45,19 +45,18 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const pickupDialog = form.querySelector("#preorder-pickup-dialog");
   const cancel = form.querySelector(".preorder-cancel-edit");
   const savedCard = document.querySelector(".preorder-saved");
-  const savedTrigger = savedCard.querySelector(".preorder-saved-trigger");
+  const edit = savedCard.querySelector("[data-saved-edit]");
   const dialog = document.querySelector("#preorder-review");
   const heading = dialog.querySelector("h2");
   const close = dialog.querySelector(".preorder-dialog-close");
-  const edit = dialog.querySelector("[data-review-edit]");
-  const remove = dialog.querySelector("[data-review-remove]");
+  const keep = dialog.querySelector("[data-review-keep]");
+  const remove = savedCard.querySelector("[data-saved-remove]");
   const confirm = dialog.querySelector("[data-review-confirm]");
   const reviewItems = dialog.querySelector(".preorder-review-items");
   const reviewFeedback = dialog.querySelector(".preorder-review-feedback");
   const fieldErrors = setupPreorderFieldErrors();
   let originalPickup;
   let pending = false;
-  let view = "review";
 
   const basket = setupPreorderBasket(form, () => {
     fieldErrors.clear();
@@ -158,9 +157,11 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   }
 
   function showSummary(order, mode) {
-    view = mode;
-    const isSaved = mode === "saved";
-    heading.textContent = isSaved ? "Preorder saved" : "Review your preorder";
+    dialog.dataset.mode = mode;
+    const removing = mode === "remove";
+    heading.textContent = removing
+      ? "Remove saved preorder?"
+      : "Review your preorder";
     renderOrderItems(reviewItems, order.items, basket.catalog);
     renderOrderTotals(
       dialog.querySelector(".preorder-review-totals"),
@@ -169,12 +170,10 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     renderOrderPickup(dialog.querySelector("[data-review-pickup]"), order);
     dialog.querySelector("[data-review-customer]").textContent = order.customer;
     dialog.querySelector("[data-review-contact]").textContent = order.contact;
-    edit.hidden = !isSaved;
-    edit.textContent = "Edit preorder";
-    confirm.querySelector("span").textContent = isSaved
-      ? "Done"
+    keep.hidden = !removing;
+    confirm.querySelector("span").textContent = removing
+      ? "Remove preorder"
       : "Save preorder";
-    remove.hidden = !isSaved;
     setReviewFeedback("");
     if (!dialog.open) dialog.showModal();
     heading.focus();
@@ -183,7 +182,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   function setPending(value) {
     pending = value;
     close.disabled = value;
-    edit.disabled = value;
+
     confirm.disabled = value;
   }
 
@@ -223,35 +222,17 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     });
   cancel.addEventListener("click", () => {
     showSavedState();
-    savedTrigger.focus();
+    edit.focus();
   });
-  savedTrigger.addEventListener("click", () => showSummary(saved, "saved"));
-  savedCard
-    .querySelector("[data-saved-edit]")
-    .addEventListener("click", startEditing);
+  edit.addEventListener("click", startEditing);
+  remove.addEventListener("click", () => showSummary(saved, "remove"));
+  keep.addEventListener("click", () => dialog.close());
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => {
     if (pending) event.preventDefault();
   });
   dialog.addEventListener("close", () => {
-    if (form.hidden) savedTrigger.focus();
-  });
-  edit.addEventListener("click", () => {
-    if (view === "remove") {
-      showSummary(saved, "saved");
-      return;
-    }
-    dialog.close();
-    if (view === "saved") startEditing();
-  });
-  remove.addEventListener("click", () => {
-    view = "remove";
-    heading.textContent = "Remove saved preorder?";
-    edit.textContent = "Keep preorder";
-    confirm.querySelector("span").textContent = "Remove preorder";
-    remove.hidden = true;
-    setReviewFeedback("");
-    heading.focus();
+    if (form.hidden) (dialog.dataset.mode === "remove" ? remove : edit).focus();
   });
 
   document.querySelector("#bakes").addEventListener("click", (event) => {
@@ -291,11 +272,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   confirm.addEventListener("click", async () => {
     if (pending) return;
-    if (view === "saved") {
-      dialog.close();
-      return;
-    }
-    if (view === "remove") {
+    if (dialog.dataset.mode === "remove") {
       if (!removePreorder()) {
         setReviewFeedback(
           "We couldn’t remove the saved preorder. Try again.",
@@ -348,7 +325,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       );
     } finally {
       setPending(false);
-      if (dialog.open && view === "review") confirm.focus();
+      if (dialog.open) confirm.focus();
     }
   });
 }

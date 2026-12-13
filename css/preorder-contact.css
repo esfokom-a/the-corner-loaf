@@ -417,14 +417,13 @@
   color: var(--color-closed);
 }
 
-.preorder-saved-trigger {
+.saved-order-actions {
   display: flex;
-  margin: var(--space-16) auto 0;
+  flex-shrink: 0;
 }
-.preorder-saved .preorder-saved-trigger:hover {
-  --pill-background: var(--color-text);
-  color: var(--color-surface);
-  box-shadow: 0 3px 8px rgb(56 39 30 / 22%);
+.saved-order-actions [data-saved-remove]:is(:hover, :focus-visible) {
+  background: var(--color-closed);
+  color: white;
 }
 .preorder-back.compact-pill:hover:enabled {
   --pill-background: var(--color-text);
@@ -432,13 +431,13 @@
   border-color: var(--pill-background);
 }
 .preorder-cancel-edit.preorder-back:hover:enabled,
-.preorder-back[data-review-remove]:hover:enabled {
+#preorder-review[data-mode="remove"] [data-review-confirm] {
   --pill-background: var(--color-closed);
   color: white;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .preorder-saved,
-  .preorder-saved-trigger,
+  .saved-order-actions .order-icon-button,
   :is(.preorder-details, #preorder-pickup-dialog) .preorder-action,
   .preorder-back.compact-pill {
     transition: scale 160ms ease;
@@ -446,7 +445,7 @@
   .preorder-saved:hover {
     scale: 1.015;
   }
-  .preorder-saved-trigger:hover,
+  .saved-order-actions .order-icon-button:hover,
   :is(.preorder-details, #preorder-pickup-dialog) .preorder-action:hover,
   .preorder-back.compact-pill:hover:enabled {
     scale: 1.05;

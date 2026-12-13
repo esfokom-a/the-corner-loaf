@@ -6,6 +6,7 @@ import {
 } from "./preorder-basket.js";
 import { setupPreorderOptions } from "./preorder-options.js";
 import {
+  readContact,
   getPickupIssue,
   getValidationIssue,
   setupPreorderFieldErrors,
@@ -91,11 +92,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   function checkOrder() {
     const availability = updatePickup();
-    const order = readOrder();
-    order.customer = order.customer.trim();
-    order.contact = order.contact
-      .replace(/[\s().-]/g, "")
-      .replace(/^0([1-9]\d{8})$/, "+233$1");
+    const order = { ...readOrder(), ...readContact(form) };
     const issue = getValidationIssue(form, order, availability);
     return { order, issue };
   }

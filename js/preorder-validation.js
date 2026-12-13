@@ -28,6 +28,18 @@ export function getValidationIssue(form, order, availability) {
   const issue =
     getBasketIssue(form, order) ?? getPickupIssue(form, order, availability);
   if (issue) return issue;
+  return getContactIssue(form, order);
+}
+export function readContact(form) {
+  const { customer, contact } = form.elements;
+  return {
+    customer: customer.value.trim(),
+    contact: contact.value
+      .replace(/[\s().-]/g, "")
+      .replace(/^0([1-9]\d{8})$/, "+233$1"),
+  };
+}
+export function getContactIssue(form, order) {
   const fields = form.elements;
   if (!order.customer) return [fields.customer, "Enter your name."];
   if (!order.contact) return [fields.contact, "Enter your phone number."];

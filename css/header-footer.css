@@ -138,12 +138,12 @@
   gap: var(--space-4);
   border: 0;
   border-radius: 0;
-  background: var(--color-text);
+  background: var(--color-visit-background);
   color: var(--color-surface);
   text-decoration: none;
 }
 .nav-link.nav-preorder:hover {
-  background: #54382b;
+  background: var(--color-open);
   text-decoration: none;
 }
 .nav-link.nav-preorder:focus-visible {

@@ -163,6 +163,8 @@
 }
 
 .preorder-pickup-choice {
+  border-block-start: 1px solid var(--color-border);
+  padding-block-start: var(--space-8);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -182,10 +184,30 @@
   padding-inline-start: var(--space-12);
   border-inline-start: 1px solid var(--color-border);
   color: var(--color-text);
-  font: 600 var(--text-section)/1.2 var(--font-heading);
+  font-weight: 700;
   white-space: nowrap;
 }
 
+.preorder-pickup-summary[data-selection=""] {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.pickup-edit.order-icon-button {
+  display: inline-flex;
+  gap: var(--space-4);
+  justify-content: center;
+  inline-size: auto;
+  min-inline-size: 2.75rem;
+  padding-inline: var(--space-8);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font: 700 var(--text-small)/1 var(--font-nav);
+  text-transform: uppercase;
+}
+.pickup-edit.order-icon-button:hover {
+  background: var(--color-warm);
+}
 .preorder-pickup-summary:empty {
   display: none;
 }

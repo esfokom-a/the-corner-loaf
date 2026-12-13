@@ -67,12 +67,13 @@ export function setupPreorderOptions(form) {
         time.textContent = formatPickupTime(selected);
         pickupSummary.append(date, " ", time);
       } else {
-        pickupSummary.textContent = "Choose a pickup date and time";
+        pickupSummary.textContent = "No pickup date or time selected.";
       }
     }
     const triggerLabel = selected ? "Change pickup" : "Choose pickup";
     trigger.setAttribute("aria-label", triggerLabel);
     trigger.title = triggerLabel;
+    trigger.querySelector(".pickup-edit-label").hidden = Boolean(selected);
 
     return { times };
   }

@@ -1,7 +1,7 @@
 import { readBakeryHours } from "./bakery-schedule.js";
 import { setupPickupCalendar } from "./pickup-calendar.js";
 import {
-  formatPickupDate,
+  formatCompactDate,
   formatPickupTime,
   getEarliestPickupDate,
   getPickupTimes,
@@ -39,12 +39,20 @@ export function setupPreorderOptions(form) {
     pickupTime.disabled = !times.length;
     pickupTime.value = times.includes(preferredTime) ? preferredTime : "";
 
-    const summary = pickupTime.value
-      ? `${formatPickupDate(pickup.value)} at ${formatPickupTime(pickupTime.value)} (Accra time)`
-      : "";
-    if (pickupSummary.textContent !== summary)
-      pickupSummary.textContent = summary;
-    const triggerLabel = summary ? "Change pickup" : "Choose pickup";
+    const selected = pickupTime.value;
+    const key = selected ? pickup.value + "T" + selected : "";
+    if (pickupSummary.dataset.selection !== key) {
+      pickupSummary.dataset.selection = key;
+      pickupSummary.replaceChildren();
+      if (selected) {
+        const date = document.createElement("span");
+        date.textContent = formatCompactDate(pickup.value);
+        const time = document.createElement("strong");
+        time.textContent = formatPickupTime(selected);
+        pickupSummary.append(date, " ", time);
+      }
+    }
+    const triggerLabel = selected ? "Change pickup" : "Choose pickup";
     if (pickupTrigger.textContent.trim() !== triggerLabel)
       pickupTrigger.textContent = triggerLabel;
 

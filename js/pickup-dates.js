@@ -8,6 +8,15 @@ const pickupLabel = new Intl.DateTimeFormat("en-GH", {
   year: "numeric",
 });
 
+const compactDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+export function formatCompactDate(date) {
+  return compactDate.format(new Date(date + "T00:00:00Z"));
+}
 const pickupTimeLabel = new Intl.DateTimeFormat("en-GH", {
   timeZone: "UTC",
   hour: "numeric",
@@ -56,5 +65,7 @@ export function formatPickupDate(date) {
 }
 
 export function formatPickupTime(time) {
-  return pickupTimeLabel.format(new Date(`1970-01-01T${time}:00Z`));
+  return pickupTimeLabel
+    .format(new Date(`1970-01-01T${time}:00Z`))
+    .replace(":00", "");
 }

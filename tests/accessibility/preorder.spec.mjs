@@ -95,7 +95,7 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
     .getByRole("button", { name: "Done", exact: true })
     .click();
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "9 December 2026",
+    "Wed, 9 Dec",
   );
 
   await fillContact(page);
@@ -106,7 +106,7 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
     "Whole Wheat Loaf",
   ]);
   await expect(dialog.locator("[data-order-total]")).toHaveText("GH₵ 154.00");
-  await expect(dialog).toContainText(/9 December 2026.*10:00\s*am/i);
+  await expect(dialog).toContainText(/9 December 2026.*10\s*am/i);
   await expect(dialog).toContainText("+233241234567");
   await dialog.getByRole("button", { name: "Save preorder" }).click();
   await expect(dialog).toHaveAccessibleName("Preorder saved");
@@ -147,7 +147,7 @@ test("offers future opening days independently of the cart", async ({
   await expect(calendar.locator('button[value="2027-03-14"]')).toBeDisabled();
   await choosePickup(page, "2027-03-15");
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "15 March 2027",
+    "Mon, 15 Mar",
   );
   await addBake(page, "Sourdough Loaf", "Butter Croissants");
   await page.getByRole("button", { name: "Remove Sourdough Loaf" }).click();
@@ -158,7 +158,7 @@ test("offers future opening days independently of the cart", async ({
     page.locator(".preorder-cart-item:visible .cart-bake-name"),
   ).toHaveText(["Butter Croissants"]);
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "15 March 2027",
+    "Mon, 15 Mar",
   );
 });
 
@@ -170,18 +170,14 @@ test("refreshes elapsed times and disables today after the last slot", async ({
   await page.goto("/");
   await selectPickup(page, "2026-12-11", "15:00");
   const time = pickupTime(page);
-  await expect(time.locator("option")).toHaveText([
-    "Select",
-    "3:00 pm",
-    "4:00 pm",
-  ]);
+  await expect(time.locator("option")).toHaveText(["Select", "3 pm", "4 pm"]);
   await time.focus();
   const date = pickupCalendar(page).locator('button[value="2026-12-11"]');
   await page.clock.fastForward(120_000);
   await expect(date).toBeEnabled();
   await expect(time).toBeFocused();
   await expect(time).toHaveValue("");
-  await expect(time.locator("option")).toHaveText(["Select", "4:00 pm"]);
+  await expect(time.locator("option")).toHaveText(["Select", "4 pm"]);
   await page.clock.fastForward(60 * 60_000);
   await expect(date).toBeDisabled();
   await expect(time).toBeDisabled();
@@ -202,7 +198,7 @@ test("restores an in-progress order and keeps the basket when leaving review", a
   await selectPickup(page, "2026-12-10", "11:00");
   await page.keyboard.press("Escape");
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "9 December 2026",
+    "Wed, 9 Dec",
   );
   await fillContact(page);
   await page.reload();

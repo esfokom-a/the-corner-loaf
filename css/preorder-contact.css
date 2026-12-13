@@ -142,24 +142,26 @@
   display: grid;
   gap: var(--space-12);
   min-inline-size: 0;
-  padding: clamp(var(--space-12), 3vw, var(--space-24));
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
 }
 
 .preorder-details h3 {
-  font: 600 var(--text-item) / var(--leading-heading) var(--font-heading);
+  font: 600 var(--text-section) / var(--leading-heading) var(--font-heading);
 }
 
 .preorder-pickup-choice {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-8);
   padding-block-end: var(--space-12);
   border-block-end: 1px solid var(--color-border);
 }
 
-.preorder-details :is([type="submit"], [data-open-pickup]) {
-  inline-size: 100%;
+[data-open-pickup] {
+  min-block-size: 1.875rem;
+  padding: var(--space-4) var(--space-12);
+  font-size: 0.8125rem;
 }
 
 [data-open-pickup]:hover {
@@ -179,7 +181,17 @@
 }
 
 .preorder-pickup-summary {
-  font-size: var(--text-small);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-weight: 600;
+}
+.preorder-pickup-summary strong {
+  padding-inline-start: var(--space-12);
+  border-inline-start: 1px solid var(--color-border);
+  color: var(--color-accent);
+  font: 600 var(--text-section)/1.2 var(--font-heading);
+  white-space: nowrap;
 }
 
 .preorder-pickup-summary:empty {

@@ -138,7 +138,7 @@ test("updates only saved contact details without reopening checkout", async ({
   await page.getByRole("button", { name: "Save preorder" }).click();
   await expect(page.locator(".preorder-saved")).toBeVisible();
   const stored = () =>
-    page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), savedKey);
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key)), savedKey);
   const before = await stored();
   const details = page.locator(".saved-contact");
   await details.locator("summary").click();
@@ -277,7 +277,7 @@ test("retains details on a storage error and retries the same preorder", async (
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".preorder-saved")).toBeVisible();
   const stored = await page.evaluate(
-    (key) => JSON.parse(sessionStorage.getItem(key)),
+    (key) => JSON.parse(localStorage.getItem(key)),
     savedKey,
   );
   expect(stored.items).toEqual([

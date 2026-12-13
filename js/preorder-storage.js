@@ -2,18 +2,18 @@ const draftKey = "corner-loaf:preorder-draft";
 const orderKey = "corner-loaf:preorder";
 const legacyListKey = "corner-loaf:preorder-list";
 
-function readJson(key, fallback = null) {
+function readJson(key, storage = "sessionStorage") {
   try {
-    const raw = window.sessionStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    const raw = window[storage].getItem(key);
+    return raw ? JSON.parse(raw) : null;
   } catch {
-    return fallback;
+    return null;
   }
 }
 
-function writeJson(key, value) {
+function writeJson(key, value, storage = "sessionStorage") {
   try {
-    window.sessionStorage.setItem(key, JSON.stringify(value));
+    window[storage].setItem(key, JSON.stringify(value));
     return true;
   } catch {
     return false;
@@ -71,7 +71,8 @@ export function clearPreorderDraft() {
 }
 
 export function loadSavedPreorder(catalog) {
-  const stored = readJson(orderKey);
+  const persisted = readJson(orderKey, "localStorage");
+  const stored = persisted ?? readJson(orderKey);
   // A cleared order also suppresses the legacy order from this tab.
   if (stored === false) return null;
   const current = normalizeOrder(stored, catalog);
@@ -82,21 +83,25 @@ export function loadSavedPreorder(catalog) {
     /^\d{4}-\d{2}-\d{2}$/.test(order.pickup) &&
     Number.isFinite(Date.parse(order.pickup)) &&
     (!order.pickupTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(order.pickupTime));
-  if (canReview(current)) return current;
+  if (canReview(current)) {
+    if (persisted === null) savePreorder(current);
+    return current;
+  }
 
   const legacy = readJson(legacyListKey);
   if (!Array.isArray(legacy)) return null;
-  return (
+  const migrated =
     legacy
       .map((record) => normalizeOrder(record?.order, catalog))
-      .findLast(canReview) ?? null
-  );
+      .findLast(canReview) ?? null;
+  if (migrated) savePreorder(migrated);
+  return migrated;
 }
 
 export function savePreorder(order) {
-  return writeJson(orderKey, order);
+  return writeJson(orderKey, order, "localStorage");
 }
 
 export function removePreorder() {
-  return writeJson(orderKey, false);
+  return writeJson(orderKey, false, "localStorage");
 }

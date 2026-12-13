@@ -158,17 +158,7 @@
 .preorder-checkout .preorder-feedback:not(:empty) {
   margin: 0 0 var(--space-12);
 }
-.preorder-workspace .preorder-label {
-  margin-block-end: var(--space-12);
-}
-
-.preorder-workspace .preorder-field + .preorder-field {
-  border-block-start: 1px solid var(--color-border);
-  padding-block-start: var(--space-12);
-}
-
-.preorder-details h3,
-.preorder-workspace .preorder-label {
+.preorder-details h3 {
   font: 600 var(--text-section) / var(--leading-heading) var(--font-heading);
 }
 
@@ -569,8 +559,13 @@
   align-items: baseline;
   gap: var(--space-4) var(--space-12);
   flex-wrap: wrap;
+}
+.preorder-workspace .preorder-label,
+.preorder-pickup-summary,
+[data-saved-pickup] {
   font: 600 var(--text-small)/1.25 var(--font-body);
 }
+.preorder-workspace .preorder-label,
 :is(.preorder-pickup-summary, [data-saved-pickup]) :is(span, strong) {
   text-transform: uppercase;
   letter-spacing: 0.04em;

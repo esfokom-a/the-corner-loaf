@@ -431,7 +431,7 @@
   border-color: var(--pill-background);
 }
 .preorder-cancel-edit.preorder-back:hover:enabled,
-#preorder-review[data-mode="remove"] [data-review-confirm] {
+#preorder-remove [data-remove] {
   --pill-background: var(--color-closed);
   color: white;
 }
@@ -484,6 +484,15 @@
   color: var(--color-text);
 }
 
+#preorder-remove {
+  max-inline-size: 24rem;
+}
+#remove-question {
+  font: 600 var(--text-item)/1.4 var(--font-heading);
+}
+#preorder-remove [data-remove]:hover {
+  --pill-background: var(--color-text);
+}
 .preorder-picker-dialog {
   border: 1.5px solid var(--color-text);
   background: var(--color-surface);

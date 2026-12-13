@@ -933,6 +933,33 @@
         </div>
       </section>
     </main>
+    <dialog
+      class="preorder-dialog"
+      id="preorder-remove"
+      aria-labelledby="remove-question"
+    >
+      <h2 id="remove-question">
+        Are you sure you want to remove your saved order?
+      </h2>
+      <p class="preorder-feedback" data-kind="error" role="alert"></p>
+      <div class="preorder-actions">
+        <button
+          type="button"
+          class="preorder-back compact-pill pill-link"
+          autofocus
+          data-keep
+        >
+          No
+        </button>
+        <button
+          type="button"
+          class="preorder-action compact-pill pill-link"
+          data-remove
+        >
+          Yes
+        </button>
+      </div>
+    </dialog>
 
     <dialog
       class="preorder-dialog"
@@ -976,14 +1003,6 @@
       </dl>
       <p class="preorder-review-feedback preorder-feedback" role="status"></p>
       <div class="preorder-actions">
-        <button
-          class="preorder-back compact-pill pill-link"
-          type="button"
-          data-review-keep
-          hidden
-        >
-          Keep preorder
-        </button>
         <button
           class="preorder-action compact-pill pill-link"
           type="button"

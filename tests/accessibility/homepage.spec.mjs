@@ -41,7 +41,19 @@ test.describe("mobile homepage", () => {
     await expect(navigation).toBeHidden();
     await page.getByRole("link", { name: "Open navigation" }).click();
     await expect(navigation).toBeVisible();
+    expect(await navigation.boundingBox()).toMatchObject({
+      x: 0,
+      y: 0,
+      width: 390,
+      height: 844,
+    });
+    await expect(page).toHaveURL(/\/$/);
     await expectNoAccessibilityViolations(page);
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+    await expect(
+      page.getByRole("link", { name: "Open navigation" }),
+    ).toBeFocused();
   });
 
   test("with a preorder FAQ expanded", async ({ page }) => {

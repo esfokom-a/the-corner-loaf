@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <link href="css/styles.css?v=inter-body-font" rel="stylesheet" />
-    <link href="css/header-footer.css?v=green-preorder" rel="stylesheet" />
+    <link href="css/header-footer.css?v=mobile-overlay" rel="stylesheet" />
     <link href="css/bakes.css?v=bake-cutouts" rel="stylesheet" />
     <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
     <link
@@ -33,8 +33,15 @@
       <div class="container header-inner">
         <a class="site-wordmark" href="#top">The Corner Loaf</a>
         <div class="mobile-nav-actions">
-          <a class="nav-link nav-preorder" href="#preorder"
-            >Preorder <span class="nav-order-count" hidden></span
+          <a
+            class="nav-link nav-preorder"
+            href="#preorder"
+            aria-label="Preorder"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 3h3l2.5 12h11l2-8H6m3 12h.01m8 0h.01" />
+            </svg>
+            <span class="nav-order-count" hidden></span
           ></a>
           <!-- The open and close links carry the accessible names for their decorative icons. -->
           <a

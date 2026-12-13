@@ -82,9 +82,6 @@
   font-size: 0.6875rem;
   line-height: 1.4;
 }
-.desktop-nav-preorder {
-  display: none;
-}
 
 .menu-toggle:hover,
 .menu-close:hover {
@@ -117,14 +114,14 @@
     display: grid;
     align-content: center;
   }
+  .site-menu .nav-preorder {
+    justify-content: space-between;
+  }
   .site-menu .nav-link {
     padding-block: clamp(var(--space-12), 4dvh, var(--space-32));
     font-size: var(--text-section);
   }
-  .site-menu .desktop-nav-preorder {
-    display: none;
-  }
-  .site-menu .nav-link:hover {
+  .site-menu .nav-link:not(.nav-preorder):hover {
     background: var(--color-text);
     text-decoration: none;
   }
@@ -275,12 +272,12 @@
     text-align: center;
   }
 
-  .desktop-nav-preorder {
+  .nav-preorder-item {
     display: flex;
     align-self: stretch;
   }
 
-  .desktop-nav-preorder .nav-preorder {
+  .nav-preorder-item .nav-preorder {
     inline-size: 100%;
     min-block-size: 3.5rem;
   }

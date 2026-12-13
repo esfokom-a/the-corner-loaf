@@ -100,9 +100,9 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
   await page.getByRole("button", { name: "Save preorder" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("[data-saved-edit]")).toBeFocused();
-  await expect(
-    page.locator(".desktop-nav-preorder .nav-order-count"),
-  ).toHaveText("5");
+  await expect(page.locator(".nav-preorder-item .nav-order-count")).toHaveText(
+    "5",
+  );
   await expect(
     page.getByRole("button", { name: "View saved preorder" }),
   ).toHaveCount(0);
@@ -148,7 +148,13 @@ test("updates only saved contact details without reopening checkout", async ({
   });
   await expect(mobilePreorder).toBeVisible();
   await expect(mobilePreorder.locator(".nav-order-count")).toHaveText("1");
-  await mobilePreorder.click();
+  await page.getByRole("link", { name: "Open navigation" }).click();
+  const overlayPreorder = page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Preorder, 1 saved item" });
+  await expect(overlayPreorder.locator(".nav-order-count")).toHaveText("1");
+  await overlayPreorder.click();
+  await expect(mobilePreorder).toBeVisible();
   await expect(page).toHaveURL(/#preorder$/);
   const stored = () =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key)), savedKey);
@@ -351,7 +357,7 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
   await page.reload();
   await expect(card).toBeHidden();
   await expect(
-    page.locator(".desktop-nav-preorder .nav-order-count"),
+    page.locator(".nav-preorder-item .nav-order-count"),
   ).toBeHidden();
   await expect(page.locator(".preorder-cart-empty")).toBeVisible();
 });

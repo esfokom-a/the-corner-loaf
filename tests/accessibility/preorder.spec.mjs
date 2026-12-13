@@ -112,6 +112,12 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await dialog.getByRole("button", { name: "Save preorder" }).click();
   await expect(dialog).toHaveAccessibleName("Preorder saved");
   await expect(dialog.locator(".preorder-review-feedback")).toBeEmpty();
+  for (const summary of [
+    page.locator("[data-saved-pickup]"),
+    dialog.locator("[data-review-pickup]"),
+  ]) {
+    await expect(summary).toHaveText("Wed 9 Dec 10 am Accra time");
+  }
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(
     page.getByRole("button", { name: "View saved preorder" }),

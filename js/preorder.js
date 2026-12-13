@@ -1,8 +1,4 @@
-import {
-  formatCompactDate,
-  formatPickupDate,
-  formatPickupTime,
-} from "./pickup-dates.js";
+import { formatCompactDate, formatPickupTime } from "./pickup-dates.js";
 import {
   renderOrderItems,
   renderOrderTotals,
@@ -27,11 +23,18 @@ function submitDemoOrder() {
   return new Promise((resolve) => setTimeout(resolve, 350));
 }
 
-function formatOrderPickup(order) {
-  const date = formatPickupDate(order.pickup);
-  return order.pickupTime
-    ? `${date} at ${formatPickupTime(order.pickupTime)} (Accra time)`
-    : `${date}. Select a time when editing.`;
+function renderOrderPickup(container, order) {
+  const date = document.createElement("span");
+  date.textContent = formatCompactDate(order.pickup);
+  if (!order.pickupTime) {
+    container.replaceChildren(date, " Select a time when editing.");
+    return;
+  }
+  const time = document.createElement("strong");
+  time.textContent = formatPickupTime(order.pickupTime);
+  const zone = document.createElement("small");
+  zone.textContent = "Accra time";
+  container.replaceChildren(date, " ", time, " ", zone);
 }
 
 export function setupPreorder(form, submitOrder = submitDemoOrder) {
@@ -128,8 +131,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   function showSavedState() {
     form.hidden = true;
-    savedCard.querySelector("[data-saved-pickup]").textContent =
-      formatOrderPickup(saved);
+    renderOrderPickup(savedCard.querySelector("[data-saved-pickup]"), saved);
     renderOrderItems(
       savedCard.querySelector(".preorder-review-items"),
       saved.items,
@@ -164,11 +166,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       dialog.querySelector(".preorder-review-totals"),
       order.items,
     );
-    dialog.querySelector("[data-review-pickup]").textContent = isSaved
-      ? formatOrderPickup(order)
-      : formatCompactDate(order.pickup) +
-        " · " +
-        formatPickupTime(order.pickupTime);
+    renderOrderPickup(dialog.querySelector("[data-review-pickup]"), order);
     dialog.querySelector("[data-review-customer]").textContent = order.customer;
     dialog.querySelector("[data-review-contact]").textContent = order.contact;
     edit.hidden = !isSaved;

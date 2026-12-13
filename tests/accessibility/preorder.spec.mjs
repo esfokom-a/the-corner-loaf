@@ -94,6 +94,9 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
   );
 
   await fillContact(page);
+  await expect(page.getByRole("button", { name: "Edit pickup" })).toHaveText(
+    "Edit pickup",
+  );
   await page.getByRole("button", { name: "Save preorder" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("[data-saved-edit]")).toBeFocused();

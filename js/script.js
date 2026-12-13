@@ -39,7 +39,8 @@ openMenu.addEventListener("click", (event) => {
   });
 });
 menu.addEventListener("click", (event) => {
-  if (!menu.classList.contains("is-open")) return;
+  const expanded = menu.classList.contains("is-open");
+  if (mobileNav.matches && !expanded) return;
   const link = event.target.closest("a");
   if (link === closeMenu) {
     event.preventDefault();
@@ -53,7 +54,7 @@ menu.addEventListener("click", (event) => {
   if (!section) return;
 
   event.preventDefault();
-  hideMenu(false);
+  if (expanded) hideMenu(false);
   if (location.hash !== link.hash) history.pushState(null, "", link.hash);
   section.focus({ preventScroll: true });
   section.scrollIntoView({

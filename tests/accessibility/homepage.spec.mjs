@@ -29,6 +29,14 @@ test("desktop homepage", async ({ page }) => {
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toBeVisible();
   await expectNoAccessibilityViolations(page);
+  const menuToday = page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Menu today" });
+  await menuToday.hover();
+  await expect(menuToday).toHaveCSS("text-decoration-line", "none");
+  await menuToday.click();
+  await expect(page).toHaveURL(/#bakes$/);
+  await expect(page.locator("#bakes")).toBeFocused();
 });
 
 test.describe("mobile homepage", () => {

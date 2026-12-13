@@ -178,6 +178,9 @@
   background: var(--color-open);
   text-decoration: none;
 }
+.nav-preorder-label .icon {
+  display: none;
+}
 .nav-link.nav-preorder:focus-visible {
   outline-offset: -4px;
 }
@@ -270,7 +273,7 @@
         3,
         minmax(0, 1fr)
       );
-    align-items: center;
+    align-items: stretch;
     text-align: center;
   }
 
@@ -288,8 +291,55 @@
     grid-column: 5;
   }
 
-  .nav-link {
+  .nav-list li {
+    display: flex;
+    min-inline-size: 0;
+  }
+  .site-menu .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-block-size: 3.5rem;
     border: 0;
+    text-decoration: none;
+    outline-offset: -4px;
+  }
+  .site-menu .nav-link:not(.nav-preorder):is(:hover, :focus-visible) {
+    background: var(--color-text);
+    color: var(--color-surface);
+  }
+  .site-menu .nav-preorder:is(:hover, :focus-visible) {
+    background: var(--color-surface);
+    color: var(--color-text);
+    outline-color: var(--color-text);
+  }
+  .site-menu .nav-preorder:is(:hover, :focus-visible) .nav-order-count {
+    background: var(--color-visit-background);
+    color: var(--color-surface);
+  }
+  .nav-preorder-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .nav-preorder-label .icon {
+    display: block;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu .nav-link {
+      transition:
+        background-color 160ms ease,
+        color 160ms ease;
+    }
+    .site-menu .nav-link > span:first-child {
+      transition: scale 160ms ease;
+    }
+    .site-menu .nav-link:is(:hover, :focus-visible) > span:first-child {
+      scale: 1.06;
+    }
   }
 }
 

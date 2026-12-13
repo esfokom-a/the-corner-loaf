@@ -158,28 +158,6 @@
   border-block-end: 1px solid var(--color-border);
 }
 
-[data-open-pickup] {
-  min-block-size: 1.875rem;
-  padding: var(--space-4) var(--space-12);
-  font-size: 0.8125rem;
-}
-
-[data-open-pickup]:hover {
-  --pill-background: var(--color-sage);
-  border-color: var(--color-visit-background);
-  color: var(--color-visit-background);
-}
-
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  [data-open-pickup] {
-    transition: scale 160ms ease;
-  }
-
-  [data-open-pickup]:hover {
-    scale: 1.025;
-  }
-}
-
 .preorder-pickup-summary {
   display: flex;
   align-items: center;
@@ -426,6 +404,7 @@
   color: var(--color-surface);
   border-color: var(--pill-background);
 }
+.preorder-cancel-edit.preorder-back:hover:enabled,
 .preorder-back[data-review-remove]:hover:enabled {
   --pill-background: var(--color-closed);
 }

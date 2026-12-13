@@ -14,7 +14,7 @@ export function setupPreorderOptions(form) {
   const calendar = form.querySelector("#pickup-calendar");
   const updateCalendar = setupPickupCalendar(form, hours);
   const pickupSummary = form.querySelector(".preorder-pickup-summary");
-  const pickupTrigger = form.querySelector("[data-open-pickup]");
+  const pickupLabel = form.querySelector("[data-open-pickup] span");
   const placeholder = pickupTime.options[0];
   let displayedTimes = "";
   let refreshTimer;
@@ -53,8 +53,8 @@ export function setupPreorderOptions(form) {
       }
     }
     const triggerLabel = selected ? "Change pickup" : "Choose pickup";
-    if (pickupTrigger.textContent.trim() !== triggerLabel)
-      pickupTrigger.textContent = triggerLabel;
+    if (pickupLabel.textContent.trim() !== triggerLabel)
+      pickupLabel.textContent = triggerLabel;
 
     return { times };
   }

@@ -267,9 +267,15 @@ section {
 .about-portrait {
   display: block;
   justify-self: center;
-  inline-size: min(100%, 20rem);
+  inline-size: min(100%, 22.5rem);
   block-size: auto;
-  mask-image: linear-gradient(#000 86%, transparent);
+  mask-image: linear-gradient(
+    #000 68%,
+    rgb(0 0 0 / 93%) 74%,
+    rgb(0 0 0 / 50%) 84%,
+    rgb(0 0 0 / 7%) 94%,
+    transparent 99%
+  );
 }
 
 @media (width < 48rem) {
@@ -296,7 +302,7 @@ section {
     gap: var(--space-48);
   }
 
-  .about-portrait {
-    justify-self: end;
+  .about-content {
+    padding-block-end: clamp(5rem, 11vw, 9rem);
   }
 }

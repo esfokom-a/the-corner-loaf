@@ -1,20 +1,46 @@
-export function getValidationIssue(form, order, dates) {
-  const fields = form.elements;
-  if (!order.bake) {
+function getBasketIssue(form, order) {
+  if (!order.items.length) {
     return [
-      form.querySelector('[name="bake"]'),
-      "Choose a bake to see its pickup dates.",
+      form.querySelector("[data-open-bakes]"),
+      "Add at least one bake to continue.",
     ];
   }
-  if (!order.quantity && !fields.quantity.validity.badInput) {
-    return [fields.quantity, "Enter a quantity or use the + and − buttons."];
+  return null;
+}
+
+export function getPickupIssue(form, order, { times }) {
+  if (!order.pickup) {
+    return [
+      form.querySelector("#pickup-calendar"),
+      "Choose an available pickup date for your order.",
+    ];
   }
-  if (!fields.quantity.validity.valid) {
-    return [fields.quantity, "Enter a whole quantity from 1 to 99."];
+  if (!times.includes(order.pickupTime)) {
+    return [
+      form.querySelector("#pickup-time"),
+      "Choose an available pickup time for this date.",
+    ];
   }
-  if (!dates.includes(order.pickup)) {
-    return [fields.pickup, "Choose an available pickup date for this bake."];
-  }
+  return null;
+}
+
+export function getValidationIssue(form, order, availability) {
+  const issue =
+    getBasketIssue(form, order) ?? getPickupIssue(form, order, availability);
+  if (issue) return issue;
+  return getContactIssue(form, order);
+}
+export function readContact(form) {
+  const { customer, contact } = form.elements;
+  return {
+    customer: customer.value.trim(),
+    contact: contact.value
+      .replace(/[\s().-]/g, "")
+      .replace(/^0([1-9]\d{8})$/, "+233$1"),
+  };
+}
+export function getContactIssue(form, order) {
+  const fields = form.elements;
   if (!order.customer) return [fields.customer, "Enter your name."];
   if (!order.contact) return [fields.contact, "Enter your phone number."];
   const phonePattern = order.contact.startsWith("+233")
@@ -63,7 +89,14 @@ export function setupPreorderFieldErrors() {
   }
 
   function clearIfMatching(fieldName) {
-    if (invalidField && fieldName === invalidField.name) clear();
+    if (!invalidField) return;
+    if (
+      fieldName === invalidField.name ||
+      (fieldName === "pickup" && invalidField.id === "pickup-calendar") ||
+      (["pickupTime", "pickup"].includes(fieldName) &&
+        invalidField.id === "pickup-time")
+    )
+      clear();
   }
 
   return { clear, clearIfMatching, show };

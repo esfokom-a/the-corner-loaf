@@ -26,17 +26,21 @@ test("shows the bakes scheduled for each day in Accra", async ({ page }) => {
   await expect(
     page.getByText("No bakes are scheduled for today."),
   ).toBeVisible();
+  const otherBakesHint = page.getByText("Show more bakes", { exact: true });
+  await expect(otherBakesHint).toBeVisible();
   await page.getByText("Our other bakes", { exact: true }).click();
+  await expect(otherBakesHint).toBeHidden();
   await page.getByRole("link", { name: "Preorder Sourdough Loaf" }).click();
   await expect(
-    page.getByRole("radio", { name: "Sourdough Loaf" }),
-  ).toBeChecked();
+    page.getByRole("spinbutton", { name: "Quantity for Sourdough Loaf" }),
+  ).toHaveValue("1");
+  await page.getByRole("button", { name: "Choose pickup" }).click();
   await expect(
-    page
-      .getByRole("combobox", { name: "Pickup date" })
-      .locator("option")
-      .nth(1),
-  ).toHaveAttribute("value", "2026-12-15");
+    page.locator('.pickup-days button[value="2026-12-15"]'),
+  ).toBeEnabled();
+  await expect(
+    page.locator('.pickup-days button[value="2026-12-13"]'),
+  ).toBeDisabled();
 });
 
 test("refreshes the opening status and menu without a reload", async ({
@@ -53,10 +57,16 @@ test("refreshes the opening status and menu without a reload", async ({
   );
 
   await expect(status).toHaveAttribute("data-status", "open");
-  await expect(status).toContainText(/Closes at 2:00\s*pm today/i);
+  await expect(status).toContainText(/Until 2:00\s*pm today/i);
+  await expect(status.locator(".status-detail strong")).toHaveText(
+    /2:00\s*pm/i,
+  );
   await page.clock.fastForward(10_000);
   await expect(status).toHaveAttribute("data-status", "closed");
   await expect(status).toContainText(/Opens Monday at 7:00\s*am/i);
+  await expect(status.locator(".status-detail strong")).toHaveText(
+    /7:00\s*am/i,
+  );
   await expect(page.locator("#today-bakes h3")).toHaveCount(3);
 
   await page.clock.fastForward(10 * 60 * 60_000);
@@ -141,7 +151,7 @@ test("opens at the published weekday opening time", async ({ page }) => {
   await expect(status).toContainText(/Opens today at 7:00\s*am/i);
   await page.clock.fastForward(10_000);
   await expect(status).toHaveAttribute("data-status", "open");
-  await expect(status).toContainText(/Closes at 5:00\s*pm today/i);
+  await expect(status).toContainText(/Until 5:00\s*pm today/i);
   await page.clock.fastForward(10 * 60 * 60_000);
   await expect(status).toHaveAttribute("data-status", "closed");
   await expect(status).toContainText(/Opens Tuesday at 7:00\s*am/i);

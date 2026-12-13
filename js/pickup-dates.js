@@ -8,40 +8,64 @@ const pickupLabel = new Intl.DateTimeFormat("en-GH", {
   year: "numeric",
 });
 
-const shortPickupLabel = new Intl.DateTimeFormat("en-GH", {
+const compactDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
   weekday: "short",
   day: "numeric",
   month: "short",
 });
+export function formatCompactDate(date) {
+  return compactDate.format(new Date(date + "T00:00:00Z"));
+}
+const pickupTimeLabel = new Intl.DateTimeFormat("en-GH", {
+  timeZone: "UTC",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
 
-export function getPickupDates({ days, sameDay }, hours, now = new Date()) {
-  const { date: day, minutes } = getAccraClock(now);
-  const dates = [];
-
-  const weekday = day.getUTCDay();
-  const today = hours.get(weekday);
-  if (
-    sameDay &&
-    days.includes(weekday) &&
-    today &&
-    minutes + 120 < today.closes
-  ) {
-    dates.push(day.toISOString().slice(0, 10));
+export function getEarliestPickupDate(hours, now) {
+  const { date } = getAccraClock(now);
+  const today = date.toISOString().slice(0, 10);
+  if (getPickupTimes(today, hours, now).length) return today;
+  for (let offset = 0; offset < 7; offset += 1) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    if (hours.has(date.getUTCDay())) break;
   }
-
-  for (let daysAhead = 1; daysAhead <= 28; daysAhead += 1) {
-    day.setUTCDate(day.getUTCDate() + 1);
-    if (hours.has(day.getUTCDay()) && days.includes(day.getUTCDay())) {
-      dates.push(day.toISOString().slice(0, 10));
-    }
-  }
-
-  return dates;
+  return date.toISOString().slice(0, 10);
 }
 
-export function formatPickupDate(date, { short = false } = {}) {
-  return (short ? shortPickupLabel : pickupLabel).format(
-    new Date(`${date}T00:00:00Z`),
+export function isPickupDate(value, earliest, hours) {
+  if (value < earliest || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    Number.isFinite(date.getTime()) &&
+    date.toISOString().startsWith(value) &&
+    hours.has(date.getUTCDay())
   );
+}
+
+export function getPickupTimes(date, hours, now = new Date()) {
+  if (!date) return [];
+  const { date: today, minutes } = getAccraClock(now);
+  const day = new Date(`${date}T00:00:00Z`);
+  const range = hours.get(day.getUTCDay());
+  if (!range) return [];
+
+  const times = [];
+  for (let slot = range.opens + 60; slot <= range.closes - 60; slot += 60) {
+    if (day.getTime() === today.getTime() && slot <= minutes) continue;
+    times.push(new Date(slot * 60_000).toISOString().slice(11, 16));
+  }
+  return times;
+}
+
+export function formatPickupDate(date) {
+  return pickupLabel.format(new Date(`${date}T00:00:00Z`));
+}
+
+export function formatPickupTime(time) {
+  return pickupTimeLabel
+    .format(new Date(`1970-01-01T${time}:00Z`))
+    .replace(":00", "");
 }

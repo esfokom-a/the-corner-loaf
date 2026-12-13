@@ -29,6 +29,14 @@ test("desktop homepage", async ({ page }) => {
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toBeVisible();
   await expectNoAccessibilityViolations(page);
+  const menuToday = page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Menu today" });
+  await menuToday.hover();
+  await expect(menuToday).toHaveCSS("text-decoration-line", "none");
+  await menuToday.click();
+  await expect(page).toHaveURL(/#bakes$/);
+  await expect(page.locator("#bakes")).toBeFocused();
 });
 
 test.describe("mobile homepage", () => {
@@ -41,14 +49,28 @@ test.describe("mobile homepage", () => {
     await expect(navigation).toBeHidden();
     await page.getByRole("link", { name: "Open navigation" }).click();
     await expect(navigation).toBeVisible();
+    expect(await navigation.boundingBox()).toMatchObject({
+      x: 0,
+      y: 0,
+      width: 390,
+      height: 844,
+    });
+    await expect(page).toHaveURL(/\/$/);
     await expectNoAccessibilityViolations(page);
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+    await expect(
+      page.getByRole("link", { name: "Open navigation" }),
+    ).toBeFocused();
   });
 
   test("with a preorder FAQ expanded", async ({ page }) => {
     const name = "How far in advance do I need to order?";
     const faq = page.getByRole("region", { name: "Preorder questions" });
     const summary = faq.locator("summary").filter({ hasText: name });
-    const answer = faq.getByText("Most bakes need at least one day's notice");
+    const answer = faq.getByText(
+      "You can request pickup Monday through Saturday.",
+    );
 
     // Chromium exposes native summary controls as disclosure triangles.
     const cdp = await page.context().newCDPSession(page);

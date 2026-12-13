@@ -174,25 +174,7 @@
   border-block-end: 1px solid var(--color-border);
 }
 
-.preorder-pickup-summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  font: 600 var(--text-body)/1.25 var(--font-nav);
-  text-transform: uppercase;
-}
-.preorder-pickup-summary strong {
-  padding-inline-start: var(--space-12);
-  border-inline-start: 1px solid var(--color-border);
-  color: var(--color-text);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .preorder-pickup-summary[data-selection=""] {
-  font-family: var(--font-body);
-  text-transform: none;
-  font-size: var(--text-small);
   color: var(--color-muted);
   font-weight: 400;
 }
@@ -571,6 +553,7 @@
 .preorder-dialog-header h2 {
   font: 600 var(--text-section)/1.2 var(--font-heading);
 }
+.preorder-pickup-summary,
 [data-saved-pickup] {
   display: flex;
   align-items: baseline;
@@ -578,11 +561,11 @@
   flex-wrap: wrap;
   font: 600 var(--text-small)/1.25 var(--font-body);
 }
-[data-saved-pickup] :is(span, strong) {
+:is(.preorder-pickup-summary, [data-saved-pickup]) :is(span, strong) {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-[data-saved-pickup] strong {
+:is(.preorder-pickup-summary, [data-saved-pickup]) strong {
   font-weight: 700;
   white-space: nowrap;
 }

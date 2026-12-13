@@ -269,6 +269,7 @@ section {
   justify-self: center;
   inline-size: min(100%, 20rem);
   block-size: auto;
+  mask-image: linear-gradient(#000 86%, transparent);
 }
 
 @media (width < 48rem) {
@@ -297,7 +298,5 @@ section {
 
   .about-portrait {
     justify-self: end;
-    background: radial-gradient(ellipse, var(--color-surface), transparent 70%);
-    mask-image: linear-gradient(#000 92%, transparent);
   }
 }

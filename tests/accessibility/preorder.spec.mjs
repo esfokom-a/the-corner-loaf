@@ -130,6 +130,15 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await page.getByRole("button", { name: "Cancel changes" }).click();
   await page.reload();
   await expect(page.locator(".preorder-saved li")).toHaveCount(2);
+  const details = page.locator(".saved-contact");
+  await expect(details.locator("dl")).toBeHidden();
+  await details.locator("summary").click();
+  await expect(details.locator("dd")).toHaveText([
+    "Ama Mensah",
+    "+233241234567",
+  ]);
+  await details.locator("summary").press("Enter");
+  await expect(details.locator("dl")).toBeHidden();
 });
 
 test("offers future opening days independently of the cart", async ({

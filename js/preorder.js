@@ -137,6 +137,10 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       basket.catalog,
     );
     renderOrderTotals(savedCard.querySelector(".order-totals"), saved.items);
+    savedCard.querySelector("[data-saved-customer]").textContent =
+      saved.customer;
+    savedCard.querySelector("[data-saved-contact]").textContent = saved.contact;
+    savedCard.querySelector(".saved-contact").open = false;
     savedCard.hidden = false;
     clearPreorderDraft();
   }

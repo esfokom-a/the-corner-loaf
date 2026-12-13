@@ -18,7 +18,7 @@
     <link href="css/header-footer.css?v=compact-pill" rel="stylesheet" />
     <link href="css/bakes.css?v=bake-cutouts" rel="stylesheet" />
     <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
-    <link href="css/preorder-contact.css?v=saved-icons" rel="stylesheet" />
+    <link href="css/preorder-contact.css?v=saved-contact" rel="stylesheet" />
     <link href="css/preorder-picker.css?v=order-summary" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -565,6 +565,27 @@
                 <dd data-order-total></dd>
               </div>
             </dl>
+            <details class="saved-contact">
+              <summary>
+                Contact details<svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <dl>
+                <div>
+                  <dt>Name</dt>
+                  <dd data-saved-customer></dd>
+                </div>
+                <div>
+                  <dt>Phone</dt>
+                  <dd data-saved-contact></dd>
+                </div>
+              </dl>
+            </details>
           </section>
           <form id="preorder-form" hidden>
             <div class="preorder-workspace">

@@ -60,18 +60,20 @@ export function setupPreorder(form) {
   const updatePickup = setupPreorderOptions(form);
   let saved = loadSavedPreorder(basket.catalog);
 
-  const badge = document.querySelector(".nav-order-count");
+  const badges = document.querySelectorAll(".nav-order-count");
   function updateNavCount(order) {
     const count =
       order?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
-    badge.hidden = !count;
-    badge.textContent = count;
-    badge.parentElement.setAttribute(
-      "aria-label",
-      count
-        ? `Preorder, ${count} saved ${count === 1 ? "item" : "items"}`
-        : "Preorder",
-    );
+    for (const badge of badges) {
+      badge.hidden = !count;
+      badge.textContent = count;
+      badge.parentElement.setAttribute(
+        "aria-label",
+        count
+          ? `Preorder, ${count} saved ${count === 1 ? "item" : "items"}`
+          : "Preorder",
+      );
+    }
   }
   updateNavCount(saved);
 

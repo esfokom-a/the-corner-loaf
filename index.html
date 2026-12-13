@@ -15,7 +15,7 @@
       rel="stylesheet"
     />
     <link href="css/styles.css?v=inter-body-font" rel="stylesheet" />
-    <link href="css/header-footer.css?v=nav-preorder" rel="stylesheet" />
+    <link href="css/header-footer.css?v=mobile-preorder" rel="stylesheet" />
     <link href="css/bakes.css?v=bake-cutouts" rel="stylesheet" />
     <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
     <link href="css/preorder-contact.css?v=pickup-summary" rel="stylesheet" />
@@ -29,17 +29,22 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="site-wordmark" href="#top">The Corner Loaf</a>
-        <!-- The open and close links carry the accessible names for their decorative icons. -->
-        <a
-          class="menu-toggle"
-          href="#navigation"
-          aria-label="Open navigation"
-          aria-controls="navigation"
-        >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </a>
+        <div class="mobile-nav-actions">
+          <a class="nav-link nav-preorder" href="#preorder"
+            >Preorder <span class="nav-order-count" hidden></span
+          ></a>
+          <!-- The open and close links carry the accessible names for their decorative icons. -->
+          <a
+            class="menu-toggle"
+            href="#navigation"
+            aria-label="Open navigation"
+            aria-controls="navigation"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </a>
+        </div>
         <nav
           id="navigation"
           class="site-menu"
@@ -60,7 +65,7 @@
             <li><a class="nav-link" href="#faq">Preorder FAQs</a></li>
             <li><a class="nav-link" href="#about">About Marcus</a></li>
             <li><a class="nav-link" href="#contact">Contact</a></li>
-            <li>
+            <li class="desktop-nav-preorder">
               <a class="nav-link nav-preorder" href="#preorder"
                 >Preorder <span class="nav-order-count" hidden></span
               ></a>

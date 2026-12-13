@@ -44,9 +44,23 @@ menu.addEventListener("click", (event) => {
   if (link === closeMenu) {
     event.preventDefault();
     hideMenu(true);
-  } else if (link) {
-    hideMenu(false);
+    return;
   }
+
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+    return;
+  const section = document.getElementById(link.hash.slice(1));
+  if (!section) return;
+
+  event.preventDefault();
+  hideMenu(false);
+  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  section.focus({ preventScroll: true });
+  section.scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
 });
 menu.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && menu.classList.contains("is-open")) {

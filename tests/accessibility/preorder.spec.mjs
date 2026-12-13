@@ -141,6 +141,50 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await expect(details.locator("dl")).toBeHidden();
 });
 
+test("updates only saved contact details without reopening checkout", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.clock.setFixedTime(monday);
+  await page.goto("/");
+  await addBake(page, "Sourdough Loaf");
+  await choosePickup(page, "2026-12-09");
+  await fillContact(page);
+  const dialog = await reviewOrder(page);
+  await dialog.getByRole("button", { name: "Save preorder" }).click();
+  await expect(dialog).toBeHidden();
+  const stored = () =>
+    page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), savedKey);
+  const before = await stored();
+  const details = page.locator(".saved-contact");
+  await details.locator("summary").click();
+  const pencil = details.getByRole("button", { name: "Edit contact details" });
+  await pencil.click();
+  await details.getByLabel("Name").fill("New Name");
+  await details.getByText("Cancel").click();
+  await expect(pencil).toBeFocused();
+  await pencil.click();
+  await expect(details.getByLabel("Name")).toHaveValue("Ama Mensah");
+  await details.getByLabel("Name").fill("Ama Doe");
+  await details.getByLabel("Phone").fill("123");
+  const save = details.getByRole("button", { name: "Save changes" });
+  await save.click();
+  await expect(details.getByLabel("Phone")).toBeFocused();
+  expect(await stored()).toEqual(before);
+  await details.getByLabel("Phone").fill("020 123 4567");
+  await save.click();
+  await expect(pencil).toBeFocused();
+  await expect(dialog).toBeHidden();
+  expect(await stored()).toEqual({
+    ...before,
+    customer: "Ama Doe",
+    contact: "+233201234567",
+  });
+  await page.reload();
+  await details.locator("summary").click();
+  await expect(details.locator("dd")).toHaveText(["Ama Doe", "+233201234567"]);
+});
+
 test("offers future opening days independently of the cart", async ({
   page,
 }) => {

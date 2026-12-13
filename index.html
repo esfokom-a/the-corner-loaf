@@ -18,7 +18,7 @@
     <link href="css/header-footer.css?v=compact-pill" rel="stylesheet" />
     <link href="css/bakes.css?v=bake-cutouts" rel="stylesheet" />
     <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
-    <link href="css/preorder-contact.css?v=saved-contact" rel="stylesheet" />
+    <link href="css/preorder-contact.css?v=contact-editor" rel="stylesheet" />
     <link href="css/preorder-picker.css?v=order-summary" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -575,16 +575,74 @@
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </summary>
-              <dl>
-                <div>
-                  <dt>Name</dt>
-                  <dd data-saved-customer></dd>
+              <div class="saved-contact-row">
+                <dl>
+                  <div>
+                    <dt>Name</dt>
+                    <dd data-saved-customer></dd>
+                  </div>
+                  <div>
+                    <dt>Phone</dt>
+                    <dd data-saved-contact></dd>
+                  </div>
+                </dl>
+                <button
+                  class="order-icon-button"
+                  type="button"
+                  data-edit-contact
+                  aria-label="Edit contact details"
+                  title="Edit contact details"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="m14 6 4 4M4 20l1-5L16 4a2.8 2.8 0 0 1 4 4L9 19l-5 1Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <form
+                class="contact-editor preorder-details"
+                aria-label="Edit contact details"
+                novalidate
+                hidden
+              >
+                <div class="preorder-field">
+                  <label class="preorder-label" for="saved-name">Name</label>
+                  <input
+                    id="saved-name"
+                    name="customer"
+                    autocomplete="name"
+                    maxlength="80"
+                    required
+                  />
                 </div>
-                <div>
-                  <dt>Phone</dt>
-                  <dd data-saved-contact></dd>
+                <div class="preorder-field">
+                  <label class="preorder-label" for="saved-phone">Phone</label>
+                  <input
+                    id="saved-phone"
+                    name="contact"
+                    type="tel"
+                    autocomplete="tel"
+                    maxlength="28"
+                    required
+                  />
                 </div>
-              </dl>
+                <p role="alert" hidden></p>
+                <div class="preorder-actions">
+                  <button
+                    type="button"
+                    class="preorder-back compact-pill pill-link preorder-cancel-edit"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    class="preorder-action compact-pill pill-link"
+                  >
+                    Save changes
+                  </button>
+                </div>
+              </form>
             </details>
           </section>
           <form id="preorder-form" hidden>

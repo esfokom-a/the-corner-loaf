@@ -7,6 +7,7 @@ import {
 import { setupPreorderOptions } from "./preorder-options.js";
 import {
   readContact,
+  getContactIssue,
   getPickupIssue,
   getValidationIssue,
   setupPreorderFieldErrors,
@@ -125,6 +126,66 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     saveDraft();
   }
 
+  const details = savedCard.querySelector(".saved-contact");
+  const contactRow = details.querySelector(".saved-contact-row");
+  const contactEdit = contactRow.querySelector("[data-edit-contact]");
+  const editor = details.querySelector("form");
+  const storageError = editor.querySelector('[role="alert"]');
+
+  function renderContact() {
+    contactRow.querySelector("[data-saved-customer]").textContent =
+      saved.customer;
+    contactRow.querySelector("[data-saved-contact]").textContent =
+      saved.contact;
+  }
+  function closeEditor() {
+    fieldErrors.clear();
+    storageError.hidden = true;
+    editor.hidden = true;
+    contactRow.hidden = false;
+    editor.reset();
+    if (details.open) contactEdit.focus();
+  }
+  details.addEventListener("toggle", () => {
+    if (!details.open && !editor.hidden) closeEditor();
+  });
+  contactEdit.addEventListener("click", () => {
+    editor.elements.customer.value = saved.customer;
+    editor.elements.contact.value = saved.contact;
+    contactRow.hidden = true;
+    editor.hidden = false;
+    editor.elements.customer.focus();
+  });
+  editor
+    .querySelector(".preorder-cancel-edit")
+    .addEventListener("click", closeEditor);
+  editor.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeEditor();
+  });
+  editor.addEventListener("input", ({ target }) =>
+    fieldErrors.clearIfMatching(target.name),
+  );
+  editor.addEventListener("submit", (event) => {
+    event.preventDefault();
+    storageError.hidden = true;
+    const contact = readContact(editor);
+    const issue = getContactIssue(editor, contact);
+    if (issue) {
+      fieldErrors.show(...issue);
+      return;
+    }
+    const updated = { ...saved, ...contact };
+    if (!savePreorder(updated)) {
+      storageError.textContent =
+        "Couldn’t save contact details. Please try again.";
+      storageError.hidden = false;
+      return;
+    }
+    saved = updated;
+    renderContact();
+    closeEditor();
+  });
+
   function showSavedState() {
     form.hidden = true;
     renderOrderPickup(savedCard.querySelector("[data-saved-pickup]"), saved);
@@ -134,15 +195,14 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       basket.catalog,
     );
     renderOrderTotals(savedCard.querySelector(".order-totals"), saved.items);
-    savedCard.querySelector("[data-saved-customer]").textContent =
-      saved.customer;
-    savedCard.querySelector("[data-saved-contact]").textContent = saved.contact;
-    savedCard.querySelector(".saved-contact").open = false;
+    renderContact();
+    details.open = false;
     savedCard.hidden = false;
     clearPreorderDraft();
   }
 
   function startEditing() {
+    if (!editor.hidden) closeEditor();
     restore(saved);
     fieldErrors.clear();
     savedCard.hidden = true;
@@ -231,6 +291,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
         "We couldn’t remove the saved preorder. Try again.";
       return;
     }
+    if (!editor.hidden) closeEditor();
     saved = null;
     removal.close();
     form.reset();

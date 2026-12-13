@@ -576,11 +576,14 @@
   align-items: baseline;
   gap: var(--space-4) var(--space-12);
   flex-wrap: wrap;
-  font-weight: 600;
+  font: 600 var(--text-small)/1.25 var(--font-body);
+}
+[data-saved-pickup] :is(span, strong) {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 [data-saved-pickup] strong {
-  font-size: var(--text-item);
-  color: var(--color-accent);
+  font-weight: 700;
   white-space: nowrap;
 }
 [data-saved-pickup] small {

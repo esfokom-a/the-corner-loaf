@@ -152,6 +152,7 @@ test("updates only saved contact details without reopening checkout", async ({
   const overlayPreorder = page
     .getByRole("navigation")
     .getByRole("link", { name: "Preorder, 1 saved item" });
+  await expect(overlayPreorder).toHaveCSS("justify-content", "space-between");
   await expect(overlayPreorder.locator(".nav-order-count")).toHaveText("1");
   await overlayPreorder.click();
   await expect(mobilePreorder).toBeVisible();

@@ -114,7 +114,7 @@
     display: grid;
     align-content: center;
   }
-  .site-menu .nav-preorder {
+  .site-menu .nav-link.nav-preorder {
     justify-content: space-between;
   }
   .site-menu .nav-link {

@@ -158,7 +158,17 @@
 .preorder-checkout .preorder-feedback:not(:empty) {
   margin: 0 0 var(--space-12);
 }
-.preorder-details h3 {
+.preorder-workspace .preorder-label {
+  margin-block-end: var(--space-12);
+}
+
+.preorder-workspace .preorder-field + .preorder-field {
+  border-block-start: 1px solid var(--color-border);
+  padding-block-start: var(--space-12);
+}
+
+.preorder-details h3,
+.preorder-workspace .preorder-label {
   font: 600 var(--text-section) / var(--leading-heading) var(--font-heading);
 }
 

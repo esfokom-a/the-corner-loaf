@@ -111,6 +111,7 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   await expect(dialog).toContainText("+233241234567");
   await dialog.getByRole("button", { name: "Save preorder" }).click();
   await expect(dialog).toHaveAccessibleName("Preorder saved");
+  await expect(dialog.locator(".preorder-review-feedback")).toBeEmpty();
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(
     page.getByRole("button", { name: "View saved preorder" }),

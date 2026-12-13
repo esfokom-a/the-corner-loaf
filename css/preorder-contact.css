@@ -407,12 +407,6 @@
   font-size: var(--text-small);
 }
 
-.preorder-feedback[data-kind="success"] {
-  border-color: var(--color-open);
-  background: var(--color-sage);
-  color: var(--color-visit-background);
-}
-
 .preorder-feedback[data-kind="error"] {
   border-color: var(--color-closed);
   color: var(--color-closed);

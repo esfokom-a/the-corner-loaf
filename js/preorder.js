@@ -177,10 +177,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
       ? "Done"
       : "Save preorder";
     remove.hidden = !isSaved;
-    setReviewFeedback(
-      isSaved ? "Demo preorder saved in this tab." : "",
-      isSaved ? "success" : "",
-    );
+    setReviewFeedback("");
     if (!dialog.open) dialog.showModal();
     heading.focus();
   }

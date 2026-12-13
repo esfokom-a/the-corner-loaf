@@ -20,7 +20,7 @@ export function renderOrderTotals(summary, items) {
     formatPreorderPrice(total);
 }
 
-export function renderOrderItems(list, items) {
+export function renderOrderItems(list, items, catalog) {
   list.replaceChildren(
     ...items.map(({ bake, quantity, unitPrice }) => {
       const row = document.createElement("li");
@@ -31,7 +31,9 @@ export function renderOrderItems(list, items) {
       name.textContent = bake;
       count.textContent = `× ${quantity}`;
       price.textContent = formatPreorderPrice(quantity * unitPrice);
-      row.append(name, count, price);
+      const image = catalog.get(bake).row.querySelector("img").cloneNode();
+      image.sizes = "44px";
+      row.append(image, name, count, price);
       return row;
     }),
   );

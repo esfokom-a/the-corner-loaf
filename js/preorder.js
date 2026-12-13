@@ -1,4 +1,8 @@
-import { formatPickupDate, formatPickupTime } from "./pickup-dates.js";
+import {
+  formatCompactDate,
+  formatPickupDate,
+  formatPickupTime,
+} from "./pickup-dates.js";
 import {
   renderOrderItems,
   renderOrderTotals,
@@ -129,6 +133,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     renderOrderItems(
       savedCard.querySelector(".preorder-review-items"),
       saved.items,
+      basket.catalog,
     );
     renderOrderTotals(savedCard.querySelector(".order-totals"), saved.items);
     savedCard.hidden = false;
@@ -154,17 +159,23 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     view = mode;
     const isSaved = mode === "saved";
     heading.textContent = isSaved ? "Preorder saved" : "Review your preorder";
-    renderOrderItems(reviewItems, order.items);
+    renderOrderItems(reviewItems, order.items, basket.catalog);
     renderOrderTotals(
       dialog.querySelector(".preorder-review-totals"),
       order.items,
     );
-    dialog.querySelector("[data-review-pickup]").textContent =
-      formatOrderPickup(order);
+    dialog.querySelector("[data-review-pickup]").textContent = isSaved
+      ? formatOrderPickup(order)
+      : formatCompactDate(order.pickup) +
+        " · " +
+        formatPickupTime(order.pickupTime);
     dialog.querySelector("[data-review-customer]").textContent = order.customer;
     dialog.querySelector("[data-review-contact]").textContent = order.contact;
-    edit.textContent = isSaved ? "Edit preorder" : "Back to preorder";
-    confirm.textContent = isSaved ? "Done" : "Save preorder";
+    edit.hidden = !isSaved;
+    edit.textContent = "Edit preorder";
+    confirm.querySelector("span").textContent = isSaved
+      ? "Done"
+      : "Save preorder";
     remove.hidden = !isSaved;
     setReviewFeedback(
       isSaved ? "Demo preorder saved in this tab." : "",
@@ -242,7 +253,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     view = "remove";
     heading.textContent = "Remove saved preorder?";
     edit.textContent = "Keep preorder";
-    confirm.textContent = "Remove preorder";
+    confirm.querySelector("span").textContent = "Remove preorder";
     remove.hidden = true;
     setReviewFeedback("");
     heading.focus();

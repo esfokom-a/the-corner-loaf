@@ -15,16 +15,10 @@
       rel="stylesheet"
     />
     <link href="css/styles.css?v=inter-body-font" rel="stylesheet" />
-    <link
-      href="css/header-footer.css?v=footer-link-hierarchy"
-      rel="stylesheet"
-    />
+    <link href="css/header-footer.css?v=compact-pill" rel="stylesheet" />
     <link href="css/bakes.css?v=bake-cutouts" rel="stylesheet" />
     <link href="css/visit.css?v=sunday-closed-sign" rel="stylesheet" />
-    <link
-      href="css/preorder-contact.css?v=quiet-preorder-form"
-      rel="stylesheet"
-    />
+    <link href="css/preorder-contact.css?v=compact-review" rel="stylesheet" />
     <link href="css/preorder-picker.css?v=bake-list" rel="stylesheet" />
     <script type="module" src="js/script.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -653,8 +647,18 @@
                   >
                     Cancel changes
                   </button>
-                  <button class="preorder-action pill-link" type="submit">
-                    Review preorder
+                  <button
+                    class="preorder-action compact-pill pill-link"
+                    type="submit"
+                  >
+                    Review preorder<svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="12" />
+                      <path d="m8 16 8-8m-6 0h6v6" />
+                    </svg>
                   </button>
                 </div>
               </section>
@@ -968,14 +972,18 @@
           Remove saved preorder
         </button>
         <button class="preorder-back pill-link" type="button" data-review-edit>
-          Back to preorder
+          Edit preorder
         </button>
         <button
-          class="preorder-action pill-link"
+          class="preorder-action compact-pill pill-link"
           type="button"
           data-review-confirm
         >
-          Save preorder
+          <span>Save preorder</span
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" />
+            <path d="m8 16 8-8m-6 0h6v6" />
+          </svg>
         </button>
       </div>
     </dialog>
@@ -1059,7 +1067,7 @@
           </address>
 
           <a
-            class="footer-directions-link footer-pill pill-link"
+            class="footer-directions-link compact-pill pill-link"
             href="https://www.google.com/maps/search/?api=1&amp;query=17%20Boundary%20Road%2C%20East%20Legon%2C%20Accra"
           >
             Get directions
@@ -1073,7 +1081,7 @@
 
       <div class="container footer-bottom">
         <p>&copy; 2026 The Corner Loaf · Handmade in Accra.</p>
-        <a class="footer-pill pill-link" href="#top">
+        <a class="compact-pill pill-link" href="#top">
           Back to top
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="12" />

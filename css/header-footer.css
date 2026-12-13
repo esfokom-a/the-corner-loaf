@@ -323,7 +323,9 @@
   margin-block-start: var(--space-8);
 }
 
-.footer-pill {
+.pill-link.compact-pill {
+  font-family: var(--font-nav);
+  line-height: var(--leading-body);
   min-block-size: 1.75rem;
   padding: 0.125rem var(--space-8);
   font-size: 0.75rem;
@@ -331,7 +333,7 @@
   text-transform: uppercase;
 }
 
-.footer-pill:hover {
+.pill-link.compact-pill:hover {
   --pill-background: var(--color-surface);
 
   color: var(--color-text);

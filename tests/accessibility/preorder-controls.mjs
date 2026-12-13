@@ -3,7 +3,7 @@ export function pickupCalendar(scope) {
 }
 
 export function pickupTime(scope) {
-  return scope.getByRole("combobox", { name: "Time", exact: true });
+  return scope.getByRole("group", { name: "Time", exact: true });
 }
 
 export async function addBake(scope, ...names) {
@@ -23,7 +23,7 @@ export async function openPickup(scope) {
 export async function selectPickup(scope, date, time) {
   if (!(await pickupCalendar(scope).isVisible())) await openPickup(scope);
   await pickupCalendar(scope).locator(`button[value="${date}"]`).click();
-  await pickupTime(scope).selectOption(time);
+  await pickupTime(scope).locator(`button[value="${time}"]`).click();
 }
 
 export async function choosePickup(scope, date, time = "09:00") {

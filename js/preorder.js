@@ -21,10 +21,6 @@ import {
   savePreorderDraft,
 } from "./preorder-storage.js";
 
-function submitDemoOrder() {
-  return new Promise((resolve) => setTimeout(resolve, 350));
-}
-
 function renderOrderPickup(container, order) {
   const date = document.createElement("span");
   date.textContent = formatCompactDate(order.pickup);
@@ -39,7 +35,7 @@ function renderOrderPickup(container, order) {
   container.replaceChildren(date, " ", time, " ", zone);
 }
 
-export function setupPreorder(form, submitOrder = submitDemoOrder) {
+export function setupPreorder(form) {
   const fields = form.elements;
   const catalogTrigger = form.querySelector("[data-open-bakes]");
   const catalogDialog = form.querySelector("#preorder-bake-dialog");
@@ -48,17 +44,13 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   const cancel = form.querySelector(".preorder-cancel-edit");
   const savedCard = document.querySelector(".preorder-saved");
   const edit = savedCard.querySelector("[data-saved-edit]");
-  const dialog = document.querySelector("#preorder-review");
-  const heading = dialog.querySelector("h2");
-  const close = dialog.querySelector(".preorder-dialog-close");
-  const removal = document.querySelector("#preorder-remove");
   const remove = savedCard.querySelector("[data-saved-remove]");
-  const confirm = dialog.querySelector("[data-review-confirm]");
-  const reviewItems = dialog.querySelector(".preorder-review-items");
-  const reviewFeedback = dialog.querySelector(".preorder-review-feedback");
+  const removal = document.querySelector("#preorder-remove");
+  const confirm = form.querySelector('[type="submit"]');
+  const saveLabel = confirm.querySelector("[data-save-label]");
+  const saveFeedback = form.querySelector("[data-save-feedback]");
   const fieldErrors = setupPreorderFieldErrors();
   let originalPickup;
-  let pending = false;
 
   const basket = setupPreorderBasket(form, () => {
     fieldErrors.clear();
@@ -208,34 +200,15 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     savedCard.hidden = true;
     form.hidden = false;
     cancel.hidden = false;
+    saveLabel.textContent = "Save changes";
+    setSaveFeedback("");
     catalogTrigger.focus();
     saveDraft();
   }
 
-  function setReviewFeedback(message, kind = "") {
-    reviewFeedback.dataset.kind = kind;
-    reviewFeedback.textContent = message;
-  }
-
-  function showSummary(order) {
-    renderOrderItems(reviewItems, order.items, basket.catalog);
-    renderOrderTotals(
-      dialog.querySelector(".preorder-review-totals"),
-      order.items,
-    );
-    renderOrderPickup(dialog.querySelector("[data-review-pickup]"), order);
-    dialog.querySelector("[data-review-customer]").textContent = order.customer;
-    dialog.querySelector("[data-review-contact]").textContent = order.contact;
-    setReviewFeedback("");
-    if (!dialog.open) dialog.showModal();
-    heading.focus();
-  }
-
-  function setPending(value) {
-    pending = value;
-    close.disabled = value;
-
-    confirm.disabled = value;
+  function setSaveFeedback(message, kind = "") {
+    saveFeedback.dataset.kind = kind;
+    saveFeedback.textContent = message;
   }
 
   const draft = loadPreorderDraft(basket.catalog);
@@ -244,6 +217,7 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
   } else {
     if (draft) restore(draft);
     cancel.hidden = !saved;
+    saveLabel.textContent = saved ? "Save changes" : "Save preorder";
     form.hidden = false;
   }
   form.noValidate = true;
@@ -300,16 +274,10 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
     savedCard.hidden = true;
     form.hidden = false;
     cancel.hidden = true;
+    saveLabel.textContent = "Save preorder";
+    setSaveFeedback("");
     catalogTrigger.focus();
   });
-  close.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("cancel", (event) => {
-    if (pending) event.preventDefault();
-  });
-  dialog.addEventListener("close", () => {
-    if (form.hidden) edit.focus();
-  });
-
   document.querySelector("#bakes").addEventListener("click", (event) => {
     const link = event.target.closest(".card-preorder");
     if (
@@ -338,50 +306,24 @@ export function setupPreorder(form, submitOrder = submitDemoOrder) {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (pending || catalogDialog.open || pickupDialog.open) return;
-    const { order, issue } = checkOrder();
+    if (catalogDialog.open || pickupDialog.open) return;
     fieldErrors.clear();
-    if (issue) showIssue(issue);
-    else showSummary(order);
-  });
-
-  confirm.addEventListener("click", async () => {
-    if (pending) return;
+    setSaveFeedback("");
     const { order, issue } = checkOrder();
     if (issue) {
-      dialog.close();
       showIssue(issue);
       return;
     }
 
-    setPending(true);
-    setReviewFeedback("Saving your preorder…", "pending");
-    try {
-      await submitOrder(order);
-      const latest = checkOrder();
-      if (latest.issue) {
-        dialog.close();
-        showIssue(latest.issue);
-        return;
-      }
-      if (!savePreorder(order)) {
-        setReviewFeedback(
-          "We couldn’t save your preorder on this device. Your details are still here. Try again.",
-          "error",
-        );
-        return;
-      }
-      saved = order;
-      showSavedState();
-      dialog.close();
-    } catch {
-      setReviewFeedback(
-        "We couldn’t prepare your preorder. Your details are still here. Try again.",
+    if (!savePreorder(order)) {
+      setSaveFeedback(
+        "We couldn’t save your preorder on this device. Your details are still here. Try again.",
         "error",
       );
-    } finally {
-      setPending(false);
-      if (dialog.open) confirm.focus();
+      return;
     }
+    saved = order;
+    showSavedState();
+    edit.focus();
   });
 }

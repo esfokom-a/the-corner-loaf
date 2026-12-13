@@ -14,8 +14,14 @@ export function setupPreorderOptions(form) {
   const calendar = form.querySelector("#pickup-calendar");
   const updateCalendar = setupPickupCalendar(form, hours);
   const pickupSummary = form.querySelector(".preorder-pickup-summary");
-  const pickupLabel = form.querySelector("[data-open-pickup] span");
-  const placeholder = pickupTime.options[0];
+  const trigger = form.querySelector("[data-open-pickup]");
+  const chips = form.querySelector("#pickup-time");
+  chips.addEventListener("click", (event) => {
+    const chip = event.target.closest("button");
+    if (!chip) return;
+    pickupTime.value = chip.value;
+    pickupTime.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   let displayedTimes = "";
   let refreshTimer;
 
@@ -28,16 +34,26 @@ export function setupPreorderOptions(form) {
     const times = getPickupTimes(pickup.value, hours, now);
     const timeKey = times.join();
     if (timeKey !== displayedTimes) {
-      pickupTime.replaceChildren(
-        placeholder,
-        ...times.map((time) => new Option(formatPickupTime(time), time)),
+      const focused = chips.contains(document.activeElement);
+      chips.replaceChildren(
+        ...times.map((time) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.value = time;
+          chip.textContent = formatPickupTime(time);
+          return chip;
+        }),
       );
+      if (focused) (chips.firstElementChild ?? calendar).focus();
       displayedTimes = timeKey;
     }
-    if (!times.length && document.activeElement === pickupTime)
-      calendar.focus();
-    pickupTime.disabled = !times.length;
+    chips.hidden = !times.length;
     pickupTime.value = times.includes(preferredTime) ? preferredTime : "";
+    for (const chip of chips.children)
+      chip.setAttribute(
+        "aria-pressed",
+        String(chip.value === pickupTime.value),
+      );
 
     const selected = pickupTime.value;
     const key = selected ? pickup.value + "T" + selected : "";
@@ -50,11 +66,13 @@ export function setupPreorderOptions(form) {
         const time = document.createElement("strong");
         time.textContent = formatPickupTime(selected);
         pickupSummary.append(date, " ", time);
+      } else {
+        pickupSummary.textContent = "Choose a pickup date and time";
       }
     }
     const triggerLabel = selected ? "Change pickup" : "Choose pickup";
-    if (pickupLabel.textContent.trim() !== triggerLabel)
-      pickupLabel.textContent = triggerLabel;
+    trigger.setAttribute("aria-label", triggerLabel);
+    trigger.title = triggerLabel;
 
     return { times };
   }

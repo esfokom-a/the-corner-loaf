@@ -49,12 +49,7 @@ async function fillContact(page, customer = "Ama Mensah") {
   await page.getByLabel("Phone number").fill("024 123 4567");
 }
 
-async function reviewOrder(page) {
-  await page.getByRole("button", { name: "Review preorder" }).click();
-  return page.getByRole("dialog");
-}
-
-test("builds a compact cart and reviews one preorder", async ({ page }) => {
+test("builds a compact cart and saves one preorder", async ({ page }) => {
   await page.clock.setFixedTime(monday);
   await page.goto("/");
   await expect(page.locator("#preorder")).toHaveCSS(
@@ -62,7 +57,7 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
     "rgb(255, 255, 255)",
   );
   await expect(page.getByLabel("Your name")).toBeVisible();
-  await page.getByRole("button", { name: "Review preorder" }).click();
+  await page.getByRole("button", { name: "Save preorder" }).click();
   await expect(page.locator(".field-error")).toHaveText(
     "Add at least one bake to continue.",
   );
@@ -99,18 +94,8 @@ test("builds a compact cart and reviews one preorder", async ({ page }) => {
   );
 
   await fillContact(page);
-  const dialog = await reviewOrder(page);
-  await expect(dialog).toHaveAccessibleName("Review your preorder");
-  await expect(dialog.locator(".preorder-review-items img")).toHaveCount(2);
-  await expect(dialog.locator(".order-item-name")).toHaveText([
-    "Sourdough Loaf",
-    "Whole Wheat Loaf",
-  ]);
-  await expect(dialog.locator("[data-order-total]")).toHaveText("GH₵ 154.00");
-  await expect(dialog).toContainText(/9 Dec.*10\s*am/i);
-  await expect(dialog).toContainText("+233241234567");
-  await dialog.getByRole("button", { name: "Save preorder" }).click();
-  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Save preorder" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("[data-saved-edit]")).toBeFocused();
   await expect(
     page.getByRole("button", { name: "View saved preorder" }),
@@ -150,9 +135,8 @@ test("updates only saved contact details without reopening checkout", async ({
   await addBake(page, "Sourdough Loaf");
   await choosePickup(page, "2026-12-09");
   await fillContact(page);
-  const dialog = await reviewOrder(page);
-  await dialog.getByRole("button", { name: "Save preorder" }).click();
-  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Save preorder" }).click();
+  await expect(page.locator(".preorder-saved")).toBeVisible();
   const stored = () =>
     page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), savedKey);
   const before = await stored();
@@ -174,7 +158,7 @@ test("updates only saved contact details without reopening checkout", async ({
   await details.getByLabel("Phone").fill("020 123 4567");
   await save.click();
   await expect(pencil).toBeFocused();
-  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await stored()).toEqual({
     ...before,
     customer: "Ama Doe",
@@ -226,24 +210,24 @@ test("refreshes elapsed times and disables today after the last slot", async ({
   await page.goto("/");
   await selectPickup(page, "2026-12-11", "15:00");
   const time = pickupTime(page);
-  await expect(time.locator("option")).toHaveText(["Select", "3 pm", "4 pm"]);
-  await time.focus();
+  await expect(time.locator("button")).toHaveText(["3 pm", "4 pm"]);
+  await time.getByRole("button", { name: "3 pm" }).focus();
   const date = pickupCalendar(page).locator('button[value="2026-12-11"]');
   await page.clock.fastForward(120_000);
   await expect(date).toBeEnabled();
-  await expect(time).toBeFocused();
-  await expect(time).toHaveValue("");
-  await expect(time.locator("option")).toHaveText(["Select", "4 pm"]);
+  await expect(time.getByRole("button", { name: "4 pm" })).toBeFocused();
+  await expect(time.getByRole("button", { pressed: true })).toHaveCount(0);
+  await expect(time.locator("button")).toHaveText(["4 pm"]);
   await page.clock.fastForward(60 * 60_000);
   await expect(date).toBeDisabled();
-  await expect(time).toBeDisabled();
+  await expect(time).toBeHidden();
   await expect(pickupCalendar(page)).toBeFocused();
   await expect(
     pickupCalendar(page).locator('button[value="2026-12-12"]'),
   ).toBeEnabled();
 });
 
-test("restores an in-progress order and keeps the basket when leaving review", async ({
+test("restores an in-progress order and keeps the basket when leaving pickup", async ({
   page,
 }) => {
   await page.clock.setFixedTime(monday);
@@ -259,10 +243,7 @@ test("restores an in-progress order and keeps the basket when leaving review", a
   await fillContact(page);
   await page.reload();
   await expect(page.getByLabel("Your name")).toHaveValue("Ama Mensah");
-  const dialog = await reviewOrder(page);
-  await expect(dialog.locator("li")).toHaveCount(2);
-  await dialog.getByRole("button", { name: "Close preorder summary" }).click();
-  await expect(dialog).toBeHidden();
+  await expect(page.locator(".preorder-cart-item:visible")).toHaveCount(2);
   await expect(page.getByLabel("Phone number")).toHaveValue("024 123 4567");
 });
 
@@ -281,20 +262,19 @@ test("retains details on a storage error and retries the same preorder", async (
   await page.goto("/");
   await addBake(page, "Sourdough Loaf");
   await choosePickup(page, "2026-12-08");
-  await page.getByRole("button", { name: "Review preorder" }).click();
+  await page.getByRole("button", { name: "Save preorder" }).click();
   await expect(page.locator(".field-error")).toHaveText("Enter your name.");
   await fillContact(page);
-  const dialog = await reviewOrder(page);
-  const save = dialog.getByRole("button", { name: "Save preorder" });
+  const save = page.getByRole("button", { name: "Save preorder" });
   await save.click();
-  await expect(dialog.getByRole("status")).toContainText(
+  await expect(page.locator("[data-save-feedback]")).toContainText(
     "Your details are still here",
   );
   await page.evaluate(() => {
     window.allowPreorderSave = true;
   });
   await save.click();
-  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".preorder-saved")).toBeVisible();
   const stored = await page.evaluate(
     (key) => JSON.parse(sessionStorage.getItem(key)),
@@ -340,8 +320,7 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
   await expect(card.locator("li")).toHaveCount(1);
   await edit.click();
   await addBake(page, "Chin Chin");
-  await reviewOrder(page);
-  await dialog.getByRole("button", { name: "Save preorder" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog).toBeHidden();
   await remove.click();
   await expect(dialog).toHaveAccessibleName(
@@ -401,7 +380,7 @@ test("keeps the basket and pickup controls inside a narrow viewport at 200% text
   expect(await fits()).toBe(true);
 });
 
-test("passes mobile accessibility checks with the pickup agenda and review dialog", async ({
+test("passes mobile accessibility checks with the pickup agenda and checkout", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -423,6 +402,5 @@ test("passes mobile accessibility checks with the pickup agenda and review dialo
     .getByRole("button", { name: "Done", exact: true })
     .click();
   await fillContact(page);
-  await reviewOrder(page);
-  expect((await scan("#preorder-review")).violations).toEqual([]);
+  expect((await scan("#preorder-form")).violations).toEqual([]);
 });

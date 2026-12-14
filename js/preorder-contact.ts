@@ -1,17 +1,22 @@
+import type { Contact } from "./preorder-model";
+import type { setupPreorderFieldErrors } from "./preorder-validation";
+import { input, required } from "./dom";
 import { getContactIssue, readContact } from "./preorder-validation.js";
-export function setupContactEditor(details, fieldErrors, updateContact) {
-  const contactRow = details.querySelector(".saved-contact-row");
-  const contactEdit = contactRow.querySelector("[data-edit-contact]");
-  const editor = details.querySelector("form");
-  const storageError = editor.querySelector('[role="alert"]');
+export function setupContactEditor(
+  details: HTMLDetailsElement,
+  fieldErrors: ReturnType<typeof setupPreorderFieldErrors>,
+  updateContact: (contact: Contact) => boolean,
+) {
+  const contactRow = required(details, ".saved-contact-row");
+  const contactEdit = required(contactRow, "[data-edit-contact]");
+  const editor = required(details, "form", HTMLFormElement);
+  const storageError = required(editor, '[role="alert"]');
 
-  function renderContact(saved) {
-    editor.elements.customer.defaultValue = saved.customer;
-    editor.elements.contact.defaultValue = saved.contact;
-    contactRow.querySelector("[data-saved-customer]").textContent =
-      saved.customer;
-    contactRow.querySelector("[data-saved-contact]").textContent =
-      saved.contact;
+  function renderContact(saved: Contact) {
+    input(editor, "customer").defaultValue = saved.customer;
+    input(editor, "contact").defaultValue = saved.contact;
+    required(contactRow, "[data-saved-customer]").textContent = saved.customer;
+    required(contactRow, "[data-saved-contact]").textContent = saved.contact;
   }
   function closeEditor() {
     if (editor.hidden) return;
@@ -28,16 +33,20 @@ export function setupContactEditor(details, fieldErrors, updateContact) {
   contactEdit.addEventListener("click", () => {
     contactRow.hidden = true;
     editor.hidden = false;
-    editor.elements.customer.focus();
+    input(editor, "customer").focus();
   });
-  editor
-    .querySelector(".preorder-cancel-edit")
-    .addEventListener("click", closeEditor);
+  required(editor, ".preorder-cancel-edit").addEventListener(
+    "click",
+    closeEditor,
+  );
   editor.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeEditor();
   });
-  editor.addEventListener("input", ({ target }) =>
-    fieldErrors.clearIfMatching(target.name),
+  editor.addEventListener(
+    "input",
+    ({ target }) =>
+      target instanceof HTMLInputElement &&
+      fieldErrors.clearIfMatching(target.name),
   );
   editor.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -59,7 +68,7 @@ export function setupContactEditor(details, fieldErrors, updateContact) {
   });
 
   return {
-    render(saved) {
+    render(saved: Contact) {
       renderContact(saved);
       details.open = false;
     },

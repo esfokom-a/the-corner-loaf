@@ -1,3 +1,7 @@
+import type { Hours } from "./bakery-schedule";
+import type { setupPreorderBasket } from "./preorder-basket";
+type Basket = ReturnType<typeof setupPreorderBasket>;
+import { input, required } from "./dom";
 import { setupPickupCalendar } from "./pickup-calendar.js";
 import {
   formatCompactDate,
@@ -7,12 +11,14 @@ import {
   isPickupDate,
 } from "./pickup-dates.js";
 
-function pickupWindow(basket, hours, now) {
+function pickupWindow(basket: Basket, hours: Hours, now: Date) {
   const sharedHours = new Map(hours);
   let earliest = getEarliestPickupDate(hours, now);
   let latest = "9999-12-31";
   for (const { key } of basket.getItems()) {
-    const { days, season } = basket.catalog.get(key);
+    const offer = basket.catalog.get(key);
+    if (!offer) throw new Error("Unknown portion: " + key);
+    const { days, season } = offer;
     for (const day of sharedHours.keys()) {
       if (!days.includes(day)) sharedHours.delete(day);
     }
@@ -33,21 +39,27 @@ function pickupWindow(basket, hours, now) {
   return { earliest, latest, sharedHours };
 }
 
-export function setupPreorderOptions(form, hours, basket) {
-  const { pickup, pickupTime } = form.elements;
-  const calendar = form.querySelector("#pickup-calendar");
+export function setupPreorderOptions(
+  form: HTMLFormElement,
+  hours: Hours,
+  basket: Basket,
+) {
+  const pickup = input(form, "pickup");
+  const pickupTime = input(form, "pickupTime");
+  const calendar = required(form, "#pickup-calendar");
   const updateCalendar = setupPickupCalendar(form);
-  const pickupSummary = form.querySelector(".preorder-pickup-summary");
-  const trigger = form.querySelector("[data-open-pickup]");
-  const chips = form.querySelector("#pickup-time");
+  const pickupSummary = required(form, ".preorder-pickup-summary");
+  const trigger = required(form, "[data-open-pickup]", HTMLButtonElement);
+  const chips = required(form, "#pickup-time");
   chips.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
     const chip = event.target.closest("button");
     if (!chip) return;
     pickupTime.value = chip.value;
     pickupTime.dispatchEvent(new Event("input", { bubbles: true }));
   });
   let displayedTimes = "";
-  let refreshTimer;
+  let refreshTimer: number | undefined;
 
   function update(preferredTime = pickupTime.value) {
     const now = new Date();
@@ -74,12 +86,12 @@ export function setupPreorderOptions(form, hours, basket) {
           return chip;
         }),
       );
-      if (focused) (chips.firstElementChild ?? calendar).focus();
+      if (focused) (chips.querySelector("button") ?? calendar).focus();
       displayedTimes = timeKey;
     }
     chips.hidden = !times.length;
     pickupTime.value = times.includes(preferredTime) ? preferredTime : "";
-    for (const chip of chips.children)
+    for (const chip of chips.querySelectorAll("button"))
       chip.setAttribute(
         "aria-pressed",
         String(chip.value === pickupTime.value),
@@ -109,7 +121,7 @@ export function setupPreorderOptions(form, hours, basket) {
     const triggerLabel = selected ? "Edit pickup" : "Choose pickup";
     trigger.setAttribute("aria-label", triggerLabel);
     trigger.title = triggerLabel;
-    trigger.querySelector(".pickup-edit-label").textContent = triggerLabel;
+    required(trigger, ".pickup-edit-label").textContent = triggerLabel;
 
     return { times, noDates };
   }

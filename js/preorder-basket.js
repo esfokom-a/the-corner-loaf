@@ -1,4 +1,3 @@
-const maxQuantity = 99;
 const priceNumber = new Intl.NumberFormat("en-GH", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -45,6 +44,7 @@ export function setupPreorderBasket(form, onChange) {
   const template = form.querySelector("#bake-option-template");
   const cart = form.querySelector(".preorder-cart-items");
   const cartTemplate = form.querySelector("#cart-bake-template");
+  const maxQuantity = Number(cartTemplate.content.querySelector("input").max);
   const openCatalog = form.querySelector("[data-open-bakes]");
   const totals = form.querySelector(".preorder-order-totals");
   const empty = form.querySelector(".preorder-cart-empty");
@@ -133,6 +133,7 @@ export function setupPreorderBasket(form, onChange) {
     remove.setAttribute("aria-label", `Remove ${name}`);
 
     const bake = {
+      maxQuantity,
       name,
       quantity: 0,
       unitPrice,

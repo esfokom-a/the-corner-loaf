@@ -54,6 +54,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check generated menu for GitHub Pages
+        run: npm run menu:sync -- --check
+
       - name: Install Chromium and browser dependencies
         run: npx playwright install --with-deps chromium
 

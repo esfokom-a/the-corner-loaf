@@ -1,0 +1,19 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { format } from "prettier";
+import { runnerImport } from "vite";
+
+// GitHub Pages currently serves index.html directly from main.
+const {
+  module: { menuItems },
+} = await runnerImport("./js/menu-data.ts");
+const {
+  module: { renderMenu },
+} = await runnerImport("./js/menu-renderer.ts");
+const html = await readFile("index.html", "utf8");
+const updated = await format(renderMenu(html, menuItems), { parser: "html" });
+if (process.argv.includes("--check")) {
+  if (updated !== html.replaceAll("\r\n", "\n"))
+    throw new Error("Run npm run menu:sync to update the published menu.");
+} else {
+  await writeFile("index.html", updated);
+}

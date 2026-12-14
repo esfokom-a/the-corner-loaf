@@ -1,7 +1,9 @@
 {
   "name": "the-corner-loaf",
   "private": true,
+  "type": "module",
   "scripts": {
+    "menu:sync": "node scripts/sync-menu.mjs",
     "prepare": "node .husky/install.mjs",
     "lint": "eslint \"js/**/*.js\"",
     "lint:staged": "lint-staged",

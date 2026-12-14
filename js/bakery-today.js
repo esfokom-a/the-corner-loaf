@@ -23,8 +23,8 @@ export function setupBakeryToday(hours) {
     card,
     days: getBakeDays(card),
   }));
-  // The menu has no rendered weekday until the first refresh.
-  let renderedDay;
+  // A season can change even when a returning tab shows the same weekday.
+  let renderedDate;
   let timer;
 
   function refresh() {
@@ -52,10 +52,13 @@ export function setupBakeryToday(hours) {
     }
 
     const day = clock.date.getUTCDay();
-    if (renderedDay !== day) {
+    const date = clock.date.toISOString().slice(0, 10);
+    if (renderedDate !== date) {
       const today = [];
       const later = [];
       for (const { card, days } of catalog) {
+        const { start, end } = card.dataset;
+        if ((start && date < start) || (end && date > end)) continue;
         (hours.has(day) && days.includes(day) ? today : later).push(card);
       }
       todayList.replaceChildren(...today);
@@ -63,7 +66,7 @@ export function setupBakeryToday(hours) {
       todayList.hidden = today.length === 0;
       empty.hidden = today.length > 0;
       otherBakes.hidden = later.length === 0;
-      renderedDay = day;
+      renderedDate = date;
     }
 
     if (!document.hidden) {

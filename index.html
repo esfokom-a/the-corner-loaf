@@ -170,6 +170,7 @@
             <h2 id="bakes-heading">Weekly bakes</h2>
           </div>
           <ul class="product-list" role="list" id="today-bakes">
+            <!-- menu:start -->
             <li
               class="product"
               id="bake-sourdough"
@@ -202,9 +203,10 @@
                 <p class="product-description">Crusty, soft and chewy.</p>
               </div>
               <div class="product-order">
-                <p class="product-price">
+                <p class="product-price" data-portion="loaf">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">35.00</span>
+                  <span class="product-currency">per loaf</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -219,7 +221,12 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="1 3 5">
+            <li
+              class="product"
+              id="bake-whole-wheat"
+              data-preorder-bake
+              data-bake-days="1 3 5"
+            >
               <img
                 class="product-image"
                 src="assets/whole-wheat-loaf-cutout.webp"
@@ -247,9 +254,10 @@
                 <p class="product-description">Hearty with a nutty flavour.</p>
               </div>
               <div class="product-order">
-                <p class="product-price">
+                <p class="product-price" data-portion="loaf">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">28.00</span>
+                  <span class="product-currency">per loaf</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -264,7 +272,12 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="1 2 3 4 5 6">
+            <li
+              class="product"
+              id="bake-chin-chin"
+              data-preorder-bake
+              data-bake-days="1 2 3 4 5 6"
+            >
               <img
                 class="product-image"
                 src="assets/chin-chin-cutout.webp"
@@ -283,7 +296,7 @@
                 <div
                   class="bake-schedule"
                   role="group"
-                  aria-label="Bake days: Monday through Saturday"
+                  aria-label="Bake days: Monday, Tuesday, Wednesday, Thursday, Friday, and Saturday"
                 >
                   <abbr title="Monday" aria-hidden="true">MON</abbr>
                   <abbr title="Tuesday" aria-hidden="true">TUE</abbr>
@@ -295,7 +308,7 @@
                 <p class="product-description">Crunchy, lightly sweet bites.</p>
               </div>
               <div class="product-order">
-                <p class="product-price">
+                <p class="product-price" data-portion="serving">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">20.00</span>
                 </p>
@@ -312,7 +325,12 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="6">
+            <li
+              class="product"
+              id="bake-butter-croissants"
+              data-preorder-bake
+              data-bake-days="6"
+            >
               <img
                 class="product-image"
                 src="assets/butter-croissants-cutout.webp"
@@ -325,7 +343,6 @@
                 width="640"
                 height="640"
                 decoding="async"
-                loading="lazy"
               />
               <div class="product-copy">
                 <h3>Butter Croissants</h3>
@@ -334,14 +351,14 @@
                   role="group"
                   aria-label="Bake days: Saturday mornings"
                 >
-                  <abbr title="Saturday mornings" aria-hidden="true">SAT</abbr>
+                  <abbr title="Saturday" aria-hidden="true">SAT</abbr>
                 </div>
                 <p class="product-description">
-                  Buttery, flaky croissants, baked in the morning only.
+                  Buttery, flaky croissants. Baked in the morning only.
                 </p>
               </div>
               <div class="product-order">
-                <p class="product-price">
+                <p class="product-price" data-portion="piece">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">18.00</span>
                 </p>
@@ -358,7 +375,12 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="4 6">
+            <li
+              class="product"
+              id="bake-banana-bread"
+              data-preorder-bake
+              data-bake-days="4 6"
+            >
               <img
                 class="product-image"
                 src="assets/banana-bread-cutout.webp"
@@ -371,7 +393,6 @@
                 width="640"
                 height="640"
                 decoding="async"
-                loading="lazy"
               />
               <div class="product-copy">
                 <h3>Banana Bread</h3>
@@ -384,14 +405,14 @@
                   <abbr title="Saturday" aria-hidden="true">SAT</abbr>
                 </div>
                 <p class="product-description">
-                  Moist banana bread with a light sweetness. Price shown is for
-                  one slice.
+                  Moist banana bread with a light sweetness.
                 </p>
               </div>
               <div class="product-order">
-                <p class="product-price">
+                <p class="product-price" data-portion="slice">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">15.00</span>
+                  <span class="product-currency">per slice</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
@@ -406,7 +427,12 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="3 5">
+            <li
+              class="product"
+              id="bake-meat-pies"
+              data-preorder-bake
+              data-bake-days="3 5"
+            >
               <img
                 class="product-image"
                 src="assets/meat-pies-cutout.webp"
@@ -419,7 +445,6 @@
                 width="640"
                 height="640"
                 decoding="async"
-                loading="lazy"
               />
               <div class="product-copy">
                 <h3>Meat Pies</h3>
@@ -437,7 +462,7 @@
                 </p>
               </div>
               <div class="product-order">
-                <p class="product-price">
+                <p class="product-price" data-portion="piece">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">12.00</span>
                 </p>
@@ -454,6 +479,7 @@
                 </a>
               </div>
             </li>
+            <!-- menu:end -->
           </ul>
           <p id="today-bakes-empty" hidden>No bakes are scheduled for today.</p>
           <details class="other-bakes" hidden>

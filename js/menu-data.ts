@@ -5,8 +5,7 @@ export const menuItems: MenuItem[] = [
     id: "sourdough",
     name: "Sourdough Loaf",
     photo: {
-      src: new URL("../assets/sourdough-loaf-cutout.webp", import.meta.url)
-        .href,
+      src: "assets/sourdough-loaf-cutout.webp",
       alt: "Round sourdough loaf with a golden, scored crust",
     },
     description: "Crusty, soft and chewy.",
@@ -19,8 +18,7 @@ export const menuItems: MenuItem[] = [
     id: "whole-wheat",
     name: "Whole Wheat Loaf",
     photo: {
-      src: new URL("../assets/whole-wheat-loaf-cutout.webp", import.meta.url)
-        .href,
+      src: "assets/whole-wheat-loaf-cutout.webp",
       alt: "Rustic whole wheat loaf with a flour-dusted crust",
     },
     description: "Hearty with a nutty flavour.",
@@ -33,7 +31,7 @@ export const menuItems: MenuItem[] = [
     id: "chin-chin",
     name: "Chin Chin",
     photo: {
-      src: new URL("../assets/chin-chin-cutout.webp", import.meta.url).href,
+      src: "assets/chin-chin-cutout.webp",
       alt: "Pile of golden chin chin pieces",
     },
     description: "Crunchy, lightly sweet bites.",
@@ -46,8 +44,7 @@ export const menuItems: MenuItem[] = [
     id: "butter-croissants",
     name: "Butter Croissants",
     photo: {
-      src: new URL("../assets/butter-croissants-cutout.webp", import.meta.url)
-        .href,
+      src: "assets/butter-croissants-cutout.webp",
       alt: "Golden butter croissant",
     },
     description: "Buttery, flaky croissants.",
@@ -60,7 +57,7 @@ export const menuItems: MenuItem[] = [
     id: "banana-bread",
     name: "Banana Bread",
     photo: {
-      src: new URL("../assets/banana-bread-cutout.webp", import.meta.url).href,
+      src: "assets/banana-bread-cutout.webp",
       alt: "Two slices of banana bread",
     },
     description: "Moist banana bread with a light sweetness.",
@@ -73,7 +70,7 @@ export const menuItems: MenuItem[] = [
     id: "meat-pies",
     name: "Meat Pies",
     photo: {
-      src: new URL("../assets/meat-pies-cutout.webp", import.meta.url).href,
+      src: "assets/meat-pies-cutout.webp",
       alt: "Golden meat pie with a crimped edge",
     },
     description:

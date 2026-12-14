@@ -6,7 +6,8 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 
 ## Project structure
 
-- `index.html` contains the full page, including the weekly opening hours and the bake days on each menu card.
+- `js/menu-data.ts` is the weekly menu. Edit it to change bakes, prices in pesewas, preorder choices and schedules. Use YYYY-MM-DD for seasonal dates, including the first and last days.
+- `js/menu-renderer.ts` generates menu cards for Vite preview and builds. Run `npm run menu:sync` after catalogue or renderer edits and commit the generated `index.html` alongside them. GitHub Pages serves this HTML directly, so customers can read the weekly menu without JavaScript. CI checks that the generated cards match the catalogue.
 - `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake picker and pickup calendar. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos and transparent bake cutouts. The cutouts use 176 px and 640 px WebP variants for the menu, catalog, and cart. The folder also holds the favicon and WhatsApp icon.
 - `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle the basket, pickup options, validation and browser storage. `js/preorder-contact.js` handles inline contact editing. `js/navigation.js` manages menu focus and section scrolling.

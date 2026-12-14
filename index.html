@@ -20,58 +20,6 @@
     <link href="css/visit.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/preorder-contact.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/preorder-picker.css?v=shared-tokens" rel="stylesheet" />
-    <script id="preorder-catalog" type="application/json">
-      [
-        {
-          "key": "sourdough:loaf",
-          "id": "sourdough",
-          "name": "Sourdough Loaf",
-          "unitPrice": 3500,
-          "days": [2, 5],
-          "season": { "kind": "year-round" }
-        },
-        {
-          "key": "whole-wheat:loaf",
-          "id": "whole-wheat",
-          "name": "Whole Wheat Loaf",
-          "unitPrice": 2800,
-          "days": [1, 3, 5],
-          "season": { "kind": "year-round" }
-        },
-        {
-          "key": "chin-chin:serving",
-          "id": "chin-chin",
-          "name": "Chin Chin",
-          "unitPrice": 2000,
-          "days": [1, 2, 3, 4, 5, 6],
-          "season": { "kind": "year-round" }
-        },
-        {
-          "key": "butter-croissants:piece",
-          "id": "butter-croissants",
-          "name": "Butter Croissants",
-          "unitPrice": 1800,
-          "days": [6],
-          "season": { "kind": "year-round" }
-        },
-        {
-          "key": "banana-bread:slice",
-          "id": "banana-bread",
-          "name": "Banana Bread",
-          "unitPrice": 1500,
-          "days": [4, 6],
-          "season": { "kind": "year-round" }
-        },
-        {
-          "key": "meat-pies:piece",
-          "id": "meat-pies",
-          "name": "Meat Pies",
-          "unitPrice": 1200,
-          "days": [3, 5],
-          "season": { "kind": "year-round" }
-        }
-      ]
-    </script>
     <script type="module" src="assets/site.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   </head>
@@ -223,12 +171,7 @@
           </div>
           <ul class="product-list" role="list" id="today-bakes">
             <!-- menu:start -->
-            <li
-              class="product"
-              id="bake-sourdough"
-              data-preorder-bake
-              data-bake-days="2 5"
-            >
+            <li class="product" id="bake-sourdough">
               <img
                 class="product-image"
                 src="assets/sourdough-loaf-cutout.webp"
@@ -255,7 +198,7 @@
                 <p class="product-description">Crusty, soft and chewy.</p>
               </div>
               <div class="product-order">
-                <p class="product-price" data-portion="loaf">
+                <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">35.00</span>
                   <span class="product-currency">per loaf</span>
@@ -274,12 +217,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              id="bake-whole-wheat"
-              data-preorder-bake
-              data-bake-days="1 3 5"
-            >
+            <li class="product" id="bake-whole-wheat">
               <img
                 class="product-image"
                 src="assets/whole-wheat-loaf-cutout.webp"
@@ -307,7 +245,7 @@
                 <p class="product-description">Hearty with a nutty flavour.</p>
               </div>
               <div class="product-order">
-                <p class="product-price" data-portion="loaf">
+                <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">28.00</span>
                   <span class="product-currency">per loaf</span>
@@ -326,12 +264,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              id="bake-chin-chin"
-              data-preorder-bake
-              data-bake-days="1 2 3 4 5 6"
-            >
+            <li class="product" id="bake-chin-chin">
               <img
                 class="product-image"
                 src="assets/chin-chin-cutout.webp"
@@ -362,7 +295,7 @@
                 <p class="product-description">Crunchy, lightly sweet bites.</p>
               </div>
               <div class="product-order">
-                <p class="product-price" data-portion="serving">
+                <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">20.00</span>
                 </p>
@@ -380,12 +313,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              id="bake-butter-croissants"
-              data-preorder-bake
-              data-bake-days="6"
-            >
+            <li class="product" id="bake-butter-croissants">
               <img
                 class="product-image"
                 src="assets/butter-croissants-cutout.webp"
@@ -413,7 +341,7 @@
                 </p>
               </div>
               <div class="product-order">
-                <p class="product-price" data-portion="piece">
+                <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">18.00</span>
                 </p>
@@ -431,12 +359,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              id="bake-banana-bread"
-              data-preorder-bake
-              data-bake-days="4 6"
-            >
+            <li class="product" id="bake-banana-bread">
               <img
                 class="product-image"
                 src="assets/banana-bread-cutout.webp"
@@ -465,7 +388,7 @@
                 </p>
               </div>
               <div class="product-order">
-                <p class="product-price" data-portion="slice">
+                <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">15.00</span>
                   <span class="product-currency">per slice</span>
@@ -484,12 +407,7 @@
                 </a>
               </div>
             </li>
-            <li
-              class="product"
-              id="bake-meat-pies"
-              data-preorder-bake
-              data-bake-days="3 5"
-            >
+            <li class="product" id="bake-meat-pies">
               <img
                 class="product-image"
                 src="assets/meat-pies-cutout.webp"
@@ -519,7 +437,7 @@
                 </p>
               </div>
               <div class="product-order">
-                <p class="product-price" data-portion="piece">
+                <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">12.00</span>
                 </p>

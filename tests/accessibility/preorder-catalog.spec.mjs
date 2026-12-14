@@ -16,6 +16,12 @@ test("prices portions independently and drops a counter-only slice on reload", a
     },
     season: { kind: "seasonal", start: "2026-12-10", end: "2026-12-12" },
   };
+  await page.route("**/js/menu-data.ts*", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: "export const menuItems = " + JSON.stringify([bread]),
+    }),
+  );
   await page.route("/", async (route) => {
     const response = await route.fetch();
     await route.fulfill({
@@ -39,7 +45,7 @@ test("prices portions independently and drops a counter-only slice on reload", a
   bread.sale.slice.preorder = false;
   bread.sale.loaf.pricePesewas = 8500;
   bread.name = "Banana & Walnut Bread";
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(
     page.locator(".preorder-cart-item:visible .cart-bake-name"),
   ).toHaveText(["Banana & Walnut Bread (loaf)"]);

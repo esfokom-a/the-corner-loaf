@@ -9,6 +9,7 @@
     "noUncheckedIndexedAccess": true,
     "noEmitOnError": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "allowJs": true,
     "checkJs": false,
     "isolatedModules": true

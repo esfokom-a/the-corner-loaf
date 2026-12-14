@@ -139,7 +139,6 @@ export function setupPreorderOptions(
     );
   }
 
-  update();
   document.addEventListener("visibilitychange", refreshAtMinuteBoundary);
   refreshAtMinuteBoundary();
 

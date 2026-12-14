@@ -7,7 +7,7 @@ A mobile-first bakery website built with HTML, CSS, and TypeScript compiled to b
 ## Project structure
 
 - `js/menu-data.ts` is the weekly menu. Edit it to change bakes, prices in pesewas, preorder choices and schedules. Use YYYY-MM-DD for seasonal dates, including the first and last days.
-- `js/menu-renderer.ts` generates menu cards for Vite preview and builds. Run `npm run menu:sync` after catalogue or renderer edits and commit the generated `index.html` alongside them. GitHub Pages serves this HTML directly, so customers can read the weekly menu without JavaScript. CI checks that the generated cards match the catalogue.
+- `js/menu-renderer.ts` generates menu cards for Vite preview and builds. Run `npm run menu:sync` after catalogue or renderer edits and commit the generated `index.html` and `assets/site.js` alongside them. GitHub Pages serves this HTML directly, so customers can read the weekly menu without JavaScript. CI checks both generated files against the same catalogue.
 - `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake picker and pickup calendar. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos and transparent bake cutouts. The cutouts use 176 px and 640 px WebP variants for the menu, catalog, and cart. The folder also holds the favicon and WhatsApp icon.
 - `js/script.ts` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.ts` shares Accra time and schedule data across both workflows. The preorder modules handle the basket, pickup options, validation and browser storage. `js/preorder-contact.ts` handles inline contact editing. `js/navigation.ts` manages menu focus and section scrolling.
@@ -43,7 +43,7 @@ Vite serves the site over HTTP and updates the preview as you edit. Opening `ind
 
 Run `npm run typecheck` to check TypeScript in `js/` without writing files. Strict checks include implicit any and null checks. Indexed reads may also return undefined. During migration, `allowJs` lets existing JavaScript modules coexist with TypeScript. Their bodies remain unchecked by TypeScript while `checkJs` is off.
 
-Vite loads `js/script.ts` directly. After editing browser modules, run `npm run browser:sync` and commit the generated `assets/site.js` for the current branch-based GitHub Pages deployment. CI checks that this bundle matches the source.
+Vite loads `js/script.ts` directly. For browser-only changes, run `npm run browser:sync` and commit the generated `assets/site.js` for the current branch-based GitHub Pages deployment. CI checks that this bundle matches the source.
 
 Run `npm run build` to type-check first and then bundle the site with Vite. A type error stops the build before Vite runs. The generated `dist/` folder uses relative asset paths for GitHub Pages. Run `npx vite preview` to preview it locally. The build does not publish the site.
 

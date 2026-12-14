@@ -1,6 +1,6 @@
 import type { OrderItem } from "./preorder-model";
-import type { preorderCatalog } from "./menu-renderer";
-
+import { preorderCatalog } from "./menu-catalog";
+import { menuItems } from "./menu-data";
 import { required } from "./dom";
 import { getAccraClock } from "./bakery-schedule";
 
@@ -15,37 +15,6 @@ type BasketEntry = CatalogOffer & {
   lineTotal: HTMLElement;
   input: HTMLInputElement;
 };
-
-function isOffer(value: unknown): value is CatalogOffer {
-  if (!value || typeof value !== "object" || !("season" in value)) return false;
-  const { season } = value;
-  return (
-    "key" in value &&
-    typeof value.key === "string" &&
-    "name" in value &&
-    typeof value.name === "string" &&
-    "id" in value &&
-    typeof value.id === "string" &&
-    "unitPrice" in value &&
-    typeof value.unitPrice === "number" &&
-    Number.isSafeInteger(value.unitPrice) &&
-    value.unitPrice > 0 &&
-    "days" in value &&
-    Array.isArray(value.days) &&
-    value.days.length > 0 &&
-    value.days.every((day) => Number.isInteger(day) && day >= 1 && day <= 6) &&
-    typeof season === "object" &&
-    season !== null &&
-    "kind" in season &&
-    (season.kind === "year-round" ||
-      (season.kind === "seasonal" &&
-        "start" in season &&
-        typeof season.start === "string" &&
-        "end" in season &&
-        typeof season.end === "string" &&
-        season.start <= season.end))
-  );
-}
 
 function cloneRow(template: HTMLTemplateElement) {
   const row = template.content.firstElementChild?.cloneNode(true);
@@ -107,12 +76,7 @@ export function setupPreorderBasket(
   onChange: () => void,
 ) {
   const today = getAccraClock().date.toISOString().slice(0, 10);
-  const data: unknown = JSON.parse(
-    required(document, "#preorder-catalog").textContent,
-  );
-  if (!Array.isArray(data) || !data.every(isOffer))
-    throw new Error("Invalid preorder catalogue");
-  const offers = data.filter(
+  const offers = preorderCatalog(menuItems).filter(
     ({ season }) => season.kind === "year-round" || season.end >= today,
   );
   const list = required(form, ".preorder-bakes");

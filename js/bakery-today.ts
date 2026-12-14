@@ -1,10 +1,7 @@
+import { menuItems } from "./menu-data";
+import { bakeDays } from "./menu-catalog";
 import { required } from "./dom";
-import {
-  type Hours,
-  getAccraClock,
-  getBakeDays,
-  getOpeningStatus,
-} from "./bakery-schedule";
+import { type Hours, getAccraClock, getOpeningStatus } from "./bakery-schedule";
 
 let isBakeryTodayInitialized = false;
 
@@ -21,9 +18,10 @@ export function setupBakeryToday(hours: Hours) {
   const otherBakes = required(menu, ".other-bakes");
   const otherList = required(otherBakes, "ul");
   const empty = required(menu, "#today-bakes-empty");
-  const catalog = Array.from(todayList.querySelectorAll("li"), (card) => ({
-    card,
-    days: getBakeDays(card),
+  const catalog = menuItems.map((item) => ({
+    card: required(todayList, "#bake-" + CSS.escape(item.id)),
+    days: bakeDays(item.schedule).map((day) => day.number),
+    season: item.season,
   }));
   // A season can change even when a returning tab shows the same weekday.
   let renderedDate: string | undefined;
@@ -58,9 +56,12 @@ export function setupBakeryToday(hours: Hours) {
     if (renderedDate !== date) {
       const today: HTMLElement[] = [];
       const later: HTMLElement[] = [];
-      for (const { card, days } of catalog) {
-        const { start, end } = card.dataset;
-        if ((start && date < start) || (end && date > end)) continue;
+      for (const { card, days, season } of catalog) {
+        if (
+          season.kind === "seasonal" &&
+          (date < season.start || date > season.end)
+        )
+          continue;
         (hours.has(day) && days.includes(day) ? today : later).push(card);
       }
       todayList.replaceChildren(...today);

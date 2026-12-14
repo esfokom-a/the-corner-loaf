@@ -34,12 +34,6 @@ export function getAccraClock(now = new Date()) {
   };
 }
 
-export function getBakeDays(card: HTMLElement) {
-  const days = card.dataset.bakeDays;
-  if (!days) throw new Error("Missing bake days");
-  return days.split(" ").map(Number);
-}
-
 function minutesOfDay(value: string) {
   const hour = Number(value.slice(0, 2));
   const minute = Number(value.slice(3, 5));

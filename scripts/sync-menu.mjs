@@ -17,3 +17,6 @@ if (process.argv.includes("--check")) {
 } else {
   await writeFile("index.html", updated);
 }
+
+// A catalogue change affects both the static cards and the interactive basket.
+await import("./sync-browser.mjs");

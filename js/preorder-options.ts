@@ -1,4 +1,5 @@
-import type { Hours } from "./bakery-schedule";
+import { inSeason } from "./menu-catalog";
+import { getAccraClock, type Hours } from "./bakery-schedule";
 import type { setupPreorderBasket } from "./preorder-basket";
 import { input, required } from "./dom";
 import { setupPickupCalendar } from "./pickup-calendar";
@@ -13,8 +14,10 @@ import {
 type Basket = ReturnType<typeof setupPreorderBasket>;
 
 function pickupWindow(basket: Basket, hours: Hours, now: Date) {
+  const today = getAccraClock(now).date.toISOString().slice(0, 10);
+  basket.refreshSeason(today);
   const sharedHours = new Map(hours);
-  let earliest = getEarliestPickupDate(hours, now);
+  const earliest = getEarliestPickupDate(hours, now);
   let latest = "9999-12-31";
   for (const { key } of basket.getItems()) {
     const offer = basket.catalog.get(key);
@@ -24,7 +27,7 @@ function pickupWindow(basket: Basket, hours: Hours, now: Date) {
       if (!days.includes(day)) sharedHours.delete(day);
     }
     if (season.kind === "seasonal") {
-      if (season.start > earliest) earliest = season.start;
+      if (!inSeason(season, today)) sharedHours.clear();
       if (season.end < latest) latest = season.end;
     }
   }

@@ -3,6 +3,22 @@ import { renderMenu } from "../../js/menu-renderer.ts";
 import { menuItems } from "../../js/menu-data.ts";
 import { addBake, openPickup, pickupCalendar } from "./preorder-controls.mjs";
 
+async function serveMenu(page, items) {
+  await page.route("**/js/menu-data.ts*", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: "export const menuItems = " + JSON.stringify(items),
+    }),
+  );
+  await page.route("/", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: renderMenu(await response.text(), items),
+    });
+  });
+}
+
 test("prices portions independently and drops a counter-only slice on reload", async ({
   page,
 }) => {
@@ -16,19 +32,7 @@ test("prices portions independently and drops a counter-only slice on reload", a
     },
     season: { kind: "seasonal", start: "2026-12-10", end: "2026-12-12" },
   };
-  await page.route("**/js/menu-data.ts*", (route) =>
-    route.fulfill({
-      contentType: "text/javascript",
-      body: "export const menuItems = " + JSON.stringify([bread]),
-    }),
-  );
-  await page.route("/", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: renderMenu(await response.text(), [bread]),
-    });
-  });
+  await serveMenu(page, [bread]);
   await page.goto("/");
   await page.getByRole("link", { name: "Preorder Banana Bread slice" }).click();
   await addBake(page, "Banana Bread (loaf)");
@@ -55,4 +59,68 @@ test("prices portions independently and drops a counter-only slice on reload", a
   );
   await expect(page.locator(".card-preorder")).toHaveText(["Preorder loaf"]);
   await expect(page.locator(".bake-card")).toHaveCount(1);
+});
+
+test("keeps the menu and picker in step across both seasonal boundaries in Accra", async ({
+  page,
+}) => {
+  const special = {
+    ...menuItems.find((item) => item.id === "banana-bread"),
+    id: "festive-bread",
+    name: "Festive Bread",
+    season: { kind: "seasonal", start: "2026-12-10", end: "2026-12-10" },
+  };
+  await serveMenu(page, [...menuItems, special]);
+  await page.clock.install({ time: new Date("2026-12-09T23:59:40Z") });
+  await page.clock.pauseAt(new Date("2026-12-09T23:59:55Z"));
+  await page.goto("/");
+  const card = page.locator("#bake-festive-bread");
+  const option = page.getByRole("button", { name: "Add Festive Bread" });
+  async function checkPicker(available) {
+    await page.locator("[data-open-bakes]").click();
+    await expect(option).toHaveCount(available ? 1 : 0);
+    await page.keyboard.press("Escape");
+  }
+  await expect(card).toHaveCount(0);
+  await checkPicker(false);
+  await page.clock.fastForward(10000);
+  await expect(card).toBeVisible();
+  await checkPicker(true);
+  await addBake(page, "Festive Bread");
+  await expect(page.locator("[data-open-pickup]")).toBeEnabled();
+  await page.clock.fastForward(86400000);
+  await expect(card).toHaveCount(0);
+  await expect(page.locator("[data-open-pickup]")).toBeDisabled();
+  await page.getByRole("button", { name: "Remove Festive Bread" }).click();
+  await checkPicker(false);
+});
+
+test("updates a price and removes a discontinued product from a restored draft", async ({
+  page,
+}) => {
+  const items = structuredClone(menuItems);
+  await serveMenu(page, items);
+  await page.clock.setFixedTime(new Date("2026-12-08T07:00:00Z"));
+  await page.goto("/");
+  await addBake(page, "Sourdough Loaf", "Chin Chin");
+  items.splice(
+    items.findIndex((item) => item.id === "chin-chin"),
+    1,
+  );
+  items.find((item) => item.id === "sourdough").sale.loaf.pricePesewas = 3750;
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(
+    page
+      .locator("#bake-chin-chin, .bake-card-name")
+      .filter({ hasText: "Chin Chin" }),
+  ).toHaveCount(0);
+  await expect(page.locator("#bake-sourdough .product-amount")).toHaveText(
+    "37.50",
+  );
+  await expect(
+    page.locator(".preorder-order-totals [data-order-total]"),
+  ).toHaveText("GH₵ 37.50");
+  await expect(page.locator("[data-save-feedback]")).toContainText(
+    "no longer available",
+  );
 });

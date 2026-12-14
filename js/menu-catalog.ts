@@ -27,6 +27,12 @@ function portions(sale: Sale): [string, Offer][] {
   }
 }
 
+export function inSeason(season: MenuItem["season"], date: string) {
+  return (
+    season.kind === "year-round" || (season.start <= date && date <= season.end)
+  );
+}
+
 export function bakeDays(schedule: MenuItem["schedule"]) {
   return Object.entries(weekdays)
     .map(([key, name], index) => ({ key, name, number: index + 1 }))

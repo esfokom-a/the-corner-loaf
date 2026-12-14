@@ -1,5 +1,5 @@
 import { menuItems } from "./menu-data";
-import { bakeDays } from "./menu-catalog";
+import { bakeDays, inSeason } from "./menu-catalog";
 import { required } from "./dom";
 import { type Hours, getAccraClock, getOpeningStatus } from "./bakery-schedule";
 
@@ -57,11 +57,7 @@ export function setupBakeryToday(hours: Hours) {
       const today: HTMLElement[] = [];
       const later: HTMLElement[] = [];
       for (const { card, days, season } of catalog) {
-        if (
-          season.kind === "seasonal" &&
-          (date < season.start || date > season.end)
-        )
-          continue;
+        if (!inSeason(season, date)) continue;
         (hours.has(day) && days.includes(day) ? today : later).push(card);
       }
       todayList.replaceChildren(...today);

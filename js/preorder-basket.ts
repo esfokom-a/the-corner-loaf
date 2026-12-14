@@ -1,5 +1,5 @@
 import type { OrderItem } from "./preorder-model";
-import { preorderCatalog } from "./menu-catalog";
+import { inSeason, preorderCatalog } from "./menu-catalog";
 import { menuItems } from "./menu-data";
 import { required } from "./dom";
 import { getAccraClock } from "./bakery-schedule";
@@ -75,10 +75,8 @@ export function setupPreorderBasket(
   form: HTMLFormElement,
   onChange: () => void,
 ) {
-  const today = getAccraClock().date.toISOString().slice(0, 10);
-  const offers = preorderCatalog(menuItems).filter(
-    ({ season }) => season.kind === "year-round" || season.end >= today,
-  );
+  let today = getAccraClock().date.toISOString().slice(0, 10);
+  const offers = preorderCatalog(menuItems);
   const list = required(form, ".preorder-bakes");
   const template = required(form, "#bake-option-template", HTMLTemplateElement);
   const cart = required(form, ".preorder-cart-items");
@@ -95,10 +93,8 @@ export function setupPreorderBasket(
   const empty = required(form, ".preorder-cart-empty");
   const catalog = new Map<string, BasketEntry>();
 
-  if (!offers.length) {
-    empty.textContent = "No bakes are available for preorder.";
-    required(form, '[type="submit"]', HTMLButtonElement).disabled = true;
-  }
+  const emptyMessage = empty.textContent;
+  const submit = required(form, '[type="submit"]', HTMLButtonElement);
 
   function render(bake: BasketEntry) {
     const {
@@ -113,7 +109,7 @@ export function setupPreorderBasket(
     } = bake;
     input.value = String(quantity);
     row.hidden = quantity === 0;
-    option.hidden = quantity > 0;
+    option.hidden = quantity > 0 || !inSeason(bake.season, today);
     decrease.disabled = quantity <= 1;
     lineTotal.textContent = formatPreorderPrice(quantity * unitPrice);
     increase.disabled = quantity >= maxQuantity;
@@ -132,7 +128,13 @@ export function setupPreorderBasket(
 
   function renderSummary() {
     const items = getItems();
-    openCatalog.disabled = items.length === catalog.size;
+    openCatalog.disabled = ![...catalog.values()].some(
+      (bake) => !bake.option.hidden,
+    );
+    submit.disabled = openCatalog.disabled && items.length === 0;
+    empty.textContent = submit.disabled
+      ? "No bakes are available for preorder."
+      : emptyMessage;
     empty.hidden = items.length > 0;
     renderOrderTotals(totals, items);
   }
@@ -249,6 +251,12 @@ export function setupPreorderBasket(
   return {
     catalog,
     getItems,
+    refreshSeason(date: string) {
+      if (today === date) return;
+      today = date;
+      for (const bake of catalog.values()) render(bake);
+      renderSummary();
+    },
     restore(items: OrderItem[]) {
       const quantities = new Map(
         items.map(({ key, quantity }) => [key, quantity]),
@@ -261,7 +269,7 @@ export function setupPreorderBasket(
     },
     add(key: string) {
       const bake = catalog.get(key);
-      if (!bake) return;
+      if (!bake || !inSeason(bake.season, today)) return;
       setQuantity(bake, Math.min(maxQuantity, bake.quantity + 1));
       bake.input.focus({ preventScroll: true });
     },

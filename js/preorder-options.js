@@ -1,4 +1,3 @@
-import { readBakeryHours } from "./bakery-schedule.js";
 import { setupPickupCalendar } from "./pickup-calendar.js";
 import {
   formatCompactDate,
@@ -8,8 +7,7 @@ import {
   isPickupDate,
 } from "./pickup-dates.js";
 
-export function setupPreorderOptions(form) {
-  const hours = readBakeryHours(document.querySelector(".hours-list"));
+export function setupPreorderOptions(form, hours) {
   const { pickup, pickupTime } = form.elements;
   const calendar = form.querySelector("#pickup-calendar");
   const updateCalendar = setupPickupCalendar(form, hours);

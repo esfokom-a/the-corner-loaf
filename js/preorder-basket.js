@@ -4,7 +4,7 @@ const priceNumber = new Intl.NumberFormat("en-GH", {
   maximumFractionDigits: 2,
 });
 
-export function formatPreorderPrice(pesewas) {
+function formatPreorderPrice(pesewas) {
   return `GH₵\u00a0${priceNumber.format(pesewas / 100)}`;
 }
 

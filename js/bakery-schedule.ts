@@ -1,3 +1,4 @@
+export type Hours = ReadonlyMap<number, { opens: number; closes: number }>;
 const accraClock = new Intl.DateTimeFormat("en-GH", {
   timeZone: "Africa/Accra",
   year: "numeric",
@@ -21,30 +22,38 @@ const time = new Intl.DateTimeFormat("en-GH", {
 });
 
 export function getAccraClock(now = new Date()) {
-  const parts = Object.fromEntries(
-    accraClock
-      .formatToParts(now)
-      .map(({ type, value }) => [type, Number(value)]),
-  );
+  const parts = accraClock.formatToParts(now);
+  function part(key: string) {
+    const value = parts.find((p) => p.type === key)?.value;
+    if (value === undefined) throw new Error("Missing clock part: " + key);
+    return Number(value);
+  }
   return {
-    date: new Date(Date.UTC(parts.year, parts.month - 1, parts.day)),
-    minutes: parts.hour * 60 + parts.minute,
+    date: new Date(Date.UTC(part("year"), part("month") - 1, part("day"))),
+    minutes: part("hour") * 60 + part("minute"),
   };
 }
 
-export function getBakeDays(card) {
-  return card.dataset.bakeDays.split(" ").map(Number);
+export function getBakeDays(card: HTMLElement) {
+  const days = card.dataset.bakeDays;
+  if (!days) throw new Error("Missing bake days");
+  return days.split(" ").map(Number);
 }
 
-function minutesOfDay(value) {
-  const [hour, minute] = value.split(":").map(Number);
+function minutesOfDay(value: string) {
+  const hour = Number(value.slice(0, 2));
+  const minute = Number(value.slice(3, 5));
   return hour * 60 + minute;
 }
 
-export function readBakeryHours(hoursList) {
-  const hours = new Map();
-  for (const row of hoursList.querySelectorAll("[data-open-days]")) {
+export function readBakeryHours(hoursList: HTMLElement): Hours {
+  const hours = new Map<number, { opens: number; closes: number }>();
+  for (const row of hoursList.querySelectorAll<HTMLElement>(
+    "[data-open-days]",
+  )) {
     const [opening, closing] = row.querySelectorAll("time");
+    if (!opening || !closing || !row.dataset.openDays)
+      throw new Error("Incomplete opening hours");
     const range = {
       opens: minutesOfDay(opening.dateTime),
       closes: minutesOfDay(closing.dateTime),
@@ -56,11 +65,14 @@ export function readBakeryHours(hoursList) {
   return hours;
 }
 
-function formatTime(minutes) {
+function formatTime(minutes: number) {
   return time.format(new Date(minutes * 60_000));
 }
 
-export function getOpeningStatus(hours, { date, minutes }) {
+export function getOpeningStatus(
+  hours: Hours,
+  { date, minutes }: ReturnType<typeof getAccraClock>,
+) {
   const today = hours.get(date.getUTCDay());
   if (today && minutes >= today.opens && minutes < today.closes) {
     return {

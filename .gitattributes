@@ -2,3 +2,5 @@
 /index.html text eol=lf
 /css/**/*.css text eol=lf
 /js/**/*.js text eol=lf
+/js/**/*.ts text eol=lf
+/assets/site.js text eol=lf linguist-generated=true

@@ -1,6 +1,9 @@
 import type { OrderItem } from "./preorder-model";
 import type { preorderCatalog } from "./menu-renderer";
 
+import { required } from "./dom";
+import { getAccraClock } from "./bakery-schedule";
+
 type CatalogOffer = ReturnType<typeof preorderCatalog>[number];
 type BasketEntry = CatalogOffer & {
   maxQuantity: number;
@@ -50,8 +53,6 @@ function cloneRow(template: HTMLTemplateElement) {
     throw new Error("Invalid template: " + template.id);
   return row;
 }
-import { required } from "./dom";
-import { getAccraClock } from "./bakery-schedule.js";
 
 const priceNumber = new Intl.NumberFormat("en-GH", {
   minimumFractionDigits: 2,

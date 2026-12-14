@@ -1,6 +1,6 @@
 # The Corner Loaf
 
-A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visitors can browse Menu today, check prices and opening hours, and try the preorder form. The contact section provides WhatsApp and email links for general enquiries.
+A mobile-first bakery website built with HTML, CSS, and TypeScript compiled to browser JavaScript. Visitors can browse Menu today, check prices and opening hours, and try the preorder form. The contact section provides WhatsApp and email links for general enquiries.
 
 [View the live website on GitHub Pages](https://esfokom-a.github.io/the-corner-loaf/).
 
@@ -10,7 +10,7 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 - `js/menu-renderer.ts` generates menu cards for Vite preview and builds. Run `npm run menu:sync` after catalogue or renderer edits and commit the generated `index.html` alongside them. GitHub Pages serves this HTML directly, so customers can read the weekly menu without JavaScript. CI checks that the generated cards match the catalogue.
 - `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake picker and pickup calendar. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos and transparent bake cutouts. The cutouts use 176 px and 640 px WebP variants for the menu, catalog, and cart. The folder also holds the favicon and WhatsApp icon.
-- `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle the basket, pickup options, validation and browser storage. `js/preorder-contact.js` handles inline contact editing. `js/navigation.js` manages menu focus and section scrolling.
+- `js/script.ts` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.ts` shares Accra time and schedule data across both workflows. The preorder modules handle the basket, pickup options, validation and browser storage. `js/preorder-contact.ts` handles inline contact editing. `js/navigation.ts` manages menu focus and section scrolling.
 
 ## Design system
 
@@ -18,7 +18,7 @@ Use the custom properties in [css/styles.css](css/styles.css) for shared styles.
 
 - **Type.** Use `--font-heading` (Fraunces) for headings, `--font-body` (Inter) for body copy, form labels and pickup summaries, and `--font-nav` (Barlow Semi Condensed) for navigation and compact actions. The `--text-*` and `--leading-*` properties define shared sizes and line heights.
 - **Colour.** Use `--color-text` for brown text, `--color-accent` for orange navigation and highlights, and `--color-visit-background` for the green visit section and preorder shortcut. Footer colours reference the shared palette.
-- **Layout and motion.** Use `--space-*`, `--page-gutter` and `--radius-*` for shared spacing and corners. Use `--motion-fast` for short transitions and respect reduced motion. The mobile menu switches to desktop navigation at 59rem. Keep the media query in `js/navigation.js` in sync with `css/header-footer.css`.
+- **Layout and motion.** Use `--space-*`, `--page-gutter` and `--radius-*` for shared spacing and corners. Use `--motion-fast` for short transitions and respect reduced motion. The mobile menu switches to desktop navigation at 59rem. Keep the media query in `js/navigation.ts` in sync with `css/header-footer.css`.
 
 ## Stylesheet caching
 
@@ -42,6 +42,8 @@ Vite serves the site over HTTP and updates the preview as you edit. Opening `ind
 ## TypeScript and production build
 
 Run `npm run typecheck` to check TypeScript in `js/` without writing files. Strict checks include implicit any and null checks. Indexed reads may also return undefined. During migration, `allowJs` lets existing JavaScript modules coexist with TypeScript. Their bodies remain unchecked by TypeScript while `checkJs` is off.
+
+Vite loads `js/script.ts` directly. After editing browser modules, run `npm run browser:sync` and commit the generated `assets/site.js` for the current branch-based GitHub Pages deployment. CI checks that this bundle matches the source.
 
 Run `npm run build` to type-check first and then bundle the site with Vite. A type error stops the build before Vite runs. The generated `dist/` folder uses relative asset paths for GitHub Pages. Run `npx vite preview` to preview it locally. The build does not publish the site.
 
@@ -86,7 +88,7 @@ The opening status uses Accra time and the published weekly hours. **Menu today*
 
 - `sessionStorage` holds the current tab’s unfinished draft under `corner-loaf:preorder-draft`.
 - `localStorage` holds one saved order, including name and phone, under `corner-loaf:preorder`. It persists across browser restarts. The nav badge counts saved quantities.
-- [Storage migration](js/preorder-storage.js) reads older session orders, including the latest usable entry in `corner-loaf:preorder-list`. Removal stores `false` to prevent an older record from reappearing.
+- [Storage migration](js/preorder-storage.ts) reads older session orders, including the latest usable entry in `corner-loaf:preorder-list`. Removal stores `false` to prevent an older record from reappearing.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 

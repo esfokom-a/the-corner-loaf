@@ -37,6 +37,9 @@ jobs:
       - name: Type-check and build the site
         run: npm run build
 
+      - name: Check generated browser module for GitHub Pages
+        run: node scripts/sync-browser.mjs --check
+
   accessibility:
     name: Accessibility
     runs-on: ubuntu-latest

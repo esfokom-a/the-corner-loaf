@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "browser:sync": "npm run typecheck && node scripts/sync-browser.mjs",
     "menu:sync": "node scripts/sync-menu.mjs",
     "prepare": "node .husky/install.mjs",
     "lint": "eslint \"js/**/*.{js,ts}\"",

@@ -8,7 +8,12 @@ export default defineConfig({
       name: "weekly-menu",
       transformIndexHtml: {
         order: "pre",
-        handler: (html) => renderMenu(html, menuItems),
+        // Vite loads the sources. Static GitHub Pages uses the generated bundle.
+        handler: (html) =>
+          renderMenu(
+            html.replace('src="assets/site.js"', 'src="js/script.ts"'),
+            menuItems,
+          ),
       },
     },
   ],

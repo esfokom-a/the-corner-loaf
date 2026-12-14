@@ -4,7 +4,7 @@ import {
   getAccraClock,
   getBakeDays,
   getOpeningStatus,
-} from "./bakery-schedule.js";
+} from "./bakery-schedule";
 
 let isBakeryTodayInitialized = false;
 

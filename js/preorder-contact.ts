@@ -1,7 +1,7 @@
 import type { Contact } from "./preorder-model";
 import type { setupPreorderFieldErrors } from "./preorder-validation";
 import { input, required } from "./dom";
-import { getContactIssue, readContact } from "./preorder-validation.js";
+import { getContactIssue, readContact } from "./preorder-validation";
 export function setupContactEditor(
   details: HTMLDetailsElement,
   fieldErrors: ReturnType<typeof setupPreorderFieldErrors>,

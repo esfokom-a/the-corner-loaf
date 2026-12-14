@@ -1,20 +1,20 @@
 import type { Order, Issue } from "./preorder-model";
 import type { Hours } from "./bakery-schedule";
 import { input, required } from "./dom";
-import { setupContactEditor } from "./preorder-contact.js";
-import { formatCompactDate, formatPickupTime } from "./pickup-dates.js";
+import { setupContactEditor } from "./preorder-contact";
+import { formatCompactDate, formatPickupTime } from "./pickup-dates";
 import {
   renderOrderItems,
   renderOrderTotals,
   setupPreorderBasket,
-} from "./preorder-basket.js";
-import { setupPreorderOptions } from "./preorder-options.js";
+} from "./preorder-basket";
+import { setupPreorderOptions } from "./preorder-options";
 import {
   readContact,
   getPickupIssue,
   getValidationIssue,
   setupPreorderFieldErrors,
-} from "./preorder-validation.js";
+} from "./preorder-validation";
 import {
   clearPreorderDraft,
   loadPreorderDraft,
@@ -22,7 +22,7 @@ import {
   removePreorder,
   savePreorder,
   savePreorderDraft,
-} from "./preorder-storage.js";
+} from "./preorder-storage";
 
 function renderOrderPickup(container: HTMLElement, order: Order) {
   const date = document.createElement("span");

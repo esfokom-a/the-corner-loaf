@@ -1,4 +1,4 @@
-import { type Hours, getAccraClock } from "./bakery-schedule.js";
+import { type Hours, getAccraClock } from "./bakery-schedule";
 
 const pickupLabel = new Intl.DateTimeFormat("en-GH", {
   timeZone: "UTC",

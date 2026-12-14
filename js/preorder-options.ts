@@ -1,15 +1,16 @@
 import type { Hours } from "./bakery-schedule";
 import type { setupPreorderBasket } from "./preorder-basket";
-type Basket = ReturnType<typeof setupPreorderBasket>;
 import { input, required } from "./dom";
-import { setupPickupCalendar } from "./pickup-calendar.js";
+import { setupPickupCalendar } from "./pickup-calendar";
 import {
   formatCompactDate,
   formatPickupTime,
   getEarliestPickupDate,
   getPickupTimes,
   isPickupDate,
-} from "./pickup-dates.js";
+} from "./pickup-dates";
+
+type Basket = ReturnType<typeof setupPreorderBasket>;
 
 function pickupWindow(basket: Basket, hours: Hours, now: Date) {
   const sharedHours = new Map(hours);

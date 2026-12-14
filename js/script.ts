@@ -1,9 +1,9 @@
 import { required } from "./dom";
-import { setupNavigation } from "./navigation.js";
-import { setupScrollbar } from "./scrollbar.js";
-import { readBakeryHours } from "./bakery-schedule.js";
-import { setupBakeryToday } from "./bakery-today.js";
-import { setupPreorder } from "./preorder.js";
+import { setupNavigation } from "./navigation";
+import { setupScrollbar } from "./scrollbar";
+import { readBakeryHours } from "./bakery-schedule";
+import { setupBakeryToday } from "./bakery-today";
+import { setupPreorder } from "./preorder";
 
 setupNavigation();
 const hours = readBakeryHours(required(document, ".hours-list"));

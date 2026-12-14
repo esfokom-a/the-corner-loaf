@@ -10,9 +10,13 @@
     "noEmitOnError": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "allowJs": true,
-    "checkJs": false,
+    "allowJs": false,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
     "isolatedModules": true
   },
-  "include": ["js/**/*.js", "js/**/*.ts"]
+  "include": ["js/**/*.ts"]
 }

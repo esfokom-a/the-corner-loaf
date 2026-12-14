@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint JavaScript and TypeScript
+      - name: Lint TypeScript
         run: npm run lint
 
       - name: Check formatting
@@ -38,7 +38,7 @@ jobs:
         run: npm run build
 
       - name: Check generated menu and browser bundle for GitHub Pages
-        run: npm run menu:sync -- --check
+        run: node scripts/sync-menu.mjs --check
 
   accessibility:
     name: Accessibility

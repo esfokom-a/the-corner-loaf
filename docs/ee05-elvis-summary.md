@@ -101,7 +101,7 @@ For a weekly update, I edit the catalogue and run `npm run menu:sync`. It checks
 
 ## What I verified and what still needs judgement
 
-I installed the locked dependencies with `npm ci` in a fresh checkout. TypeScript checked all 19 source files before Vite built the site. ESLint, Prettier, the [generated file checks](../.github/workflows/ci.yml) and all 32 browser and accessibility tests passed.
+I installed the locked dependencies with `npm ci` in a fresh checkout. TypeScript checked all 19 source files before Vite built the site. ESLint, Prettier, the [generated file checks](../.github/workflows/ci.yml) and all 34 browser and accessibility tests passed.
 
 The [catalogue tests](../tests/accessibility/preorder-catalog.spec.mjs) used sample prices to check a case outside the current menu. Two GH₵15 slices and a GH₵80 loaf totalled GH₵110. When the slice became counter-only and the loaf changed to GH₵85, the restored draft kept only the loaf and showed a notice.
 

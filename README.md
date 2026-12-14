@@ -41,17 +41,13 @@ Vite serves the site over HTTP and updates the preview as you edit. Opening `ind
 
 ## TypeScript and production build
 
-Run `npm run typecheck` to check all application modules in `js/` without writing files. The source check rejects JavaScript files there, including files the compiler would otherwise skip with `allowJs` disabled. Generated browser JavaScript, development scripts and Playwright tests live outside that directory.
+Run `npm run typecheck` to check TypeScript files in `js/` without writing output. Strict checking is enabled, including checks for implicit `any`, nullable values and unchecked indexed reads. During the JavaScript migration, `allowJs` keeps existing modules in the project while `checkJs` remains off, so JavaScript bodies are not yet type-checked.
 
-Strict checks catch implicit `any` and unsafe use of missing values. Indexed reads can return `undefined`. Optional properties may be omitted, but explicitly assigning `undefined` requires the type to allow it. The compiler also checks unused locals and parameters, incomplete return paths and switch fallthrough.
-
-Vite loads `js/script.ts` directly. For browser-only changes, run `npm run browser:sync` and commit the generated `assets/site.js` for the current branch-based GitHub Pages deployment. CI checks that this bundle matches the source.
-
-Run `npm run build` to type-check first and then bundle the site with Vite. A type error stops the build before Vite runs. The generated `dist/` folder uses relative asset paths for GitHub Pages. Run `npx vite preview` to preview it locally. The build does not publish the site.
+Run `npm run build` to type-check and then bundle the site with Vite. A type error stops the build before bundling. Vite writes the production site to `dist/` with relative asset paths for GitHub Pages. Run `npx vite preview` to inspect that build locally; the build does not publish the site.
 
 ## Linting and formatting
 
-- **ESLint** checks the browser scripts in `js/` when you run `npm run lint`. The config applies ESLint's recommended rules, adds typescript-eslint's recommended rules for TypeScript, and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, the TypeScript compiler flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
+- **ESLint** checks the browser scripts in `js/` when you run `npm run lint`. The config applies ESLint's recommended rules to JavaScript and TypeScript, adds typescript-eslint's recommended rules to TypeScript, and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, ESLint flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
 - **Prettier** gives `index.html` and the files in `css/` and `js/` a consistent format. The empty `.prettierrc` uses Prettier's defaults. Without a shared formatter, contributors' editor settings can produce different indentation and line wrapping, making it harder to spot functional changes in a review. Run `npm run format:check` to detect differences or `npm run format` to apply the formatting. To format a single file, run `npx prettier --write path/to/file`.
 
 Existing site files may report formatting differences. Keep the initial formatting pass and future formatting-only changes in separate commits so reviewers can focus on behavior changes in a pull request. Commit `package-lock.json` when changing tool dependencies so contributors install the same versions.

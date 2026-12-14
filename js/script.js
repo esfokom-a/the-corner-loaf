@@ -1,4 +1,5 @@
 import { setupNavigation } from "./navigation.js";
+import { setupScrollbar } from "./scrollbar.js";
 import { readBakeryHours } from "./bakery-schedule.js";
 import { setupBakeryToday } from "./bakery-today.js";
 import { setupPreorder } from "./preorder.js";
@@ -12,3 +13,4 @@ try {
   console.error("Could not initialize the preorder form.", error);
 }
 setupBakeryToday(hours);
+setupScrollbar();

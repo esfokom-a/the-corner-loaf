@@ -2,6 +2,7 @@
 
 :root {
   color-scheme: light;
+  --color-white: #fff;
   --color-page: #fff8f0;
   --color-surface: #fffcf7;
   --color-warm: #fbe8d4;
@@ -16,12 +17,10 @@
   --color-visit-divider: #8bb39d;
   --color-footer-background: var(--color-accent);
   --color-footer-text: var(--color-page);
-  --color-footer-highlight: #fff;
+  --color-footer-highlight: var(--color-white);
   --color-footer-divider: var(--color-warm);
   --color-open: #35613f;
   --color-closed: #9b1c1c;
-  --color-whatsapp: #0d7038;
-  --color-whatsapp-hover: #095a2c;
 
   --font-heading: "Fraunces", Georgia, serif;
   --font-body: Inter, Arial, sans-serif;
@@ -49,11 +48,11 @@
 
   --page-gutter: var(--space-16);
 
+  --radius-pill: 999px;
+  --motion-fast: 160ms ease;
   --radius-small: 0.5rem;
   --radius-panel: 1rem;
-  --radius-card: 1.25rem;
   --radius-control: 0.75rem;
-  --radius-photo: 0.875rem;
 
   /* Transparent brown shadows softly separate raised surfaces. */
   --shadow-soft: 0 4px 16px rgba(56, 39, 30, 0.03);
@@ -149,7 +148,7 @@ section {
   gap: var(--space-4);
   min-block-size: 2.125rem;
   padding: var(--space-4) var(--space-12);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--pill-background);
   color: var(--color-surface);
   font-size: var(--text-small);

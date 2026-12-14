@@ -10,7 +10,7 @@
 }
 
 .nav-order-count {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding-inline: var(--space-4);
   min-inline-size: 1.3em;
   text-align: center;
@@ -158,11 +158,6 @@
   text-transform: uppercase;
 }
 
-.nav-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
 .nav-link.nav-preorder {
   display: flex;
   align-items: center;
@@ -277,16 +272,6 @@
     text-align: center;
   }
 
-  .nav-preorder-item {
-    display: flex;
-    align-self: stretch;
-  }
-
-  .nav-preorder-item .nav-preorder {
-    inline-size: 100%;
-    min-block-size: 3.5rem;
-  }
-
   .nav-list li:nth-child(4) {
     grid-column: 5;
   }
@@ -331,11 +316,11 @@
   @media (prefers-reduced-motion: no-preference) {
     .site-menu .nav-link {
       transition:
-        background-color 160ms ease,
-        color 160ms ease;
+        background-color var(--motion-fast),
+        color var(--motion-fast);
     }
     .site-menu .nav-link > span:first-child {
-      transition: scale 160ms ease;
+      transition: scale var(--motion-fast);
     }
     .site-menu .nav-link:is(:hover, :focus-visible) > span:first-child {
       scale: 1.06;
@@ -435,7 +420,7 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .footer-link-list a,
   .footer-icon-button {
-    transition: scale 160ms ease;
+    transition: scale var(--motion-fast);
   }
 
   .footer-link-list a {

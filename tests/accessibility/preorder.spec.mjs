@@ -329,6 +329,24 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
           },
         },
         { order: { bake: "Unknown bake", quantity: "2" } },
+        {
+          order: {
+            bake: "Chin Chin",
+            quantity: true,
+            pickup: "2026-12-08",
+            customer: "Invalid",
+            contact: "0241234567",
+          },
+        },
+        {
+          order: {
+            bake: "Chin Chin",
+            quantity: "1",
+            pickup: "2026-02-31",
+            customer: "Invalid",
+            contact: "0241234567",
+          },
+        },
       ]),
     );
   });

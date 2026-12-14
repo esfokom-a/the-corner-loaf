@@ -176,3 +176,46 @@ test("shows portion units and allows afternoon pickup for a morning bake", async
   await choosePickup(page, "2026-12-12", "13:00");
   await expect(page.locator('[name="pickupTime"]')).toHaveValue("13:00");
 });
+
+for (const change of ["removed", "counter-only"]) {
+  test(
+    "preserves a saved receipt when its only portion is " + change,
+    async ({ page }) => {
+      const items = structuredClone(menuItems);
+      const bread = items.find((item) => item.id === "sourdough");
+      if (change === "removed") items.splice(items.indexOf(bread), 1);
+      else bread.sale.loaf.preorder = false;
+      await serveMenu(page, items);
+      await page.addInitScript(() =>
+        localStorage.setItem(
+          "corner-loaf:preorder",
+          JSON.stringify({
+            customer: "Ama Mensah",
+            contact: "0241234567",
+            pickup: "2026-12-15",
+            pickupTime: "09:00",
+            items: [
+              {
+                key: "sourdough:loaf",
+                bake: "Sourdough Loaf",
+                quantity: 2,
+                unitPrice: 3200,
+              },
+            ],
+          }),
+        ),
+      );
+      await page.goto("/");
+      const saved = page.locator(".preorder-saved");
+      await expect(saved.locator(".order-item-name")).toContainText(
+        "Sourdough Loaf (unavailable for new orders)",
+      );
+      await expect(saved.locator("[data-order-total]")).toHaveText("GH₵ 64.00");
+      await page.locator("[data-saved-edit]").click();
+      await expect(page.locator(".preorder-cart-item:visible")).toHaveCount(0);
+      await expect(page.locator("[data-save-feedback]")).toContainText(
+        "Unavailable portions",
+      );
+    },
+  );
+}

@@ -491,7 +491,7 @@ function B(t, n, r) {
 			let t = e(u.row, "img", HTMLImageElement).cloneNode();
 			if (!(t instanceof HTMLImageElement)) throw Error("Missing thumbnail");
 			t.sizes = "44px", o.append(t);
-		} else o.dataset.unavailable = "true", s.textContent += " (no longer available)";
+		} else o.dataset.unavailable = "true", o.append(document.createElement("span")), s.textContent += " (unavailable for new orders)";
 		return o.append(s, c, l), o;
 	}));
 }
@@ -739,25 +739,20 @@ function X(e, t, n = !1) {
 	}], a = /* @__PURE__ */ new Map();
 	for (let e of i) {
 		if (!W(e) || typeof e.quantity != "number") continue;
-		if (n && Number.isInteger(e.quantity) && e.quantity > 0 && e.quantity <= 99 && Number.isSafeInteger(e.unitPrice) && Number(e.unitPrice) > 0 && typeof e.bake == "string") {
-			let n = typeof e.key == "string" ? e.key : `legacy:${e.bake}`;
-			if (!(typeof e.key == "string" ? t.has(e.key) : [...t.values()].some((t) => t.name === e.bake))) {
-				a.set(n, {
-					key: n,
-					bake: e.bake,
-					quantity: e.quantity,
-					unitPrice: Number(e.unitPrice),
-					unavailable: !0
-				});
-				continue;
-			}
-		}
-		let r = e.key === void 0 ? [...t.values()].find((t) => t.name === e.bake) : typeof e.key == "string" ? t.get(e.key) : void 0;
-		!r || !Number.isInteger(e.quantity) || e.quantity < 1 || e.quantity > r.maxQuantity || a.set(r.key, {
+		let r = e.key === void 0 ? [...t.values()].find((t) => t.name === e.bake) : typeof e.key == "string" ? t.get(e.key) : void 0, i = e.quantity;
+		if (!Number.isInteger(i) || i < 1 || i > (r?.maxQuantity ?? 99)) continue;
+		let o = e.unitPrice, s = e.key ?? r?.key ?? (typeof e.bake == "string" ? "legacy:" + e.bake : void 0);
+		n && typeof s == "string" && s.trim() && typeof e.bake == "string" && e.bake.trim() && typeof o == "number" && o > 0 && Number.isSafeInteger(o) && Number.isSafeInteger(o * i) ? a.set(s, {
+			key: s,
+			bake: e.bake,
+			quantity: i,
+			unitPrice: o,
+			...!r && { unavailable: !0 }
+		}) : r && a.set(r.key, {
 			key: r.key,
 			bake: r.name,
-			quantity: e.quantity,
-			unitPrice: n && typeof e.unitPrice == "number" && Number.isSafeInteger(e.unitPrice) && e.unitPrice > 0 && Number.isSafeInteger(e.unitPrice * e.quantity) ? e.unitPrice : r.unitPrice
+			quantity: i,
+			unitPrice: r.unitPrice
 		});
 	}
 	let o = (t) => typeof e[t] == "string" ? e[t] : "";
@@ -776,12 +771,12 @@ function ae(e) {
 function oe(e) {
 	Y(G, e);
 }
-function Z() {
+function se() {
 	try {
 		window.sessionStorage.removeItem(G);
 	} catch {}
 }
-function se(e) {
+function Z(e) {
 	let t = J(K, "localStorage"), n = t ?? J(K);
 	if (n === !1) return null;
 	let r = X(n, e, !0), i = (e) => !!(e?.items.length && e.customer && e.contact && /^\d{4}-\d{2}-\d{2}$/.test(e.pickup) && Number.isFinite(Date.parse(e.pickup)) && new Date(e.pickup).toISOString().startsWith(e.pickup) && (!e.pickupTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(e.pickupTime)));
@@ -817,7 +812,7 @@ function ue(n, r) {
 		contact: t(n, "contact")
 	}, a = e(n, "[data-open-bakes]", HTMLButtonElement), o = e(n, "#preorder-bake-dialog", HTMLDialogElement), s = e(n, "[data-open-pickup]", HTMLButtonElement), c = e(n, "#preorder-pickup-dialog", HTMLDialogElement), l = e(n, ".preorder-cancel-edit"), u = e(document, ".preorder-saved"), d = e(u, "[data-saved-edit]"), f = e(u, "[data-saved-remove]"), p = e(document, "#preorder-remove", HTMLDialogElement), m = e(n, "[data-save-label]"), h = e(n, "[data-save-feedback]"), g = ee(), _ = null, v = te(n, () => {
 		g.clear(), y(), O();
-	}), y = ie(n, r, v), b = se(v.catalog), x = document.querySelectorAll(".nav-order-count");
+	}), y = ie(n, r, v), b = Z(v.catalog), x = document.querySelectorAll(".nav-order-count");
 	function T(e) {
 		let t = e?.items.reduce((e, t) => e + t.quantity, 0) ?? 0;
 		for (let e of x) e.hidden = !t, e.textContent = String(t), e.parentElement?.setAttribute("aria-label", t ? `Preorder, ${t} saved ${t === 1 ? "item" : "items"}` : "Preorder");
@@ -883,13 +878,13 @@ function ue(n, r) {
 		if (!b) return;
 		n.hidden = !0;
 		let t = e(u, "[data-saved-notice]");
-		t.hidden = !b.missingItems, t.textContent = b.missingItems ? F : "", le(e(u, "[data-saved-pickup]"), b), B(e(u, ".preorder-review-items"), b.items, v.catalog), z(e(u, ".order-totals"), b.items), P.render(b), u.hidden = !1, Z();
+		t.hidden = !b.missingItems, t.textContent = b.missingItems ? F : "", le(e(u, "[data-saved-pickup]"), b), B(e(u, ".preorder-review-items"), b.items, v.catalog), z(e(u, ".order-totals"), b.items), P.render(b), u.hidden = !1, se();
 	}
 	function L() {
 		u.hidden = !0, n.hidden = !1, l.hidden = !b, m.textContent = b ? "Save changes" : "Save preorder", V(""), g.clear();
 	}
 	function R() {
-		b && (P.close(), k(b), L(), a.focus(), O());
+		b && (P.close(), k(b), L(), b.items.some(({ key: e }) => !v.catalog.has(e)) && V("Unavailable portions were left out of this edit. Cancel to keep the original preorder."), a.focus(), O());
 	}
 	function V(e, t = "") {
 		h.dataset.kind = t, h.textContent = e;

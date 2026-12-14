@@ -56,32 +56,6 @@ function normalizeOrder(
   const items = new Map<string, OrderItem>();
   for (const entry of entries) {
     if (!isRecord(entry) || typeof entry.quantity !== "number") continue;
-    if (
-      saved &&
-      Number.isInteger(entry.quantity) &&
-      entry.quantity > 0 &&
-      entry.quantity <= 99 &&
-      Number.isSafeInteger(entry.unitPrice) &&
-      Number(entry.unitPrice) > 0 &&
-      typeof entry.bake === "string"
-    ) {
-      const savedKey =
-        typeof entry.key === "string" ? entry.key : `legacy:${entry.bake}`;
-      const exists =
-        typeof entry.key === "string"
-          ? catalog.has(entry.key)
-          : [...catalog.values()].some((option) => option.name === entry.bake);
-      if (!exists) {
-        items.set(savedKey, {
-          key: savedKey,
-          bake: entry.bake,
-          quantity: entry.quantity,
-          unitPrice: Number(entry.unitPrice),
-          unavailable: true,
-        });
-        continue;
-      }
-    }
     // Older orders identified a single portion by its display name.
     const bake =
       entry.key === undefined
@@ -89,28 +63,46 @@ function normalizeOrder(
         : typeof entry.key === "string"
           ? catalog.get(entry.key)
           : undefined;
+    const quantity = entry.quantity;
     if (
-      !bake ||
-      !Number.isInteger(entry.quantity) ||
-      entry.quantity < 1 ||
-      entry.quantity > bake.maxQuantity
-    ) {
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > (bake?.maxQuantity ?? 99)
+    )
       continue;
+
+    // A saved receipt can outlive its catalogue entry. Drafts use current offers.
+    const price = entry.unitPrice;
+    const key =
+      entry.key ??
+      bake?.key ??
+      (typeof entry.bake === "string" ? "legacy:" + entry.bake : undefined);
+    if (
+      saved &&
+      typeof key === "string" &&
+      key.trim() &&
+      typeof entry.bake === "string" &&
+      entry.bake.trim() &&
+      typeof price === "number" &&
+      price > 0 &&
+      Number.isSafeInteger(price) &&
+      Number.isSafeInteger(price * quantity)
+    ) {
+      items.set(key, {
+        key,
+        bake: entry.bake,
+        quantity,
+        unitPrice: price,
+        ...(!bake && { unavailable: true }),
+      });
+    } else if (bake) {
+      items.set(bake.key, {
+        key: bake.key,
+        bake: bake.name,
+        quantity,
+        unitPrice: bake.unitPrice,
+      });
     }
-    items.set(bake.key, {
-      key: bake.key,
-      bake: bake.name,
-      quantity: entry.quantity,
-      // A saved receipt keeps its original price. Drafts and edits use today's offer.
-      unitPrice:
-        saved &&
-        typeof entry.unitPrice === "number" &&
-        Number.isSafeInteger(entry.unitPrice) &&
-        entry.unitPrice > 0 &&
-        Number.isSafeInteger(entry.unitPrice * entry.quantity)
-          ? entry.unitPrice
-          : bake.unitPrice,
-    });
   }
   const text = (key: string) =>
     typeof order[key] === "string" ? order[key] : "";

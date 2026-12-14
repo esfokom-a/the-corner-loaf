@@ -97,11 +97,10 @@ body {
   border-radius: var(--radius-pill);
   background: var(--color-text);
   box-shadow: 0 0 0 1px var(--color-surface);
-  opacity: 0.42;
 }
 
 .page-scrollbar > div:is(:hover, :active)::before {
-  opacity: 0.85;
+  inline-size: 6px;
 }
 
 @media (forced-colors: none) {

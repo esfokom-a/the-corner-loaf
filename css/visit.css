@@ -83,7 +83,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .status-link {
-    transition: transform 160ms ease;
+    transition: transform var(--motion-fast);
   }
 
   .status-link:hover {

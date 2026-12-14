@@ -21,28 +21,37 @@ function writeJson(key, value, storage = "sessionStorage") {
 }
 
 function normalizeOrder(order, catalog) {
-  if (!order || typeof order !== "object") return null;
+  if (!order || typeof order !== "object" || Array.isArray(order)) return null;
+  // Legacy single-bake orders stored the quantity as text.
+  const legacyQuantity =
+    typeof order.quantity === "string"
+      ? Number(order.quantity)
+      : order.quantity;
   const entries = Array.isArray(order.items)
     ? order.items
-    : [{ bake: order.bake, quantity: Number(order.quantity) }];
+    : [{ bake: order.bake, quantity: legacyQuantity }];
   const items = new Map();
   for (const entry of entries) {
+    const bake = catalog.get(entry?.bake);
     if (
-      catalog.has(entry?.bake) &&
-      Number.isInteger(entry.quantity) &&
-      entry.quantity >= 1 &&
-      entry.quantity <= 99
+      !bake ||
+      !Number.isInteger(entry.quantity) ||
+      entry.quantity < 1 ||
+      entry.quantity > bake.maxQuantity
     ) {
-      const unitPrice =
-        Number.isSafeInteger(entry.unitPrice) && entry.unitPrice >= 0
-          ? entry.unitPrice
-          : catalog.get(entry.bake).unitPrice;
-      items.set(entry.bake, {
-        bake: entry.bake,
-        quantity: entry.quantity,
-        unitPrice,
-      });
+      continue;
     }
+    const { quantity, unitPrice } = entry;
+    items.set(entry.bake, {
+      bake: entry.bake,
+      quantity,
+      unitPrice:
+        Number.isSafeInteger(unitPrice) &&
+        unitPrice >= 0 &&
+        Number.isSafeInteger(unitPrice * quantity)
+          ? unitPrice
+          : bake.unitPrice,
+    });
   }
   const text = (key) => (typeof order[key] === "string" ? order[key] : "");
   return {
@@ -76,14 +85,15 @@ export function loadSavedPreorder(catalog) {
   // A cleared order also suppresses the legacy order from this tab.
   if (stored === false) return null;
   const current = normalizeOrder(stored, catalog);
-  const canReview = (order) =>
+  const isSavedOrder = (order) =>
     order?.items.length &&
     order.customer &&
     order.contact &&
     /^\d{4}-\d{2}-\d{2}$/.test(order.pickup) &&
     Number.isFinite(Date.parse(order.pickup)) &&
+    new Date(order.pickup).toISOString().startsWith(order.pickup) &&
     (!order.pickupTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(order.pickupTime));
-  if (canReview(current)) {
+  if (isSavedOrder(current)) {
     if (persisted === null) savePreorder(current);
     return current;
   }
@@ -93,7 +103,7 @@ export function loadSavedPreorder(catalog) {
   const migrated =
     legacy
       .map((record) => normalizeOrder(record?.order, catalog))
-      .findLast(canReview) ?? null;
+      .findLast(isSavedOrder) ?? null;
   if (migrated) savePreorder(migrated);
   return migrated;
 }

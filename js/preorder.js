@@ -1,3 +1,4 @@
+import { setupContactEditor } from "./preorder-contact.js";
 import { formatCompactDate, formatPickupTime } from "./pickup-dates.js";
 import {
   renderOrderItems,
@@ -7,7 +8,6 @@ import {
 import { setupPreorderOptions } from "./preorder-options.js";
 import {
   readContact,
-  getContactIssue,
   getPickupIssue,
   getValidationIssue,
   setupPreorderFieldErrors,
@@ -35,7 +35,7 @@ function renderOrderPickup(container, order) {
   container.replaceChildren(date, " ", time, " ", zone);
 }
 
-export function setupPreorder(form) {
+export function setupPreorder(form, hours) {
   const fields = form.elements;
   const catalogTrigger = form.querySelector("[data-open-bakes]");
   const catalogDialog = form.querySelector("#preorder-bake-dialog");
@@ -46,18 +46,16 @@ export function setupPreorder(form) {
   const edit = savedCard.querySelector("[data-saved-edit]");
   const remove = savedCard.querySelector("[data-saved-remove]");
   const removal = document.querySelector("#preorder-remove");
-  const confirm = form.querySelector('[type="submit"]');
-  const saveLabel = confirm.querySelector("[data-save-label]");
+  const saveLabel = form.querySelector("[data-save-label]");
   const saveFeedback = form.querySelector("[data-save-feedback]");
   const fieldErrors = setupPreorderFieldErrors();
   let originalPickup;
 
   const basket = setupPreorderBasket(form, () => {
     fieldErrors.clear();
-    updatePickup();
     saveDraft();
   });
-  const updatePickup = setupPreorderOptions(form);
+  const updatePickup = setupPreorderOptions(form, hours);
   let saved = loadSavedPreorder(basket.catalog);
 
   const badges = document.querySelectorAll(".nav-order-count");
@@ -135,65 +133,16 @@ export function setupPreorder(form) {
     saveDraft();
   }
 
-  const details = savedCard.querySelector(".saved-contact");
-  const contactRow = details.querySelector(".saved-contact-row");
-  const contactEdit = contactRow.querySelector("[data-edit-contact]");
-  const editor = details.querySelector("form");
-  const storageError = editor.querySelector('[role="alert"]');
-
-  function renderContact() {
-    contactRow.querySelector("[data-saved-customer]").textContent =
-      saved.customer;
-    contactRow.querySelector("[data-saved-contact]").textContent =
-      saved.contact;
-  }
-  function closeEditor() {
-    fieldErrors.clear();
-    storageError.hidden = true;
-    editor.hidden = true;
-    contactRow.hidden = false;
-    editor.reset();
-    if (details.open) contactEdit.focus();
-  }
-  details.addEventListener("toggle", () => {
-    if (!details.open && !editor.hidden) closeEditor();
-  });
-  contactEdit.addEventListener("click", () => {
-    editor.elements.customer.value = saved.customer;
-    editor.elements.contact.value = saved.contact;
-    contactRow.hidden = true;
-    editor.hidden = false;
-    editor.elements.customer.focus();
-  });
-  editor
-    .querySelector(".preorder-cancel-edit")
-    .addEventListener("click", closeEditor);
-  editor.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeEditor();
-  });
-  editor.addEventListener("input", ({ target }) =>
-    fieldErrors.clearIfMatching(target.name),
+  const contactEditor = setupContactEditor(
+    savedCard.querySelector(".saved-contact"),
+    fieldErrors,
+    (contact) => {
+      const updated = { ...saved, ...contact };
+      if (!savePreorder(updated)) return false;
+      saved = updated;
+      return true;
+    },
   );
-  editor.addEventListener("submit", (event) => {
-    event.preventDefault();
-    storageError.hidden = true;
-    const contact = readContact(editor);
-    const issue = getContactIssue(editor, contact);
-    if (issue) {
-      fieldErrors.show(...issue);
-      return;
-    }
-    const updated = { ...saved, ...contact };
-    if (!savePreorder(updated)) {
-      storageError.textContent =
-        "Couldn’t save contact details. Please try again.";
-      storageError.hidden = false;
-      return;
-    }
-    saved = updated;
-    renderContact();
-    closeEditor();
-  });
 
   function showSavedState() {
     form.hidden = true;
@@ -204,21 +153,24 @@ export function setupPreorder(form) {
       basket.catalog,
     );
     renderOrderTotals(savedCard.querySelector(".order-totals"), saved.items);
-    renderContact();
-    details.open = false;
+    contactEditor.render(saved);
     savedCard.hidden = false;
     clearPreorderDraft();
   }
 
-  function startEditing() {
-    if (!editor.hidden) closeEditor();
-    restore(saved);
-    fieldErrors.clear();
+  function showForm() {
     savedCard.hidden = true;
     form.hidden = false;
-    cancel.hidden = false;
-    saveLabel.textContent = "Save changes";
+    cancel.hidden = !saved;
+    saveLabel.textContent = saved ? "Save changes" : "Save preorder";
     setSaveFeedback("");
+    fieldErrors.clear();
+  }
+
+  function startEditing() {
+    contactEditor.close();
+    restore(saved);
+    showForm();
     catalogTrigger.focus();
     saveDraft();
   }
@@ -233,9 +185,7 @@ export function setupPreorder(form) {
     showSavedState();
   } else {
     if (draft) restore(draft);
-    cancel.hidden = !saved;
-    saveLabel.textContent = saved ? "Save changes" : "Save preorder";
-    form.hidden = false;
+    showForm();
   }
   form.noValidate = true;
 
@@ -282,18 +232,14 @@ export function setupPreorder(form) {
         "We couldn’t remove the saved preorder. Try again.";
       return;
     }
-    if (!editor.hidden) closeEditor();
+    contactEditor.close();
     saved = null;
     updateNavCount(saved);
     removal.close();
     form.reset();
     basket.restore([]);
     updatePickup();
-    savedCard.hidden = true;
-    form.hidden = false;
-    cancel.hidden = true;
-    saveLabel.textContent = "Save preorder";
-    setSaveFeedback("");
+    showForm();
     catalogTrigger.focus();
   });
   document.querySelector("#bakes").addEventListener("click", (event) => {

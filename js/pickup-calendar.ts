@@ -1,6 +1,6 @@
 import type { Hours } from "./bakery-schedule";
 import { input, required } from "./dom";
-import { formatPickupDate, isPickupDate } from "./pickup-dates.js";
+import { formatPickupDate, isPickupDate } from "./pickup-dates";
 
 const monthLabel = new Intl.DateTimeFormat("en-GH", {
   timeZone: "UTC",
@@ -143,10 +143,9 @@ export function setupPickupCalendar(form: HTMLFormElement) {
 
     if (!datesChanged && month === targetMonth) {
       if (selectionChanged) {
-        required(days, '[aria-pressed="true"]')?.setAttribute(
-          "aria-pressed",
-          "false",
-        );
+        days
+          .querySelector('[aria-pressed="true"]')
+          ?.setAttribute("aria-pressed", "false");
         if (selected)
           days
             .querySelector(`[value="${selected}"]`)

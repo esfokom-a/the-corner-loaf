@@ -67,7 +67,7 @@ I transferred the existing names, descriptions, photos, prices and schedules int
 | Banana Bread | GH₵15 per slice | Thursday and Saturday |
 | Meat Pies | GH₵12 per piece | Wednesday and Friday |
 
-I used **serving** for chin chin and **piece** for croissants and meat pies. Marcus still needs to confirm those units because the original menu did not specify pack sizes. I kept banana bread slice-only because the published price covered one slice.
+I displayed the unit beside every menu price so customers can see what it buys. I used **serving** for chin chin and **piece** for croissants and meat pies. Marcus still needs to confirm those units because the original menu did not specify pack sizes. I kept banana bread slice-only because the published price covered one slice.
 
 Here is the actual banana bread entry. The price, baking days and preorder decision can change without rewriting its description.
 
@@ -91,7 +91,7 @@ const bananaBread: MenuItem = {
 
 I installed TypeScript and typescript-eslint with npm and enabled strict checking in [tsconfig.json](../tsconfig.json). I temporarily allowed JavaScript so the site could keep running while I converted the 13 application files in [small commits](https://github.com/esfokom-a/the-corner-loaf/pull/40/commits). I started with navigation and bakery hours, then worked through the basket, saved orders, pickup calendar and checkout.
 
-I added [checks for required page elements](../js/dom.ts) and checked [saved orders](../js/preorder-storage.ts) before reading them. Older orders used product names, so I kept support for those records. Saved receipts keep their original prices, while drafts and edits use current prices and flag unavailable portions.
+I added [checks for required page elements](../js/dom.ts) and checked [saved orders](../js/preorder-storage.ts) before reading them. Older orders used product names, so I kept support for those records. I kept the original names, quantities and prices on saved receipts so a weekly menu change cannot erase a purchase from view. Removed and counter-only portions stay visible with a warning. Drafts and edits use current prices and exclude those portions.
 
 The [menu renderer](../js/menu-renderer.ts) generates the weekly cards. I removed the separate preorder list from the HTML and made the [basket](../js/preorder-basket.ts) and [daily menu](../js/bakery-today.ts) read the same catalogue. The [pickup calendar](../js/preorder-options.ts) checks the whole basket. Sourdough and whole wheat share Friday, but banana bread and meat pies need separate pickups because their baking days never overlap.
 
@@ -101,8 +101,8 @@ For a weekly update, I edit the catalogue and run `npm run menu:sync`. It checks
 
 ## What I verified and what still needs judgement
 
-I installed the locked dependencies with `npm ci` in a fresh checkout. TypeScript checked all 19 source files before Vite built the site. ESLint, Prettier, the [generated file checks](../.github/workflows/ci.yml) and all 28 browser and accessibility tests passed.
+I installed the locked dependencies with `npm ci` in a fresh checkout. TypeScript checked all 19 source files before Vite built the site. ESLint, Prettier, the [generated file checks](../.github/workflows/ci.yml) and all 32 browser and accessibility tests passed.
 
 The [catalogue tests](../tests/accessibility/preorder-catalog.spec.mjs) used sample prices to check a case outside the current menu. Two GH₵15 slices and a GH₵80 loaf totalled GH₵110. When the slice became counter-only and the loaf changed to GH₵85, the restored draft kept only the loaf and showed a notice.
 
-TypeScript checks which details belong together. The [menu generator](../js/menu-renderer.ts) rejects duplicate IDs, blank required text, invalid season dates and prices that are not positive whole pesewas. I left product names open so Marcus can introduce a new bake without changing the model. That also means the code cannot tell whether someone has mistakenly listed a meat pie as a loaf.
+TypeScript checks which details belong together. The [menu generator](../js/menu-renderer.ts) rejects duplicate IDs, blank required text, invalid season dates, seasons with no scheduled baking day and prices that are not positive whole pesewas. I left product names open so Marcus can introduce a new bake without changing the model. That also means the code cannot tell whether someone has mistakenly listed a meat pie as a loaf.

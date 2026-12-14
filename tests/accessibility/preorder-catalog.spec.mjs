@@ -1,7 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { renderMenu } from "../../js/menu-renderer.ts";
 import { menuItems } from "../../js/menu-data.ts";
-import { addBake, openPickup, pickupCalendar } from "./preorder-controls.mjs";
+import {
+  addBake,
+  choosePickup,
+  openPickup,
+  pickupCalendar,
+} from "./preorder-controls.mjs";
 
 async function serveMenu(page, items) {
   await page.route("**/js/menu-data.ts*", (route) =>
@@ -154,4 +159,20 @@ test("keeps a saved receipt visible when its product leaves the catalogue", asyn
   await expect(page.locator("[data-saved-notice]")).toContainText(
     "no longer available",
   );
+});
+
+test("shows portion units and allows afternoon pickup for a morning bake", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-12T07:00:00Z"));
+  await page.goto("/");
+  await expect(page.locator("#bake-chin-chin .product-price")).toContainText(
+    "per serving",
+  );
+  await expect(
+    page.locator("#bake-butter-croissants .product-price"),
+  ).toContainText("per piece");
+  await addBake(page, "Butter Croissants");
+  await choosePickup(page, "2026-12-12", "13:00");
+  await expect(page.locator('[name="pickupTime"]')).toHaveValue("13:00");
 });

@@ -1,20 +1,15 @@
-import { menuItems } from "./menu-data.js";
-import { renderMenu } from "./menu-renderer.js";
-import { setupNavigation } from "./navigation.js";
-import { setupScrollbar } from "./scrollbar.js";
-import { readBakeryHours } from "./bakery-schedule.js";
-import { setupBakeryToday } from "./bakery-today.js";
-import { setupPreorder } from "./preorder.js";
+import { required } from "./dom";
+import { setupNavigation } from "./navigation";
+import { setupScrollbar } from "./scrollbar";
+import { readBakeryHours } from "./bakery-schedule";
+import { setupBakeryToday } from "./bakery-today";
+import { setupPreorder } from "./preorder";
 
 setupNavigation();
-renderMenu(menuItems);
-const hoursList = document.querySelector(".hours-list");
-const preorderForm = document.querySelector("#preorder-form");
-if (!hoursList || !preorderForm)
-  throw new Error("Required page content is missing.");
-const hours = readBakeryHours(hoursList);
+const hours = readBakeryHours(required(document, ".hours-list"));
 try {
-  setupPreorder(preorderForm, hours);
+  // Build the picker in catalog order before the menu groups its cards by day.
+  setupPreorder(required(document, "#preorder-form", HTMLFormElement), hours);
 } catch (error) {
   console.error("Could not initialize the preorder form.", error);
 }

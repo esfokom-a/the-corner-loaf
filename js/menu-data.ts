@@ -1,30 +1,28 @@
-import type { MenuItem } from "./menu-model.js";
-
-const preorderable = { preorder: true } as const;
+import type { MenuItem } from "./menu-model";
 
 export const menuItems: MenuItem[] = [
   {
-    id: "sourdough-loaf",
+    id: "sourdough",
     name: "Sourdough Loaf",
     photo: {
       src: "assets/sourdough-loaf-cutout.webp",
       alt: "Round sourdough loaf with a golden, scored crust",
     },
     description: "Crusty, soft and chewy.",
-    sale: { kind: "loaf", loaf: { ...preorderable, pricePesewas: 3500 } },
+    sale: { kind: "loaf", loaf: { pricePesewas: 3500, preorder: true } },
     schedule: { kind: "selected-days", days: ["Tue", "Fri"] },
     morningOnly: false,
     season: { kind: "year-round" },
   },
   {
-    id: "whole-wheat-loaf",
+    id: "whole-wheat",
     name: "Whole Wheat Loaf",
     photo: {
       src: "assets/whole-wheat-loaf-cutout.webp",
       alt: "Rustic whole wheat loaf with a flour-dusted crust",
     },
     description: "Hearty with a nutty flavour.",
-    sale: { kind: "loaf", loaf: { ...preorderable, pricePesewas: 2800 } },
+    sale: { kind: "loaf", loaf: { pricePesewas: 2800, preorder: true } },
     schedule: { kind: "selected-days", days: ["Mon", "Wed", "Fri"] },
     morningOnly: false,
     season: { kind: "year-round" },
@@ -36,7 +34,8 @@ export const menuItems: MenuItem[] = [
       src: "assets/chin-chin-cutout.webp",
       alt: "Pile of golden chin chin pieces",
     },
-    sale: { kind: "snack", serving: { ...preorderable, pricePesewas: 2000 } },
+    description: "Crunchy, lightly sweet bites.",
+    sale: { kind: "snack", serving: { pricePesewas: 2000, preorder: true } },
     schedule: { kind: "every-open-day" },
     morningOnly: false,
     season: { kind: "year-round" },
@@ -46,10 +45,10 @@ export const menuItems: MenuItem[] = [
     name: "Butter Croissants",
     photo: {
       src: "assets/butter-croissants-cutout.webp",
-      alt: "Golden butter croissants",
+      alt: "Golden butter croissant",
     },
-    description: "Buttery, flaky croissants, baked in the morning only.",
-    sale: { kind: "pastry", piece: { ...preorderable, pricePesewas: 1800 } },
+    description: "Buttery, flaky croissants.",
+    sale: { kind: "pastry", piece: { pricePesewas: 1800, preorder: true } },
     schedule: { kind: "selected-days", days: ["Sat"] },
     morningOnly: true,
     season: { kind: "year-round" },
@@ -62,7 +61,7 @@ export const menuItems: MenuItem[] = [
       alt: "Two slices of banana bread",
     },
     description: "Moist banana bread with a light sweetness.",
-    sale: { kind: "slice", slice: { ...preorderable, pricePesewas: 1500 } },
+    sale: { kind: "slice", slice: { pricePesewas: 1500, preorder: true } },
     schedule: { kind: "selected-days", days: ["Thu", "Sat"] },
     morningOnly: false,
     season: { kind: "year-round" },
@@ -76,7 +75,7 @@ export const menuItems: MenuItem[] = [
     },
     description:
       "Short-crust pastry filled with spiced minced meat and vegetables.",
-    sale: { kind: "pastry", piece: { ...preorderable, pricePesewas: 1200 } },
+    sale: { kind: "pastry", piece: { pricePesewas: 1200, preorder: true } },
     schedule: { kind: "selected-days", days: ["Wed", "Fri"] },
     morningOnly: false,
     season: { kind: "year-round" },

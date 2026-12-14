@@ -1,14 +1,15 @@
+import { required } from "./dom";
 export function setupNavigation() {
-  const menu = document.querySelector(".site-menu");
-  const openMenu = document.querySelector(".menu-toggle");
-  const closeMenu = menu.querySelector(".menu-close");
+  const menu = required(document, ".site-menu");
+  const openMenu = required(document, ".menu-toggle");
+  const closeMenu = required(menu, ".menu-close");
   const mobileNav = matchMedia("(width < 59rem)");
-  const behindMenu = document.querySelectorAll(
+  const behindMenu = document.querySelectorAll<HTMLElement>(
     ".site-wordmark, .mobile-nav-actions, body > .skip-link, main, .site-footer",
   );
   openMenu.setAttribute("aria-expanded", "false");
 
-  function setMenuOpen(open) {
+  function setMenuOpen(open: boolean) {
     menu.classList.toggle("is-open", open);
     openMenu.setAttribute("aria-expanded", String(open));
     if (open) closeMenu.focus({ preventScroll: true });
@@ -27,6 +28,7 @@ export function setupNavigation() {
   menu.addEventListener("click", (event) => {
     const expanded = menu.classList.contains("is-open");
     if (mobileNav.matches && !expanded) return;
+    if (!(event.target instanceof Element)) return;
     const link = event.target.closest("a");
     if (link === closeMenu) {
       event.preventDefault();

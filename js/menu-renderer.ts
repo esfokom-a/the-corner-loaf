@@ -1,111 +1,108 @@
-import type { MenuItem, OpenDay } from "./menu-model.js";
+import type { MenuItem } from "./menu-model";
+import { bakeDays, offersFor } from "./menu-catalog.ts";
 
-const dayLabels: Record<OpenDay, string> = {
-  Mon: "Monday",
-  Tue: "Tuesday",
-  Wed: "Wednesday",
-  Thu: "Thursday",
-  Fri: "Friday",
-  Sat: "Saturday",
-};
-
-function primaryOffer(item: MenuItem) {
-  switch (item.sale.kind) {
-    case "pastry":
-      return item.sale.piece;
-    case "snack":
-      return item.sale.serving;
-    case "slice":
-      return item.sale.slice;
-    case "loaf":
-      return item.sale.loaf;
-    case "slice-and-loaf":
-      return item.sale.slice;
-  }
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
-export function renderMenu(items: MenuItem[]): void {
-  const list = document.querySelector<HTMLUListElement>("#today-bakes");
-  if (!list) throw new Error("Menu list #today-bakes is missing.");
+function isDate(value: string) {
+  const date = new Date(value + "T00:00:00Z");
+  return (
+    Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+  );
+}
 
-  list.replaceChildren(
-    ...items.map((item) => {
-      const card = document.createElement("li");
-      card.className = "product";
-      card.id = `bake-${item.id}`;
-      if (primaryOffer(item).preorder) card.dataset.preorderBake = "";
-      if (item.schedule.kind === "selected-days") {
-        const dayNumbers = item.schedule.days.map(
-          (day) => Object.keys(dayLabels).indexOf(day) + 1,
-        );
-        card.dataset.bakeDays = dayNumbers.join(" ");
-      } else {
-        card.dataset.bakeDays = "1 2 3 4 5 6";
-      }
+function renderCard(item: MenuItem) {
+  const { photo, season, morningOnly } = item;
+  const days = bakeDays(item.schedule);
+  const offers = offersFor(item);
+  if (
+    ![item.id, item.name, photo.src, photo.alt].every((value) =>
+      value.trim(),
+    ) ||
+    !days.length
+  )
+    throw new Error("Incomplete menu item: " + item.id);
+  if (
+    offers.some(
+      ({ unitPrice }) => !Number.isSafeInteger(unitPrice) || unitPrice <= 0,
+    )
+  )
+    throw new Error("Invalid price for " + item.id);
+  if (
+    season.kind === "seasonal" &&
+    (!isDate(season.start) || !isDate(season.end) || season.end < season.start)
+  )
+    throw new Error("Invalid season for " + item.id);
+  const names = days.map((day) => day.name);
+  const label =
+    new Intl.ListFormat("en").format(names) + (morningOnly ? " mornings" : "");
+  const badges = days
+    .map(
+      ({ key, name }) =>
+        `<abbr title="${name}" aria-hidden="true">${key.toUpperCase()}</abbr>`,
+    )
+    .join(" ");
+  const name = escapeHtml(item.name);
+  const prices = offers
+    .map(({ unit, key, unitPrice, preorder }) => {
+      const amount = (unitPrice / 100).toFixed(2);
+      const suffix = offers.length > 1 ? " " + unit : "";
+      const link = preorder
+        ? `<a class="card-preorder pill-link" href="#preorder" data-offer="${escapeHtml(key)}" aria-label="Preorder ${name}${suffix}">
+        Preorder${suffix}
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" />
+          <path d="m8 16 8-8m-6 0h6v6" />
+        </svg>
+      </a>`
+        : "";
+      return `<p class="product-price">
+      <span class="product-currency">GH&#8373;</span>
+      <span class="product-amount">${amount}</span>
+      ${unit === "loaf" || unit === "slice" ? `<span class="product-currency">per ${unit}</span>` : ""}
+    </p>${link}`;
+    })
+    .join("");
+  const src = escapeHtml(photo.src);
+  const small = src.replace(/-cutout\.webp$/, "-cutout-small.webp");
+  const description = [
+    item.description,
+    morningOnly ? "Baked in the morning only." : "",
+    season.kind === "seasonal"
+      ? `Available ${season.start} to ${season.end}.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return `<li class="product" id="bake-${escapeHtml(item.id)}">
+    <img class="product-image" src="${src}"
+      ${small !== src ? `srcset="${small} 176w, ${src} 640w"` : ""}
+      sizes="(min-width: 48rem) 160px, 96px" alt="${escapeHtml(photo.alt)}"
+      width="640" height="640" decoding="async" />
+    <div class="product-copy">
+      <h3>${name}</h3>
+      <div class="bake-schedule" role="group" aria-label="Bake days: ${label}">${badges}</div>
+      ${description ? `<p class="product-description">${escapeHtml(description)}</p>` : ""}
+    </div>
+    <div class="product-order">
+      ${prices}
+    </div>
+  </li>`;
+}
 
-      const image = document.createElement("img");
-      image.className = "product-image";
-      image.src = item.photo.src;
-      image.srcset = `${item.photo.src.replace("-cutout.webp", "-cutout-small.webp")} 176w, ${item.photo.src} 640w`;
-      image.sizes = "(min-width: 48rem) 160px, 96px";
-      image.alt = item.photo.alt;
-      image.width = 640;
-      image.height = 640;
-      image.decoding = "async";
-
-      const copy = document.createElement("div");
-      copy.className = "product-copy";
-      const heading = document.createElement("h3");
-      heading.textContent = item.name;
-      const schedule = document.createElement("div");
-      schedule.className = "bake-schedule";
-      schedule.setAttribute("role", "group");
-      const days =
-        item.schedule.kind === "every-open-day"
-          ? (Object.keys(dayLabels) as OpenDay[])
-          : item.schedule.days;
-      schedule.setAttribute(
-        "aria-label",
-        `Bake days: ${days.map((day) => dayLabels[day]).join(", ")}${item.morningOnly ? " mornings" : ""}`,
-      );
-      for (const day of days) {
-        const abbreviation = document.createElement("abbr");
-        abbreviation.title = dayLabels[day];
-        abbreviation.setAttribute("aria-hidden", "true");
-        abbreviation.textContent = day.toUpperCase();
-        schedule.append(abbreviation);
-      }
-      copy.append(heading, schedule);
-      if (item.description) {
-        const description = document.createElement("p");
-        description.className = "product-description";
-        description.textContent = item.description;
-        copy.append(description);
-      }
-
-      const offer = primaryOffer(item);
-      const order = document.createElement("div");
-      order.className = "product-order";
-      const price = document.createElement("p");
-      price.className = "product-price";
-      const currency = document.createElement("span");
-      currency.className = "product-currency";
-      currency.textContent = "GH₵";
-      const amount = document.createElement("span");
-      amount.className = "product-amount";
-      amount.textContent = (offer.pricePesewas / 100).toFixed(2);
-      price.append(currency, amount);
-      order.append(price);
-      if (offer.preorder) {
-        const link = document.createElement("a");
-        link.className = "card-preorder pill-link";
-        link.href = "#preorder";
-        link.setAttribute("aria-label", `Preorder ${item.name}`);
-        link.textContent = "Preorder";
-        order.append(link);
-      }
-      card.append(image, copy, order);
-      return card;
-    }),
+export function renderMenu(html: string, items: MenuItem[]) {
+  if (new Set(items.map((item) => item.id)).size !== items.length)
+    throw new Error("Duplicate menu item ID");
+  const slot = /<!-- menu:start -->[\s\S]*?<!-- menu:end -->/;
+  if (!slot.test(html)) throw new Error("Missing menu markers in index.html");
+  return html.replace(
+    slot,
+    () =>
+      `<!-- menu:start -->\n${items.map(renderCard).join("\n")}\n<!-- menu:end -->`,
   );
 }

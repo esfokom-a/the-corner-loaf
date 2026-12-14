@@ -1,15 +1,16 @@
 # The Corner Loaf
 
-A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visitors can browse Menu today, check prices and opening hours, and try the preorder form. The contact section provides WhatsApp and email links for general enquiries.
+A mobile-first bakery website built with HTML, CSS, and TypeScript compiled to browser JavaScript. Visitors can browse Menu today, check prices and opening hours, and try the preorder form. The contact section provides WhatsApp and email links for general enquiries.
 
 [View the live website on GitHub Pages](https://esfokom-a.github.io/the-corner-loaf/).
 
 ## Project structure
 
-- `index.html` contains the full page, including the weekly opening hours and the bake days on each menu card.
+- `js/menu-data.ts` is the weekly menu. Edit it to change bakes, prices in pesewas, preorder choices and schedules. Use YYYY-MM-DD for seasonal dates, including the first and last days.
+- `js/menu-renderer.ts` generates menu cards for Vite preview and builds. Run `npm run menu:sync` after catalogue or renderer edits and commit the generated `index.html` and `assets/site.js` alongside them. GitHub Pages serves this HTML directly, so customers can read the weekly menu without JavaScript. CI checks both generated files against the same catalogue.
 - `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake picker and pickup calendar. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos and transparent bake cutouts. The cutouts use 176 px and 640 px WebP variants for the menu, catalog, and cart. The folder also holds the favicon and WhatsApp icon.
-- `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle the basket, pickup options, validation and browser storage. `js/preorder-contact.js` handles inline contact editing. `js/navigation.js` manages menu focus and section scrolling.
+- `js/script.ts` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.ts` shares Accra time and schedule data across both workflows. The preorder modules handle the basket, pickup options, validation and browser storage. `js/preorder-contact.ts` handles inline contact editing. `js/navigation.ts` manages menu focus and section scrolling.
 
 ## Design system
 
@@ -17,7 +18,7 @@ Use the custom properties in [css/styles.css](css/styles.css) for shared styles.
 
 - **Type.** Use `--font-heading` (Fraunces) for headings, `--font-body` (Inter) for body copy, form labels and pickup summaries, and `--font-nav` (Barlow Semi Condensed) for navigation and compact actions. The `--text-*` and `--leading-*` properties define shared sizes and line heights.
 - **Colour.** Use `--color-text` for brown text, `--color-accent` for orange navigation and highlights, and `--color-visit-background` for the green visit section and preorder shortcut. Footer colours reference the shared palette.
-- **Layout and motion.** Use `--space-*`, `--page-gutter` and `--radius-*` for shared spacing and corners. Use `--motion-fast` for short transitions and respect reduced motion. The mobile menu switches to desktop navigation at 59rem. Keep the media query in `js/navigation.js` in sync with `css/header-footer.css`.
+- **Layout and motion.** Use `--space-*`, `--page-gutter` and `--radius-*` for shared spacing and corners. Use `--motion-fast` for short transitions and respect reduced motion. The mobile menu switches to desktop navigation at 59rem. Keep the media query in `js/navigation.ts` in sync with `css/header-footer.css`.
 
 ## Stylesheet caching
 
@@ -40,13 +41,17 @@ Vite serves the site over HTTP and updates the preview as you edit. Opening `ind
 
 ## TypeScript and production build
 
-Run `npm run typecheck` to check TypeScript in `js/` without writing files. Strict checks include implicit any and null checks. Indexed reads may also return undefined. During migration, `allowJs` lets existing JavaScript modules coexist with TypeScript. Their bodies remain unchecked by TypeScript while `checkJs` is off.
+Run `npm run typecheck` to check all application modules in `js/` without writing files. The source check rejects JavaScript files there, including files the compiler would otherwise skip with `allowJs` disabled. Generated browser JavaScript, development scripts and Playwright tests live outside that directory.
+
+Strict checks catch implicit `any` and unsafe use of missing values. Indexed reads can return `undefined`. Optional properties may be omitted, but explicitly assigning `undefined` requires the type to allow it. The compiler also checks unused locals and parameters, incomplete return paths and switch fallthrough.
+
+Vite loads `js/script.ts` directly. For browser-only changes, run `npm run browser:sync` and commit the generated `assets/site.js` for the current branch-based GitHub Pages deployment. CI checks that this bundle matches the source.
 
 Run `npm run build` to type-check first and then bundle the site with Vite. A type error stops the build before Vite runs. The generated `dist/` folder uses relative asset paths for GitHub Pages. Run `npx vite preview` to preview it locally. The build does not publish the site.
 
 ## Linting and formatting
 
-- **ESLint** checks the browser scripts in `js/` when you run `npm run lint`. The config applies ESLint's recommended rules, adds typescript-eslint's recommended rules for TypeScript, and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, ESLint flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
+- **ESLint** checks the browser scripts in `js/` when you run `npm run lint`. The config applies ESLint's recommended rules, adds typescript-eslint's recommended rules for TypeScript, and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, the TypeScript compiler flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
 - **Prettier** gives `index.html` and the files in `css/` and `js/` a consistent format. The empty `.prettierrc` uses Prettier's defaults. Without a shared formatter, contributors' editor settings can produce different indentation and line wrapping, making it harder to spot functional changes in a review. Run `npm run format:check` to detect differences or `npm run format` to apply the formatting. To format a single file, run `npx prettier --write path/to/file`.
 
 Existing site files may report formatting differences. Keep the initial formatting pass and future formatting-only changes in separate commits so reviewers can focus on behavior changes in a pull request. Commit `package-lock.json` when changing tool dependencies so contributors install the same versions.
@@ -67,7 +72,7 @@ The suite runs axe scans for automatically detectable WCAG 2.1 A and AA violatio
 
 ## Git hooks
 
-Husky sets up the Git hooks during `npm ci`. The `pre-commit` hook runs `npm run lint:staged`, which uses lint-staged to run ESLint on staged JavaScript and TypeScript files in `js/`. When a file has both staged and unstaged edits, lint-staged temporarily hides the unstaged edits so ESLint sees what will be committed. Without that step, an unstaged fix could hide an error in the commit. Run `npm run lint` to check all browser scripts.
+Husky sets up the Git hooks during `npm ci`. The `pre-commit` hook runs `npm run lint:staged`, which uses lint-staged to run ESLint on staged TypeScript files in `js/`. When a file has both staged and unstaged edits, lint-staged temporarily hides the unstaged edits so ESLint sees what will be committed. Without that step, an unstaged fix could hide an error in the commit. Run `npm run lint` to check all browser scripts.
 
 The `commit-msg` hook checks that the first line uses an allowed type, a scope, and a subject as described in the [commit message guide](CONTRIBUTING.md#commit-messages). For example, use `fix(hours): correct opening hours`. The hook rejects subjects that omit the scope.
 
@@ -79,13 +84,13 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 The opening status uses Accra time and the published weekly hours. **Menu today** shows the bakes scheduled for that day. The menu keeps its schedule visible after closing, and the **Our other bakes** disclosure gives customers options for another day. The display uses the weekly bake schedule, so customers can contact Marcus to confirm stock. Without JavaScript, the page shows the weekly opening hours and all bakes with their bake days.
 
-**Preorder** lets customers add one bake at a time from the menu or the picker. The quantity controls accept 1–99 per bake. The bin removes an item. The basket calculates totals in pesewas and displays Ghana cedis. Pickup times follow Accra opening hours in hourly steps, starting one hour after opening and ending one hour before closing. Elapsed slots and closed days are unavailable.
+**Preorder** uses the eligible portions generated from the TypeScript catalogue. Each portion has a separate basket key and a quantity of 1–99. The menu and picker share the same prices. Drafts and edits use current prices. Saved receipts retain their original prices. The bin removes an item. The basket calculates totals in pesewas and displays Ghana cedis. Pickup times follow Accra opening hours in hourly steps, starting one hour after opening and ending one hour before closing. Pickup dates must fall within the baking days and seasons of every selected portion. Morning-only describes baking time. Elapsed slots and closed days are unavailable.
 
 **Saving and privacy.** This static demo saves directly in the browser. Customers must contact Marcus to confirm an order. The form accepts Ghanaian and international phone numbers and normalizes local numbers to `+233`. The saved card supports contact-only edits, full edits and removal with confirmation.
 
 - `sessionStorage` holds the current tab’s unfinished draft under `corner-loaf:preorder-draft`.
 - `localStorage` holds one saved order, including name and phone, under `corner-loaf:preorder`. It persists across browser restarts. The nav badge counts saved quantities.
-- [Storage migration](js/preorder-storage.js) reads older session orders, including the latest usable entry in `corner-loaf:preorder-list`. Removal stores `false` to prevent an older record from reappearing.
+- [Storage migration](js/preorder-storage.ts) reads older session orders, including the latest usable entry in `corner-loaf:preorder-list`. Removal stores `false` to prevent an older record from reappearing.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 

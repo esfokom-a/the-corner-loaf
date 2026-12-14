@@ -1,31 +1,31 @@
-import {
-  getAccraClock,
-  getBakeDays,
-  getOpeningStatus,
-} from "./bakery-schedule.js";
+import { menuItems } from "./menu-data";
+import { bakeDays, inSeason } from "./menu-catalog";
+import { required } from "./dom";
+import { type Hours, getAccraClock, getOpeningStatus } from "./bakery-schedule";
 
 let isBakeryTodayInitialized = false;
 
-export function setupBakeryToday(hours) {
+export function setupBakeryToday(hours: Hours) {
   if (isBakeryTodayInitialized) return;
 
-  const panel = document.querySelector(".opening-panel");
-  const heading = panel.querySelector("#opening-heading");
-  const detail = panel.querySelector(".status-detail");
+  const panel = required(document, ".opening-panel");
+  const heading = required(panel, "#opening-heading");
+  const detail = required(panel, ".status-detail");
   const timeLabel = document.createElement("strong");
-  const menu = document.querySelector("#bakes");
-  const menuHeading = menu.querySelector("#bakes-heading");
-  const todayList = menu.querySelector("#today-bakes");
-  const otherBakes = menu.querySelector(".other-bakes");
-  const otherList = otherBakes.querySelector("ul");
-  const empty = menu.querySelector("#today-bakes-empty");
-  const catalog = Array.from(todayList.children, (card) => ({
-    card,
-    days: getBakeDays(card),
+  const menu = required(document, "#bakes");
+  const menuHeading = required(menu, "#bakes-heading");
+  const todayList = required(menu, "#today-bakes");
+  const otherBakes = required(menu, ".other-bakes");
+  const otherList = required(otherBakes, "ul");
+  const empty = required(menu, "#today-bakes-empty");
+  const catalog = menuItems.map((item) => ({
+    card: required(todayList, "#bake-" + CSS.escape(item.id)),
+    days: bakeDays(item.schedule).map((day) => day.number),
+    season: item.season,
   }));
-  // The menu has no rendered weekday until the first refresh.
-  let renderedDay;
-  let timer;
+  // A season can change even when a returning tab shows the same weekday.
+  let renderedDate: string | undefined;
+  let timer: number | undefined;
 
   function refresh() {
     clearTimeout(timer);
@@ -52,10 +52,12 @@ export function setupBakeryToday(hours) {
     }
 
     const day = clock.date.getUTCDay();
-    if (renderedDay !== day) {
-      const today = [];
-      const later = [];
-      for (const { card, days } of catalog) {
+    const date = clock.date.toISOString().slice(0, 10);
+    if (renderedDate !== date) {
+      const today: HTMLElement[] = [];
+      const later: HTMLElement[] = [];
+      for (const { card, days, season } of catalog) {
+        if (!inSeason(season, date)) continue;
         (hours.has(day) && days.includes(day) ? today : later).push(card);
       }
       todayList.replaceChildren(...today);
@@ -63,7 +65,7 @@ export function setupBakeryToday(hours) {
       todayList.hidden = today.length === 0;
       empty.hidden = today.length > 0;
       otherBakes.hidden = later.length === 0;
-      renderedDay = day;
+      renderedDate = date;
     }
 
     if (!document.hidden) {

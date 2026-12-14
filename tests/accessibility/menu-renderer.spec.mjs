@@ -27,6 +27,15 @@ test("rejects duplicate IDs, invalid prices and invalid seasons before publishin
       renderMenu(slot, [{ ...bake, season: { ...bake.season, end } }]),
     ).toThrow("Invalid season");
   }
+  expect(() =>
+    renderMenu(slot, [
+      {
+        ...bake,
+        schedule: { kind: "selected-days", days: ["Tue", "Fri"] },
+        season: { kind: "seasonal", start: "2026-12-14", end: "2026-12-14" },
+      },
+    ]),
+  ).toThrow("Season has no scheduled bake day");
 });
 
 test("renders both prices for a seasonal counter-only bake without a description", async ({
@@ -47,4 +56,25 @@ test("renders both prices for a seasonal counter-only bake without a description
     page.getByRole("group", { name: "Bake days: Saturday" }),
   ).toBeVisible();
   await expect(page.locator(".card-preorder")).toHaveCount(0);
+});
+
+test("labels piece and serving prices explicitly", async ({ page }) => {
+  const items = [
+    {
+      ...bake,
+      sale: { kind: "pastry", piece: { pricePesewas: 1800, preorder: true } },
+    },
+    {
+      ...bake,
+      id: "snack",
+      sale: { kind: "snack", serving: { pricePesewas: 2000, preorder: true } },
+    },
+  ];
+  await page.setContent(
+    renderMenu("<ul><!-- menu:start --><!-- menu:end --></ul>", items),
+  );
+  await expect(page.locator(".product-price")).toHaveText([
+    /18\.00\s*per piece/,
+    /20\.00\s*per serving/,
+  ]);
 });

@@ -124,3 +124,34 @@ test("updates a price and removes a discontinued product from a restored draft",
     "no longer available",
   );
 });
+
+test("keeps a saved receipt visible when its product leaves the catalogue", async ({
+  page,
+}) => {
+  const retiredOrder = {
+    items: [
+      {
+        key: "retired-bake:piece",
+        bake: "Retired Bake",
+        quantity: 2,
+        unitPrice: 1750,
+      },
+    ],
+    pickup: "2026-12-15",
+    pickupTime: "12:00",
+    customer: "Ama",
+    contact: "0241234567",
+  };
+  await page.addInitScript((order) => {
+    localStorage.setItem("corner-loaf:preorder", JSON.stringify(order));
+  }, retiredOrder);
+  await serveMenu(page, menuItems);
+  await page.goto("/");
+  await expect(page.locator(".preorder-saved")).toBeVisible();
+  await expect(page.locator(".preorder-review-items")).toContainText(
+    "Retired Bake",
+  );
+  await expect(page.locator("[data-saved-notice]")).toContainText(
+    "no longer available",
+  );
+});

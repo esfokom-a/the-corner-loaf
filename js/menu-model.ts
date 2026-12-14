@@ -26,6 +26,7 @@ export type MenuItem = {
   description?: string;
   sale: Sale;
   schedule: Schedule;
+  /** Restricts when the bake is made, not the customer pickup window. */
   morningOnly: boolean;
   season: Season;
 };

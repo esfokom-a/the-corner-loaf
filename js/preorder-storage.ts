@@ -56,6 +56,32 @@ function normalizeOrder(
   const items = new Map<string, OrderItem>();
   for (const entry of entries) {
     if (!isRecord(entry) || typeof entry.quantity !== "number") continue;
+    if (
+      saved &&
+      Number.isInteger(entry.quantity) &&
+      entry.quantity > 0 &&
+      entry.quantity <= 99 &&
+      Number.isSafeInteger(entry.unitPrice) &&
+      Number(entry.unitPrice) > 0 &&
+      typeof entry.bake === "string"
+    ) {
+      const savedKey =
+        typeof entry.key === "string" ? entry.key : `legacy:${entry.bake}`;
+      const exists =
+        typeof entry.key === "string"
+          ? catalog.has(entry.key)
+          : [...catalog.values()].some((option) => option.name === entry.bake);
+      if (!exists) {
+        items.set(savedKey, {
+          key: savedKey,
+          bake: entry.bake,
+          quantity: entry.quantity,
+          unitPrice: Number(entry.unitPrice),
+          unavailable: true,
+        });
+        continue;
+      }
+    }
     // Older orders identified a single portion by its display name.
     const bake =
       entry.key === undefined
@@ -90,7 +116,9 @@ function normalizeOrder(
     typeof order[key] === "string" ? order[key] : "";
   return {
     items: [...items.values()],
-    missingItems: items.size < entries.length,
+    missingItems:
+      items.size < entries.length ||
+      [...items.values()].some((item) => item.unavailable),
     pickup: text("pickup"),
     pickupTime: text("pickupTime"),
     customer: text("customer"),

@@ -487,10 +487,12 @@ function B(t, n, r) {
 		let o = document.createElement("li"), s = document.createElement("span"), c = document.createElement("strong"), l = document.createElement("span");
 		s.className = "order-item-name", s.textContent = n, c.textContent = `× ${i}`, l.textContent = R(i * a);
 		let u = r.get(t);
-		if (!u) throw Error("Unknown offer: " + t);
-		let d = e(u.row, "img", HTMLImageElement).cloneNode();
-		if (!(d instanceof HTMLImageElement)) throw Error("Missing thumbnail");
-		return d.sizes = "44px", o.append(d, s, c, l), o;
+		if (u) {
+			let t = e(u.row, "img", HTMLImageElement).cloneNode();
+			if (!(t instanceof HTMLImageElement)) throw Error("Missing thumbnail");
+			t.sizes = "44px", o.append(t);
+		} else o.dataset.unavailable = "true", s.textContent += " (no longer available)";
+		return o.append(s, c, l), o;
 	}));
 }
 function te(t, n) {
@@ -737,6 +739,19 @@ function X(e, t, n = !1) {
 	}], a = /* @__PURE__ */ new Map();
 	for (let e of i) {
 		if (!W(e) || typeof e.quantity != "number") continue;
+		if (n && Number.isInteger(e.quantity) && e.quantity > 0 && e.quantity <= 99 && Number.isSafeInteger(e.unitPrice) && Number(e.unitPrice) > 0 && typeof e.bake == "string") {
+			let n = typeof e.key == "string" ? e.key : `legacy:${e.bake}`;
+			if (!(typeof e.key == "string" ? t.has(e.key) : [...t.values()].some((t) => t.name === e.bake))) {
+				a.set(n, {
+					key: n,
+					bake: e.bake,
+					quantity: e.quantity,
+					unitPrice: Number(e.unitPrice),
+					unavailable: !0
+				});
+				continue;
+			}
+		}
 		let r = e.key === void 0 ? [...t.values()].find((t) => t.name === e.bake) : typeof e.key == "string" ? t.get(e.key) : void 0;
 		!r || !Number.isInteger(e.quantity) || e.quantity < 1 || e.quantity > r.maxQuantity || a.set(r.key, {
 			key: r.key,
@@ -748,7 +763,7 @@ function X(e, t, n = !1) {
 	let o = (t) => typeof e[t] == "string" ? e[t] : "";
 	return {
 		items: [...a.values()],
-		missingItems: a.size < i.length,
+		missingItems: a.size < i.length || [...a.values()].some((e) => e.unavailable),
 		pickup: o("pickup"),
 		pickupTime: o("pickupTime"),
 		customer: o("customer"),

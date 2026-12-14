@@ -4,6 +4,7 @@ export type OrderItem = {
   bake: string;
   quantity: number;
   unitPrice: number;
+  unavailable?: boolean;
 };
 export type Order = Contact & {
   items: OrderItem[];

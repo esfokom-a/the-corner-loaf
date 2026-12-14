@@ -60,12 +60,17 @@ export function renderOrderItems(
       count.textContent = `× ${quantity}`;
       price.textContent = formatPreorderPrice(quantity * unitPrice);
       const entry = catalog.get(key);
-      if (!entry) throw new Error("Unknown offer: " + key);
-      const image = required(entry.row, "img", HTMLImageElement).cloneNode();
-      if (!(image instanceof HTMLImageElement))
-        throw new Error("Missing thumbnail");
-      image.sizes = "44px";
-      row.append(image, name, count, price);
+      if (entry) {
+        const image = required(entry.row, "img", HTMLImageElement).cloneNode();
+        if (!(image instanceof HTMLImageElement))
+          throw new Error("Missing thumbnail");
+        image.sizes = "44px";
+        row.append(image);
+      } else {
+        row.dataset.unavailable = "true";
+        name.textContent += " (no longer available)";
+      }
+      row.append(name, count, price);
       return row;
     }),
   );

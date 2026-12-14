@@ -16,6 +16,21 @@ function isDate(value: string) {
   );
 }
 
+function seasonalBakeDayExists(item: MenuItem) {
+  if (item.season.kind !== "seasonal") return true;
+  const scheduledDays = new Set(
+    bakeDays(item.schedule).map((day) => day.number),
+  );
+  const start = new Date(item.season.start + "T00:00:00Z");
+  const end = new Date(item.season.end + "T00:00:00Z");
+  if (end.getTime() - start.getTime() >= 6 * 86_400_000)
+    return scheduledDays.size > 0;
+  for (let date = start; date <= end; date.setUTCDate(date.getUTCDate() + 1)) {
+    if (scheduledDays.has(date.getUTCDay())) return true;
+  }
+  return false;
+}
+
 function renderCard(item: MenuItem) {
   const { photo, season, morningOnly } = item;
   const days = bakeDays(item.schedule);
@@ -38,6 +53,8 @@ function renderCard(item: MenuItem) {
     (!isDate(season.start) || !isDate(season.end) || season.end < season.start)
   )
     throw new Error("Invalid season for " + item.id);
+  if (season.kind === "seasonal" && !seasonalBakeDayExists(item))
+    throw new Error("Season has no scheduled bake day for " + item.id);
   const names = days.map((day) => day.name);
   const label =
     new Intl.ListFormat("en").format(names) + (morningOnly ? " mornings" : "");
@@ -64,7 +81,7 @@ function renderCard(item: MenuItem) {
       return `<p class="product-price">
       <span class="product-currency">GH&#8373;</span>
       <span class="product-amount">${amount}</span>
-      ${unit === "loaf" || unit === "slice" ? `<span class="product-currency">per ${unit}</span>` : ""}
+      <span class="product-currency">per ${unit}</span>
     </p>${link}`;
     })
     .join("");

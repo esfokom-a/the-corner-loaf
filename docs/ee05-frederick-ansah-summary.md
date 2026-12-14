@@ -72,6 +72,8 @@ The six current bakes are stored as `MenuItem` records in [menu-data.ts](../js/m
 
 The [menu renderer](../js/menu-renderer.ts) generates the bake cards and the daily menu from this catalogue. The preorder picker and basket use the same records, so product names, prices, portions and availability are not maintained in a separate hand-written list. Pickup validation checks the requested date against the schedule of every selected portion.
 
+Seasonal dates must include at least one scheduled bake day. `morningOnly` describes when baking happens; pickup continues to follow the shop's published pickup hours. Price labels state the unit, including piece and serving. Saved receipts retain removed or newly counter-only products with their original price and an unavailable notice.
+
 The application modules are TypeScript, with strict checking enabled. `allowJs` is disabled, and [check-sources.mjs](../scripts/check-sources.mjs) fails the type-check if JavaScript application files remain in `js/`. The build runs type-checking before Vite creates the static site. Because GitHub Pages serves `index.html` directly, `npm run menu:sync` regenerates the HTML menu and browser bundle from the catalogue; menu changes are made in `menu-data.ts` and then published through the normal project workflow. Marcus still needs someone with repository access to make and publish that update.
 
 ## Verification

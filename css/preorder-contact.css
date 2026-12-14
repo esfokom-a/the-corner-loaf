@@ -73,7 +73,7 @@
 
 .preorder-section {
   padding-block: clamp(var(--space-24), 4vw, var(--space-48));
-  background: #fff;
+  background: var(--color-white);
   overflow-wrap: anywhere;
 }
 
@@ -203,11 +203,11 @@
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 2.75rem;
-  padding: var(--space-4) var(--space-12);
-  border: 1px solid var(--color-muted);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
+  padding: var(--space-4) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
   font: inherit;
 }
 
@@ -216,16 +216,6 @@
   outline-offset: -2px;
 }
 
-.preorder-details input {
-  background: transparent;
-  color: inherit;
-  border-color: var(--color-border);
-  border-radius: 999px;
-  padding-inline: var(--space-16);
-}
-.preorder-details input:focus-visible {
-  outline-color: var(--color-accent);
-}
 .preorder-details input::placeholder {
   color: var(--color-muted);
 }
@@ -235,14 +225,9 @@
   outline-offset: 2px;
 }
 
-.field-hint,
 .field-error {
   margin-block-start: var(--space-4);
-  color: var(--color-muted);
   font-size: var(--text-small);
-}
-
-.field-error {
   color: var(--color-accent);
   font-weight: 700;
 }
@@ -331,7 +316,7 @@
 
 .pickup-days button[aria-pressed="true"]:enabled {
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .pickup-calendar button:focus-visible {
@@ -353,7 +338,7 @@
 }
 #pickup-time button {
   border: 1px solid var(--color-muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: var(--space-4) var(--space-12);
   background: transparent;
   color: var(--color-text);
@@ -387,7 +372,7 @@
 }
 .saved-order-actions [data-saved-remove]:is(:hover, :focus-visible) {
   background: var(--color-closed);
-  color: white;
+  color: var(--color-white);
 }
 .preorder-back.compact-pill:hover:enabled {
   --pill-background: var(--color-text);
@@ -397,7 +382,7 @@
 .preorder-cancel-edit.preorder-back:hover:enabled,
 #preorder-remove [data-remove] {
   --pill-background: var(--color-closed);
-  color: white;
+  color: var(--color-white);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .preorder-saved,
@@ -405,7 +390,7 @@
   :is(.preorder-checkout, .contact-editor, #preorder-pickup-dialog)
     .preorder-action,
   .preorder-back.compact-pill {
-    transition: scale 160ms ease;
+    transition: scale var(--motion-fast);
   }
   .preorder-saved:hover {
     scale: 1.015;
@@ -504,7 +489,7 @@
   overflow-wrap: anywhere;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
-  background: #fff;
+  background: var(--color-white);
   color: var(--color-text);
 }
 

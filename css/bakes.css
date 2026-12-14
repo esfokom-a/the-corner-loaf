@@ -118,7 +118,7 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .product,
   .card-preorder {
-    transition: transform 160ms ease;
+    transition: transform var(--motion-fast);
   }
 
   .product:is(:hover, :focus-within) {
@@ -174,7 +174,7 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .other-bakes > summary,
   .other-bakes > summary .icon {
-    transition: scale 160ms ease;
+    transition: scale var(--motion-fast);
   }
 
   .other-bakes > summary:hover {

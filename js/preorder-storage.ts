@@ -1,8 +1,23 @@
+import type { Order, OrderItem } from "./preorder-model";
+
+type Catalog = ReadonlyMap<
+  string,
+  { name: string; key: string; maxQuantity: number; unitPrice: number }
+>;
+type StorageName = "localStorage" | "sessionStorage";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 const draftKey = "corner-loaf:preorder-draft";
 const orderKey = "corner-loaf:preorder";
 const legacyListKey = "corner-loaf:preorder-list";
 
-function readJson(key, storage = "sessionStorage") {
+function readJson(
+  key: string,
+  storage: StorageName = "sessionStorage",
+): unknown {
   try {
     const raw = window[storage].getItem(key);
     return raw ? JSON.parse(raw) : null;
@@ -11,7 +26,11 @@ function readJson(key, storage = "sessionStorage") {
   }
 }
 
-function writeJson(key, value, storage = "sessionStorage") {
+function writeJson(
+  key: string,
+  value: Order | false,
+  storage: StorageName = "sessionStorage",
+) {
   try {
     window[storage].setItem(key, JSON.stringify(value));
     return true;
@@ -20,23 +39,30 @@ function writeJson(key, value, storage = "sessionStorage") {
   }
 }
 
-function normalizeOrder(order, catalog, saved = false) {
-  if (!order || typeof order !== "object" || Array.isArray(order)) return null;
+function normalizeOrder(
+  order: unknown,
+  catalog: Catalog,
+  saved = false,
+): Order | null {
+  if (!isRecord(order)) return null;
   // Legacy single-bake orders stored the quantity as text.
   const legacyQuantity =
     typeof order.quantity === "string"
       ? Number(order.quantity)
       : order.quantity;
-  const entries = Array.isArray(order.items)
+  const entries: unknown[] = Array.isArray(order.items)
     ? order.items
     : [{ bake: order.bake, quantity: legacyQuantity }];
-  const items = new Map();
+  const items = new Map<string, OrderItem>();
   for (const entry of entries) {
+    if (!isRecord(entry) || typeof entry.quantity !== "number") continue;
     // Older orders identified a single portion by its display name.
     const bake =
-      entry?.key === undefined
-        ? [...catalog.values()].find((option) => option.name === entry?.bake)
-        : catalog.get(entry.key);
+      entry.key === undefined
+        ? [...catalog.values()].find((option) => option.name === entry.bake)
+        : typeof entry.key === "string"
+          ? catalog.get(entry.key)
+          : undefined;
     if (
       !bake ||
       !Number.isInteger(entry.quantity) ||
@@ -52,6 +78,7 @@ function normalizeOrder(order, catalog, saved = false) {
       // A saved receipt keeps its original price. Drafts and edits use today's offer.
       unitPrice:
         saved &&
+        typeof entry.unitPrice === "number" &&
         Number.isSafeInteger(entry.unitPrice) &&
         entry.unitPrice > 0 &&
         Number.isSafeInteger(entry.unitPrice * entry.quantity)
@@ -59,7 +86,8 @@ function normalizeOrder(order, catalog, saved = false) {
           : bake.unitPrice,
     });
   }
-  const text = (key) => (typeof order[key] === "string" ? order[key] : "");
+  const text = (key: string) =>
+    typeof order[key] === "string" ? order[key] : "";
   return {
     items: [...items.values()],
     missingItems: items.size < entries.length,
@@ -70,11 +98,11 @@ function normalizeOrder(order, catalog, saved = false) {
   };
 }
 
-export function loadPreorderDraft(catalog) {
+export function loadPreorderDraft(catalog: Catalog) {
   return normalizeOrder(readJson(draftKey), catalog);
 }
 
-export function savePreorderDraft(order) {
+export function savePreorderDraft(order: Order) {
   writeJson(draftKey, order);
 }
 
@@ -86,20 +114,22 @@ export function clearPreorderDraft() {
   }
 }
 
-export function loadSavedPreorder(catalog) {
+export function loadSavedPreorder(catalog: Catalog) {
   const persisted = readJson(orderKey, "localStorage");
   const stored = persisted ?? readJson(orderKey);
   // A cleared order also suppresses the legacy order from this tab.
   if (stored === false) return null;
   const current = normalizeOrder(stored, catalog, true);
-  const isSavedOrder = (order) =>
-    order?.items.length &&
-    order.customer &&
-    order.contact &&
-    /^\d{4}-\d{2}-\d{2}$/.test(order.pickup) &&
-    Number.isFinite(Date.parse(order.pickup)) &&
-    new Date(order.pickup).toISOString().startsWith(order.pickup) &&
-    (!order.pickupTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(order.pickupTime));
+  const isSavedOrder = (order: Order | null): order is Order =>
+    Boolean(
+      order?.items.length &&
+      order.customer &&
+      order.contact &&
+      /^\d{4}-\d{2}-\d{2}$/.test(order.pickup) &&
+      Number.isFinite(Date.parse(order.pickup)) &&
+      new Date(order.pickup).toISOString().startsWith(order.pickup) &&
+      (!order.pickupTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(order.pickupTime)),
+    );
   if (isSavedOrder(current)) {
     if (persisted === null) savePreorder(current);
     return current;
@@ -109,13 +139,16 @@ export function loadSavedPreorder(catalog) {
   if (!Array.isArray(legacy)) return null;
   const migrated =
     legacy
-      .map((record) => normalizeOrder(record?.order, catalog, true))
-      .findLast(isSavedOrder) ?? null;
+      .map((record: unknown) =>
+        isRecord(record) ? normalizeOrder(record.order, catalog, true) : null,
+      )
+      .reverse()
+      .find(isSavedOrder) ?? null;
   if (migrated) savePreorder(migrated);
   return migrated;
 }
 
-export function savePreorder(order) {
+export function savePreorder(order: Order) {
   return writeJson(orderKey, order, "localStorage");
 }
 

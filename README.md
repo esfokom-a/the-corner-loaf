@@ -39,9 +39,15 @@ Open the URL Vite prints in the terminal (usually http://localhost:5173).
 
 Vite serves the site over HTTP and updates the preview as you edit. Opening `index.html` directly skips the HTTP requests the deployed site uses to load stylesheets and images, so the local preview would miss problems that only show up when the site is served.
 
+## TypeScript and production build
+
+Run `npm run typecheck` to check TypeScript in `js/` without writing files. Strict checks include implicit any and null checks. Indexed reads may also return undefined. During migration, `allowJs` lets existing JavaScript modules coexist with TypeScript. Their bodies remain unchecked by TypeScript while `checkJs` is off.
+
+Run `npm run build` to type-check first and then bundle the site with Vite. A type error stops the build before Vite runs. The generated `dist/` folder uses relative asset paths for GitHub Pages. Run `npx vite preview` to preview it locally. The build does not publish the site.
+
 ## Linting and formatting
 
-- **ESLint** checks the browser scripts in `js/` when you run `npm run lint`. The config applies ESLint's recommended rules and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, ESLint flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
+- **ESLint** checks the browser scripts in `js/` when you run `npm run lint`. The config applies ESLint's recommended rules, adds typescript-eslint's recommended rules for TypeScript, and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, ESLint flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
 - **Prettier** gives `index.html` and the files in `css/` and `js/` a consistent format. The empty `.prettierrc` uses Prettier's defaults. Without a shared formatter, contributors' editor settings can produce different indentation and line wrapping, making it harder to spot functional changes in a review. Run `npm run format:check` to detect differences or `npm run format` to apply the formatting. To format a single file, run `npx prettier --write path/to/file`.
 
 Existing site files may report formatting differences. Keep the initial formatting pass and future formatting-only changes in separate commits so reviewers can focus on behavior changes in a pull request. Commit `package-lock.json` when changing tool dependencies so contributors install the same versions.
@@ -62,11 +68,11 @@ The suite runs axe scans for automatically detectable WCAG 2.1 A and AA violatio
 
 ## Git hooks
 
-Husky sets up the Git hooks during `npm ci`. The `pre-commit` hook runs `npm run lint:staged`, which uses lint-staged to run ESLint on staged JavaScript files in `js/`. When a file has both staged and unstaged edits, lint-staged temporarily hides the unstaged edits so ESLint sees what will be committed. Without that step, an unstaged fix could hide an error in the commit. Run `npm run lint` to check all browser scripts.
+Husky sets up the Git hooks during `npm ci`. The `pre-commit` hook runs `npm run lint:staged`, which uses lint-staged to run ESLint on staged JavaScript and TypeScript files in `js/`. When a file has both staged and unstaged edits, lint-staged temporarily hides the unstaged edits so ESLint sees what will be committed. Without that step, an unstaged fix could hide an error in the commit. Run `npm run lint` to check all browser scripts.
 
 The `commit-msg` hook checks that the first line uses an allowed type, a scope, and a subject as described in the [commit message guide](CONTRIBUTING.md#commit-messages). For example, use `fix(hours): correct opening hours`. The hook rejects subjects that omit the scope.
 
-GitHub Actions runs `npm run lint` and `npm run format:check` on pushes and on pull requests targeting `develop` or `main`. It also checks that those pull requests follow the [title format](CONTRIBUTING.md#pull-requests).
+GitHub Actions runs `npm run lint`, `npm run format:check` and `npm run build` on pushes and on pull requests targeting `develop` or `main`. It also checks that those pull requests follow the [title format](CONTRIBUTING.md#pull-requests).
 
 On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs the repository's lint check. Automatic message validation there requires the managed hooks to forward `commit-msg`. To check a message file manually, run `node .husky/check-commit-message.mjs path/to/message.txt`.
 

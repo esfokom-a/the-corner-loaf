@@ -1,3 +1,56 @@
+import type { OrderItem } from "./preorder-model";
+import type { preorderCatalog } from "./menu-renderer";
+
+type CatalogOffer = ReturnType<typeof preorderCatalog>[number];
+type BasketEntry = CatalogOffer & {
+  maxQuantity: number;
+  quantity: number;
+  row: HTMLElement;
+  option: HTMLElement;
+  decrease: HTMLButtonElement;
+  increase: HTMLButtonElement;
+  lineTotal: HTMLElement;
+  input: HTMLInputElement;
+};
+
+function isOffer(value: unknown): value is CatalogOffer {
+  if (!value || typeof value !== "object" || !("season" in value)) return false;
+  const { season } = value;
+  return (
+    "key" in value &&
+    typeof value.key === "string" &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "unitPrice" in value &&
+    typeof value.unitPrice === "number" &&
+    Number.isSafeInteger(value.unitPrice) &&
+    value.unitPrice > 0 &&
+    "days" in value &&
+    Array.isArray(value.days) &&
+    value.days.length > 0 &&
+    value.days.every((day) => Number.isInteger(day) && day >= 1 && day <= 6) &&
+    typeof season === "object" &&
+    season !== null &&
+    "kind" in season &&
+    (season.kind === "year-round" ||
+      (season.kind === "seasonal" &&
+        "start" in season &&
+        typeof season.start === "string" &&
+        "end" in season &&
+        typeof season.end === "string" &&
+        season.start <= season.end))
+  );
+}
+
+function cloneRow(template: HTMLTemplateElement) {
+  const row = template.content.firstElementChild?.cloneNode(true);
+  if (!(row instanceof HTMLElement))
+    throw new Error("Invalid template: " + template.id);
+  return row;
+}
+import { required } from "./dom";
 import { getAccraClock } from "./bakery-schedule.js";
 
 const priceNumber = new Intl.NumberFormat("en-GH", {
@@ -5,23 +58,27 @@ const priceNumber = new Intl.NumberFormat("en-GH", {
   maximumFractionDigits: 2,
 });
 
-function formatPreorderPrice(pesewas) {
+function formatPreorderPrice(pesewas: number) {
   return `GH₵\u00a0${priceNumber.format(pesewas / 100)}`;
 }
 
-export function renderOrderTotals(summary, items) {
+export function renderOrderTotals(summary: HTMLElement, items: OrderItem[]) {
   let quantity = 0;
   let total = 0;
   for (const item of items) {
     quantity += item.quantity;
     total += item.quantity * item.unitPrice;
   }
-  summary.querySelector("[data-order-count]").textContent = quantity;
-  summary.querySelector("[data-order-total]").textContent =
+  required(summary, "[data-order-count]").textContent = String(quantity);
+  required(summary, "[data-order-total]").textContent =
     formatPreorderPrice(total);
 }
 
-export function renderOrderItems(list, items, catalog) {
+export function renderOrderItems(
+  list: HTMLElement,
+  items: OrderItem[],
+  catalog: ReadonlyMap<string, BasketEntry>,
+) {
   list.replaceChildren(
     ...items.map(({ key, bake, quantity, unitPrice }) => {
       const row = document.createElement("li");
@@ -32,7 +89,11 @@ export function renderOrderItems(list, items, catalog) {
       name.textContent = bake;
       count.textContent = `× ${quantity}`;
       price.textContent = formatPreorderPrice(quantity * unitPrice);
-      const image = catalog.get(key).row.querySelector("img").cloneNode();
+      const entry = catalog.get(key);
+      if (!entry) throw new Error("Unknown offer: " + key);
+      const image = required(entry.row, "img", HTMLImageElement).cloneNode();
+      if (!(image instanceof HTMLImageElement))
+        throw new Error("Missing thumbnail");
       image.sizes = "44px";
       row.append(image, name, count, price);
       return row;
@@ -40,27 +101,41 @@ export function renderOrderItems(list, items, catalog) {
   );
 }
 
-export function setupPreorderBasket(form, onChange) {
+export function setupPreorderBasket(
+  form: HTMLFormElement,
+  onChange: () => void,
+) {
   const today = getAccraClock().date.toISOString().slice(0, 10);
-  const offers = JSON.parse(
-    document.querySelector("#preorder-catalog").textContent,
-  ).filter(({ season }) => season.kind === "year-round" || season.end >= today);
-  const list = form.querySelector(".preorder-bakes");
-  const template = form.querySelector("#bake-option-template");
-  const cart = form.querySelector(".preorder-cart-items");
-  const cartTemplate = form.querySelector("#cart-bake-template");
-  const maxQuantity = Number(cartTemplate.content.querySelector("input").max);
-  const openCatalog = form.querySelector("[data-open-bakes]");
-  const totals = form.querySelector(".preorder-order-totals");
-  const empty = form.querySelector(".preorder-cart-empty");
-  const catalog = new Map();
+  const data: unknown = JSON.parse(
+    required(document, "#preorder-catalog").textContent,
+  );
+  if (!Array.isArray(data) || !data.every(isOffer))
+    throw new Error("Invalid preorder catalogue");
+  const offers = data.filter(
+    ({ season }) => season.kind === "year-round" || season.end >= today,
+  );
+  const list = required(form, ".preorder-bakes");
+  const template = required(form, "#bake-option-template", HTMLTemplateElement);
+  const cart = required(form, ".preorder-cart-items");
+  const cartTemplate = required(
+    form,
+    "#cart-bake-template",
+    HTMLTemplateElement,
+  );
+  const maxQuantity = Number(
+    required(cartTemplate.content, "input", HTMLInputElement).max,
+  );
+  const openCatalog = required(form, "[data-open-bakes]", HTMLButtonElement);
+  const totals = required(form, ".preorder-order-totals");
+  const empty = required(form, ".preorder-cart-empty");
+  const catalog = new Map<string, BasketEntry>();
 
   if (!offers.length) {
     empty.textContent = "No bakes are available for preorder.";
-    form.querySelector('[type="submit"]').disabled = true;
+    required(form, '[type="submit"]', HTMLButtonElement).disabled = true;
   }
 
-  function render(bake) {
+  function render(bake: BasketEntry) {
     const {
       quantity,
       unitPrice,
@@ -71,7 +146,7 @@ export function setupPreorderBasket(form, onChange) {
       decrease,
       lineTotal,
     } = bake;
-    input.value = quantity;
+    input.value = String(quantity);
     row.hidden = quantity === 0;
     option.hidden = quantity > 0;
     decrease.disabled = quantity <= 1;
@@ -97,7 +172,7 @@ export function setupPreorderBasket(form, onChange) {
     renderOrderTotals(totals, items);
   }
 
-  function setQuantity(bake, quantity) {
+  function setQuantity(bake: BasketEntry, quantity: number) {
     const changed = bake.quantity !== quantity;
     const focus = document.activeElement;
     bake.quantity = quantity;
@@ -112,33 +187,42 @@ export function setupPreorderBasket(form, onChange) {
   for (const offer of offers) {
     const { key, name, id } = offer;
     const card = document.getElementById("bake-" + id);
-    const option = template.content.firstElementChild.cloneNode(true);
-    const row = cartTemplate.content.firstElementChild.cloneNode(true);
-    const thumbnail = card.querySelector("img");
+    if (!card) throw new Error("Missing card: " + id);
+    const option = cloneRow(template);
+    const row = cloneRow(cartTemplate);
+    const thumbnail = required(card, "img", HTMLImageElement);
     for (const [element, sizes] of [
       [option, "48px"],
       [row, "72px"],
-    ]) {
-      const image = element.querySelector("img");
+    ] as const) {
+      const image = required(element, "img", HTMLImageElement);
       image.src = thumbnail.src;
       image.srcset = thumbnail.srcset;
       image.sizes = sizes;
     }
-    option.querySelector(".bake-card-name").textContent = name;
+    required(option, ".bake-card-name").textContent = name;
     const price = document.createElement("small");
     price.textContent = formatPreorderPrice(offer.unitPrice);
-    option.querySelector(".bake-card").append(price);
+    required(option, ".bake-card").append(price);
     price.id = "price-" + key;
-    row.querySelector(".cart-bake-name").textContent = name;
-    const add = option.querySelector(".bake-card");
+    required(row, ".cart-bake-name").textContent = name;
+    const add = required(option, ".bake-card");
     add.setAttribute("aria-label", "Add " + name);
     add.setAttribute("aria-describedby", price.id);
-    const lineTotal = row.querySelector(".cart-bake-total");
-    const remove = row.querySelector(".cart-bake-remove");
-    const stepper = row.querySelector(".bake-quantity");
-    const input = stepper.querySelector("input");
-    const decrease = stepper.querySelector('[data-quantity-step="-1"]');
-    const increase = stepper.querySelector('[data-quantity-step="1"]');
+    const lineTotal = required(row, ".cart-bake-total");
+    const remove = required(row, ".cart-bake-remove", HTMLButtonElement);
+    const stepper = required(row, ".bake-quantity");
+    const input = required(stepper, "input", HTMLInputElement);
+    const decrease = required(
+      stepper,
+      '[data-quantity-step="-1"]',
+      HTMLButtonElement,
+    );
+    const increase = required(
+      stepper,
+      '[data-quantity-step="1"]',
+      HTMLButtonElement,
+    );
 
     stepper.setAttribute("aria-label", `Adjust ${name} quantity`);
     input.setAttribute("aria-label", `Quantity for ${name}`);
@@ -163,7 +247,7 @@ export function setupPreorderBasket(form, onChange) {
     cart.append(row);
 
     add.addEventListener("click", () => {
-      list.closest("dialog").close();
+      list.closest("dialog")?.close();
       setQuantity(bake, 1);
       input.focus({ preventScroll: true });
     });
@@ -200,7 +284,7 @@ export function setupPreorderBasket(form, onChange) {
   return {
     catalog,
     getItems,
-    restore(items) {
+    restore(items: OrderItem[]) {
       const quantities = new Map(
         items.map(({ key, quantity }) => [key, quantity]),
       );
@@ -210,7 +294,7 @@ export function setupPreorderBasket(form, onChange) {
       }
       renderSummary();
     },
-    add(key) {
+    add(key: string) {
       const bake = catalog.get(key);
       if (!bake) return;
       setQuantity(bake, Math.min(maxQuantity, bake.quantity + 1));

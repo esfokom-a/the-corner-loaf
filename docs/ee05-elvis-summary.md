@@ -105,6 +105,4 @@ I installed the locked dependencies with `npm ci` in a fresh checkout. TypeScrip
 
 The [catalogue tests](../tests/accessibility/preorder-catalog.spec.mjs) used sample prices to check a case outside the current menu. Two GH₵15 slices and a GH₵80 loaf totalled GH₵110. When the slice became counter-only and the loaf changed to GH₵85, the restored draft kept only the loaf and showed a notice.
 
-Testing also exposed two mistakes. I fixed the calendar so customers could choose their first pickup date without a previous selection. I made the preorder picker follow the same seasonal dates as the menu and tested both boundaries across midnight in Accra.
-
 TypeScript checks which details belong together. The [menu generator](../js/menu-renderer.ts) rejects duplicate IDs, blank required text, invalid season dates and prices that are not positive whole pesewas. I left product names open so Marcus can introduce a new bake without changing the model. That also means the code cannot tell whether someone has mistakenly listed a meat pie as a loaf.

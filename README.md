@@ -9,13 +9,15 @@ A mobile-first bakery website built with HTML, CSS, and browser JavaScript. Visi
 - `index.html` contains the full page, including the weekly opening hours and the bake days on each menu card.
 - `css/styles.css` holds design tokens and shared styles. The other stylesheets cover the header and footer, bakes, visit information, and preorder, including the bake picker and pickup calendar. Each stylesheet keeps its responsive rules beside the relevant styles.
 - `assets/` holds the food photos and transparent bake cutouts. The cutouts use 176 px and 640 px WebP variants for the menu, catalog, and cart. The folder also holds the favicon and WhatsApp icon.
-- `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle validation, pickup dates, and session storage.
+- `js/script.js` starts the preorder form and the opening status and daily menu. `js/bakery-schedule.js` shares Accra time and schedule data across both workflows. The preorder modules handle the basket, pickup options, validation and browser storage. `js/preorder-contact.js` handles inline contact editing. `js/navigation.js` manages menu focus and section scrolling.
 
-## Typography
+## Design system
 
-Section headings use Fraunces at weight 600. Google Fonts uses `display=swap`, so headings render in Georgia or the browser’s serif fallback while the web font loads. Preorder, Preorder questions, Meet Marcus, and Visit the bakery share the `--text-feature-heading` size in `css/styles.css`, which scales from `1.75rem` on narrow screens to `3.25rem` on wide screens. The shared `--font-body` in `css/styles.css` sets Inter for body copy, FAQ text, and form controls, with Arial as the fallback. Navigation labels use Barlow Semi Condensed.
+Use the custom properties in [css/styles.css](css/styles.css) for shared styles. The Google Fonts link in [index.html](index.html) loads the font families with `display=swap`.
 
-Location & Hours uses the forest-green `--color-visit-background` with cream text and a cream Get directions button.
+- **Type.** Use `--font-heading` (Fraunces) for headings, `--font-body` (Inter) for body copy, form labels and pickup summaries, and `--font-nav` (Barlow Semi Condensed) for navigation and compact actions. The `--text-*` and `--leading-*` properties define shared sizes and line heights.
+- **Colour.** Use `--color-text` for brown text, `--color-accent` for orange navigation and highlights, and `--color-visit-background` for the green visit section and preorder shortcut. Footer colours reference the shared palette.
+- **Layout and motion.** Use `--space-*`, `--page-gutter` and `--radius-*` for shared spacing and corners. Use `--motion-fast` for short transitions and respect reduced motion. The mobile menu switches to desktop navigation at 59rem. Keep the media query in `js/navigation.js` in sync with `css/header-footer.css`.
 
 ## Stylesheet caching
 
@@ -55,7 +57,7 @@ npm run test:a11y
 
 On Linux, use `npx playwright install --with-deps chromium` if the browser needs system libraries. Playwright starts Vite on `127.0.0.1:4173` for the tests.
 
-The suite runs axe scans for automatically detectable WCAG 2.1 A and AA violations on the desktop homepage, the mobile homepage with navigation open, and the mobile homepage with a preorder FAQ expanded. GitHub Actions runs the same suite in its **Accessibility** job on pushes and on pull requests targeting `develop` or `main`. A failed scan lists the axe rule, affected selectors, and details in the job log. Continue to test with a keyboard and screen reader during review.
+The suite runs axe scans for automatically detectable WCAG 2.1 A and AA violations on the desktop homepage, the mobile homepage with navigation open, the mobile homepage with a preorder FAQ expanded, the pickup dialog and the preorder form. Browser tests also cover keyboard navigation, schedule changes, storage failures and saved-order editing. GitHub Actions runs the same suite in its **Accessibility** job on pushes and on pull requests targeting `develop` or `main`. A failed scan lists the axe rule, affected selectors, and details in the job log. Continue to test with a keyboard and screen reader during review.
 
 ## Git hooks
 
@@ -71,9 +73,13 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 The opening status uses Accra time and the published weekly hours. **Menu today** shows the bakes scheduled for that day. The menu keeps its schedule visible after closing, and the **Our other bakes** disclosure gives customers options for another day. The display uses the weekly bake schedule, so customers can contact Marcus to confirm stock. Without JavaScript, the page shows the weekly opening hours and all bakes with their bake days.
 
-**Preorder** puts the order and contact details on one screen. Add or remove bakes in the photo catalog, or use the quantity and remove controls on each order row. The order shows line prices, the item count, and the total due at pickup in Ghana cedis. Each menu card can also add its bake. The pickup dialog accepts future opening days regardless of the bakes selected. Today is available while pickup slots remain. Times are in Accra local time, and Marcus confirms stock and collection time.
+**Preorder** lets customers add one bake at a time from the menu or the picker. The quantity controls accept 1–99 per bake. The bin removes an item. The basket calculates totals in pesewas and displays Ghana cedis. Pickup times follow Accra opening hours in hourly steps, starting one hour after opening and ending one hour before closing. Elapsed slots and closed days are unavailable.
 
-The preorder runs in demo mode. A dialog shows the items, quantities, pickup, and contact details before saving. The tab keeps one saved order, which customers can reopen, edit, or remove. The draft and saved order persist across reloads in `sessionStorage`. A receiving service is needed for real orders. The form accepts local Ghanaian and international phone numbers and normalizes local numbers to `+233` before saving.
+**Saving and privacy.** This static demo saves directly in the browser. Customers must contact Marcus to confirm an order. The form accepts Ghanaian and international phone numbers and normalizes local numbers to `+233`. The saved card supports contact-only edits, full edits and removal with confirmation.
+
+- `sessionStorage` holds the current tab’s unfinished draft under `corner-loaf:preorder-draft`.
+- `localStorage` holds one saved order, including name and phone, under `corner-loaf:preorder`. It persists across browser restarts. The nav badge counts saved quantities.
+- [Storage migration](js/preorder-storage.js) reads older session orders, including the latest usable entry in `corner-loaf:preorder-list`. Removal stores `false` to prevent an older record from reappearing.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 

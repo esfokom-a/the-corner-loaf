@@ -1,3 +1,5 @@
+import { getAccraClock } from "./bakery-schedule.js";
+
 const priceNumber = new Intl.NumberFormat("en-GH", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -21,7 +23,7 @@ export function renderOrderTotals(summary, items) {
 
 export function renderOrderItems(list, items, catalog) {
   list.replaceChildren(
-    ...items.map(({ bake, quantity, unitPrice }) => {
+    ...items.map(({ key, bake, quantity, unitPrice }) => {
       const row = document.createElement("li");
       const name = document.createElement("span");
       const count = document.createElement("strong");
@@ -30,7 +32,7 @@ export function renderOrderItems(list, items, catalog) {
       name.textContent = bake;
       count.textContent = `× ${quantity}`;
       price.textContent = formatPreorderPrice(quantity * unitPrice);
-      const image = catalog.get(bake).row.querySelector("img").cloneNode();
+      const image = catalog.get(key).row.querySelector("img").cloneNode();
       image.sizes = "44px";
       row.append(image, name, count, price);
       return row;
@@ -39,7 +41,10 @@ export function renderOrderItems(list, items, catalog) {
 }
 
 export function setupPreorderBasket(form, onChange) {
-  const menu = document.querySelector("#bakes");
+  const today = getAccraClock().date.toISOString().slice(0, 10);
+  const offers = JSON.parse(
+    document.querySelector("#preorder-catalog").textContent,
+  ).filter(({ season }) => season.kind === "year-round" || season.end >= today);
   const list = form.querySelector(".preorder-bakes");
   const template = form.querySelector("#bake-option-template");
   const cart = form.querySelector(".preorder-cart-items");
@@ -49,6 +54,11 @@ export function setupPreorderBasket(form, onChange) {
   const totals = form.querySelector(".preorder-order-totals");
   const empty = form.querySelector(".preorder-cart-empty");
   const catalog = new Map();
+
+  if (!offers.length) {
+    empty.textContent = "No bakes are available for preorder.";
+    form.querySelector('[type="submit"]').disabled = true;
+  }
 
   function render(bake) {
     const {
@@ -72,7 +82,8 @@ export function setupPreorderBasket(form, onChange) {
   function getItems() {
     return [...catalog.values()]
       .filter(({ quantity }) => quantity > 0)
-      .map(({ name, quantity, unitPrice }) => ({
+      .map(({ key, name, quantity, unitPrice }) => ({
+        key,
         bake: name,
         quantity,
         unitPrice,
@@ -98,11 +109,9 @@ export function setupPreorderBasket(form, onChange) {
     if (changed) onChange();
   }
 
-  for (const card of menu.querySelectorAll("[data-preorder-bake]")) {
-    const name = card.querySelector("h3").textContent.trim();
-    const unitPrice = Math.round(
-      Number(card.querySelector(".product-amount").textContent) * 100,
-    );
+  for (const offer of offers) {
+    const { key, name, id } = offer;
+    const card = document.getElementById("bake-" + id);
     const option = template.content.firstElementChild.cloneNode(true);
     const row = cartTemplate.content.firstElementChild.cloneNode(true);
     const thumbnail = card.querySelector("img");
@@ -116,9 +125,14 @@ export function setupPreorderBasket(form, onChange) {
       image.sizes = sizes;
     }
     option.querySelector(".bake-card-name").textContent = name;
+    const price = document.createElement("small");
+    price.textContent = formatPreorderPrice(offer.unitPrice);
+    option.querySelector(".bake-card").append(price);
+    price.id = "price-" + key;
     row.querySelector(".cart-bake-name").textContent = name;
     const add = option.querySelector(".bake-card");
     add.setAttribute("aria-label", "Add " + name);
+    add.setAttribute("aria-describedby", price.id);
     const lineTotal = row.querySelector(".cart-bake-total");
     const remove = row.querySelector(".cart-bake-remove");
     const stepper = row.querySelector(".bake-quantity");
@@ -133,10 +147,9 @@ export function setupPreorderBasket(form, onChange) {
     remove.setAttribute("aria-label", `Remove ${name}`);
 
     const bake = {
+      ...offer,
       maxQuantity,
-      name,
       quantity: 0,
-      unitPrice,
       option,
       decrease,
       lineTotal,
@@ -144,7 +157,7 @@ export function setupPreorderBasket(form, onChange) {
       input,
       increase,
     };
-    catalog.set(name, bake);
+    catalog.set(key, bake);
     render(bake);
     list.append(option);
     cart.append(row);
@@ -183,21 +196,22 @@ export function setupPreorderBasket(form, onChange) {
     });
   }
 
+  renderSummary();
   return {
     catalog,
     getItems,
     restore(items) {
       const quantities = new Map(
-        items.map(({ bake, quantity }) => [bake, quantity]),
+        items.map(({ key, quantity }) => [key, quantity]),
       );
       for (const bake of catalog.values()) {
-        bake.quantity = quantities.get(bake.name) ?? 0;
+        bake.quantity = quantities.get(bake.key) ?? 0;
         render(bake);
       }
       renderSummary();
     },
-    add(name) {
-      const bake = catalog.get(name);
+    add(key) {
+      const bake = catalog.get(key);
       if (!bake) return;
       setQuantity(bake, Math.min(maxQuantity, bake.quantity + 1));
       bake.input.focus({ preventScroll: true });

@@ -81,7 +81,7 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
     page.locator(".preorder-cart-item:visible .cart-bake-name"),
   ).toHaveText(["Sourdough Loaf", "Whole Wheat Loaf"]);
 
-  await selectPickup(page, "2026-12-09", "10:00");
+  await selectPickup(page, "2026-12-11", "10:00");
   const dateBox = await pickupCalendar(page).boundingBox();
   const timeBox = await pickupTime(page).boundingBox();
   expect(timeBox.y).toBeGreaterThan(dateBox.y + dateBox.height);
@@ -90,7 +90,7 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
     .getByRole("button", { name: "Done", exact: true })
     .click();
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "Wed 9 Dec",
+    "Fri 11 Dec",
   );
 
   await fillContact(page);
@@ -107,7 +107,7 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
     page.getByRole("button", { name: "View saved preorder" }),
   ).toHaveCount(0);
   await expect(page.locator("[data-saved-pickup]")).toHaveText(
-    "Wed 9 Dec 10 am Accra time",
+    "Fri 11 Dec 10 am Accra time",
   );
   await expect(page.locator(".preorder-saved [data-order-total]")).toHaveText(
     "GH₵ 154.00",
@@ -139,7 +139,7 @@ test("updates only saved contact details without reopening checkout", async ({
   await page.clock.setFixedTime(monday);
   await page.goto("/");
   await addBake(page, "Sourdough Loaf");
-  await choosePickup(page, "2026-12-09");
+  await choosePickup(page, "2026-12-08");
   await fillContact(page);
   await page.getByRole("button", { name: "Save preorder" }).click();
   await expect(page.locator(".preorder-saved")).toBeVisible();
@@ -194,7 +194,7 @@ test("updates only saved contact details without reopening checkout", async ({
   await expect(details.locator("dd")).toHaveText(["Ama Doe", "+233201234567"]);
 });
 
-test("offers future opening days independently of the cart", async ({
+test("clears incompatible dates and reports when bakes have no shared day", async ({
   page,
 }) => {
   await page.clock.setFixedTime(monday);
@@ -215,6 +215,9 @@ test("offers future opening days independently of the cart", async ({
     "Mon 15 Mar",
   );
   await addBake(page, "Sourdough Loaf", "Butter Croissants");
+  await expect(page.locator(".preorder-pickup-summary")).toContainText(
+    "No shared pickup day",
+  );
   await page.getByRole("button", { name: "Remove Sourdough Loaf" }).click();
   await expect(
     page.getByRole("button", { name: "Add bakes", exact: true }),
@@ -223,8 +226,11 @@ test("offers future opening days independently of the cart", async ({
     page.locator(".preorder-cart-item:visible .cart-bake-name"),
   ).toHaveText(["Butter Croissants"]);
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
-    "Mon 15 Mar",
+    "No pickup date or time selected.",
   );
+  await openPickup(page);
+  await expect(calendar.locator('button[value="2027-03-15"]')).toBeDisabled();
+  await expect(calendar.locator('button[value="2027-03-20"]')).toBeEnabled();
 });
 
 test("refreshes elapsed times and disables today after the last slot", async ({
@@ -260,7 +266,7 @@ test("restores an in-progress order and keeps the basket when leaving pickup", a
   await addBake(page, "Meat Pies");
   await addBake(page, "Chin Chin");
   await choosePickup(page, "2026-12-09");
-  await selectPickup(page, "2026-12-10", "11:00");
+  await selectPickup(page, "2026-12-11", "11:00");
   await page.keyboard.press("Escape");
   await expect(page.locator(".preorder-pickup-summary")).toContainText(
     "Wed 9 Dec",
@@ -306,7 +312,12 @@ test("retains details on a storage error and retries the same preorder", async (
     savedKey,
   );
   expect(stored.items).toEqual([
-    { bake: "Sourdough Loaf", quantity: 1, unitPrice: 3500 },
+    {
+      key: "sourdough:loaf",
+      bake: "Sourdough Loaf",
+      quantity: 1,
+      unitPrice: 3500,
+    },
   ]);
 });
 

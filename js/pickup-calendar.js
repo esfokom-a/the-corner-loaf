@@ -9,13 +9,15 @@ const monthLabel = new Intl.DateTimeFormat("en-GH", {
 const daySteps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const lastMonth = "9999-12";
 
-export function setupPickupCalendar(form, hours) {
+export function setupPickupCalendar(form) {
   const pickup = form.elements.pickup;
   const calendar = form.querySelector("#pickup-calendar");
   const heading = calendar.querySelector(".pickup-month");
   const days = calendar.querySelector(".pickup-days");
   const previous = calendar.querySelector('[data-month-step="-1"]');
   const next = calendar.querySelector('[data-month-step="1"]');
+  let hours = new Map();
+  let latest = "";
   let earliest = "";
   let month = "";
   let selected = "";
@@ -28,7 +30,7 @@ export function setupPickupCalendar(form, hours) {
     const start = new Date(`${month}-01T00:00:00Z`);
     heading.textContent = monthLabel.format(start);
     previous.disabled = month <= earliest.slice(0, 7);
-    next.disabled = month >= lastMonth;
+    next.disabled = month >= lastMonth || month >= latest.slice(0, 7);
 
     const cells = document.createDocumentFragment();
     for (let blank = 0; blank < (start.getUTCDay() + 6) % 7; blank += 1) {
@@ -44,7 +46,8 @@ export function setupPickupCalendar(form, hours) {
       button.type = "button";
       button.value = date;
       button.textContent = day.getUTCDate();
-      button.disabled = date < earliest || !hours.has(day.getUTCDay());
+      button.disabled =
+        date > latest || date < earliest || !hours.has(day.getUTCDay());
       button.setAttribute("aria-label", formatPickupDate(date));
       button.setAttribute("aria-pressed", String(date === pickup.value));
       cells.append(button);
@@ -85,7 +88,7 @@ export function setupPickupCalendar(form, hours) {
       target.setUTCDate(target.getUTCDate() + Math.sign(step));
     }
     const date = target.toISOString().slice(0, 10);
-    if (!isPickupDate(date, earliest, hours)) return;
+    if (date > latest || !isPickupDate(date, earliest, hours)) return;
     if (!date.startsWith(month)) {
       month = date.slice(0, 7);
       renderMonth();
@@ -93,8 +96,13 @@ export function setupPickupCalendar(form, hours) {
     focusDate(date);
   });
 
-  return function update(nextEarliest) {
-    const datesChanged = earliest !== nextEarliest;
+  return function update(nextEarliest, nextLatest, nextHours) {
+    const datesChanged =
+      earliest !== nextEarliest ||
+      latest !== nextLatest ||
+      [...hours.keys()].join() !== [...nextHours.keys()].join();
+    hours = nextHours;
+    latest = nextLatest;
     const selectionChanged = pickup.value !== selected;
     earliest = nextEarliest;
     selected = pickup.value;
@@ -102,7 +110,11 @@ export function setupPickupCalendar(form, hours) {
     let targetMonth = month;
     if (selectionChanged && selected) {
       targetMonth = selected.slice(0, 7);
-    } else if (!month || month < earliest.slice(0, 7)) {
+    } else if (
+      !month ||
+      month < earliest.slice(0, 7) ||
+      month > latest.slice(0, 7)
+    ) {
       targetMonth = earliest.slice(0, 7);
     }
 
@@ -126,6 +138,7 @@ export function setupPickupCalendar(form, hours) {
     renderMonth();
     if (focusedDate) {
       const nextFocus =
+        focusedDate <= latest &&
         isPickupDate(focusedDate, earliest, hours) &&
         focusedDate.startsWith(month)
           ? focusedDate

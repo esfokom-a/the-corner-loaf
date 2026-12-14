@@ -7,10 +7,36 @@ import {
   isPickupDate,
 } from "./pickup-dates.js";
 
-export function setupPreorderOptions(form, hours) {
+function pickupWindow(basket, hours, now) {
+  const sharedHours = new Map(hours);
+  let earliest = getEarliestPickupDate(hours, now);
+  let latest = "9999-12-31";
+  for (const { key } of basket.getItems()) {
+    const { days, season } = basket.catalog.get(key);
+    for (const day of sharedHours.keys()) {
+      if (!days.includes(day)) sharedHours.delete(day);
+    }
+    if (season.kind === "seasonal") {
+      if (season.start > earliest) earliest = season.start;
+      if (season.end < latest) latest = season.end;
+    }
+  }
+  const first = new Date(earliest + "T00:00:00Z");
+  for (let offset = 0; offset < 7; offset++) {
+    const date = first.toISOString().slice(0, 10);
+    if (date > latest) break;
+    if (sharedHours.has(first.getUTCDay()))
+      return { earliest: date, latest, sharedHours };
+    first.setUTCDate(first.getUTCDate() + 1);
+  }
+  sharedHours.clear();
+  return { earliest, latest, sharedHours };
+}
+
+export function setupPreorderOptions(form, hours, basket) {
   const { pickup, pickupTime } = form.elements;
   const calendar = form.querySelector("#pickup-calendar");
-  const updateCalendar = setupPickupCalendar(form, hours);
+  const updateCalendar = setupPickupCalendar(form);
   const pickupSummary = form.querySelector(".preorder-pickup-summary");
   const trigger = form.querySelector("[data-open-pickup]");
   const chips = form.querySelector("#pickup-time");
@@ -25,11 +51,17 @@ export function setupPreorderOptions(form, hours) {
 
   function update(preferredTime = pickupTime.value) {
     const now = new Date();
-    const earliest = getEarliestPickupDate(hours, now);
-    if (!isPickupDate(pickup.value, earliest, hours)) pickup.value = "";
-    updateCalendar(earliest);
+    const { earliest, latest, sharedHours } = pickupWindow(basket, hours, now);
+    const noDates = !sharedHours.size;
+    trigger.disabled = noDates;
+    if (
+      pickup.value > latest ||
+      !isPickupDate(pickup.value, earliest, sharedHours)
+    )
+      pickup.value = "";
+    updateCalendar(earliest, latest, sharedHours);
 
-    const times = getPickupTimes(pickup.value, hours, now);
+    const times = getPickupTimes(pickup.value, sharedHours, now);
     const timeKey = times.join();
     if (timeKey !== displayedTimes) {
       const focused = chips.contains(document.activeElement);
@@ -54,7 +86,11 @@ export function setupPreorderOptions(form, hours) {
       );
 
     const selected = pickupTime.value;
-    const key = selected ? pickup.value + "T" + selected : "";
+    const key = noDates
+      ? "unavailable"
+      : selected
+        ? pickup.value + "T" + selected
+        : "";
     if (pickupSummary.dataset.selection !== key) {
       pickupSummary.dataset.selection = key;
       pickupSummary.replaceChildren();
@@ -65,7 +101,9 @@ export function setupPreorderOptions(form, hours) {
         time.textContent = formatPickupTime(selected);
         pickupSummary.append(date, " ", time);
       } else {
-        pickupSummary.textContent = "No pickup date or time selected.";
+        pickupSummary.textContent = noDates
+          ? "No shared pickup day. Remove a bake or place separate orders."
+          : "No pickup date or time selected.";
       }
     }
     const triggerLabel = selected ? "Edit pickup" : "Choose pickup";
@@ -73,7 +111,7 @@ export function setupPreorderOptions(form, hours) {
     trigger.title = triggerLabel;
     trigger.querySelector(".pickup-edit-label").textContent = triggerLabel;
 
-    return { times };
+    return { times, noDates };
   }
 
   function refreshAtMinuteBoundary() {

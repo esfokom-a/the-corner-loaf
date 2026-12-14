@@ -53,9 +53,10 @@ export function setupPreorder(form, hours) {
 
   const basket = setupPreorderBasket(form, () => {
     fieldErrors.clear();
+    updatePickup();
     saveDraft();
   });
-  const updatePickup = setupPreorderOptions(form, hours);
+  const updatePickup = setupPreorderOptions(form, hours, basket);
   let saved = loadSavedPreorder(basket.catalog);
 
   const badges = document.querySelectorAll(".nav-order-count");
@@ -144,8 +145,14 @@ export function setupPreorder(form, hours) {
     },
   );
 
+  const unavailableNotice =
+    "Some portions are no longer available. Review the remaining items and pickup date.";
+
   function showSavedState() {
     form.hidden = true;
+    const notice = savedCard.querySelector("[data-saved-notice]");
+    notice.hidden = !saved.missingItems;
+    notice.textContent = saved.missingItems ? unavailableNotice : "";
     renderOrderPickup(savedCard.querySelector("[data-saved-pickup]"), saved);
     renderOrderItems(
       savedCard.querySelector(".preorder-review-items"),
@@ -186,6 +193,7 @@ export function setupPreorder(form, hours) {
   } else {
     if (draft) restore(draft);
     showForm();
+    if (draft?.missingItems) setSaveFeedback(unavailableNotice);
   }
   form.noValidate = true;
 
@@ -255,11 +263,7 @@ export function setupPreorder(form, hours) {
       return;
     }
     if (form.hidden && saved) startEditing();
-    const name = link
-      .closest("[data-preorder-bake]")
-      .querySelector("h3")
-      .textContent.trim();
-    basket.add(name);
+    basket.add(link.dataset.offer);
   });
 
   form.addEventListener("input", ({ target }) => {

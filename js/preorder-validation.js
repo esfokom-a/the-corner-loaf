@@ -8,7 +8,12 @@ function getBasketIssue(form, order) {
   return null;
 }
 
-export function getPickupIssue(form, order, { times }) {
+export function getPickupIssue(form, order, { times, noDates }) {
+  if (noDates)
+    return [
+      form.querySelector(".preorder-cart-item:not([hidden]) input"),
+      "These bakes have no shared pickup day. Remove a bake or order separately.",
+    ];
   if (!order.pickup) {
     return [
       form.querySelector("#pickup-calendar"),

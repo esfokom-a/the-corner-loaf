@@ -35,15 +35,35 @@ function portions(sale: Sale): [string, Offer][] {
   }
 }
 
-function renderCard(item: MenuItem) {
-  const { photo, schedule, season, morningOnly } = item;
-  const days = Object.entries(weekdays)
+function bakeDays(schedule: MenuItem["schedule"]) {
+  return Object.entries(weekdays)
     .map(([key, name], index) => ({ key, name, number: index + 1 }))
     .filter(
       ({ key }) =>
         schedule.kind === "every-open-day" ||
         schedule.days.some((day) => day === key),
     );
+}
+
+export function preorderCatalog(items: MenuItem[]) {
+  return items.flatMap((item) => {
+    const offers = portions(item.sale);
+    return offers
+      .filter(([, offer]) => offer.preorder)
+      .map(([unit, offer]) => ({
+        key: item.id + ":" + unit,
+        id: item.id,
+        name: offers.length > 1 ? item.name + " (" + unit + ")" : item.name,
+        unitPrice: offer.pricePesewas,
+        days: bakeDays(item.schedule).map((day) => day.number),
+        season: item.season,
+      }));
+  });
+}
+
+function renderCard(item: MenuItem) {
+  const { photo, schedule, season, morningOnly } = item;
+  const days = bakeDays(schedule);
   const dayNumbers = days.map((day) => day.number);
   const names = days.map((day) => day.name);
   const label =
@@ -55,18 +75,28 @@ function renderCard(item: MenuItem) {
     )
     .join(" ");
   const offers = portions(item.sale);
+  const name = escapeHtml(item.name);
   const prices = offers
     .map(([unit, offer]) => {
       const amount = (offer.pricePesewas / 100).toFixed(2);
+      const suffix = offers.length > 1 ? " " + unit : "";
+      const link = offer.preorder
+        ? `<a class="card-preorder pill-link" href="#preorder" data-offer="${escapeHtml(item.id)}:${unit}" aria-label="Preorder ${name}${suffix}">
+        Preorder${suffix}
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="12" />
+          <path d="m8 16 8-8m-6 0h6v6" />
+        </svg>
+      </a>`
+        : "";
       return `<p class="product-price" data-portion="${unit}">
       <span class="product-currency">GH&#8373;</span>
       <span class="product-amount">${amount}</span>
       ${unit === "loaf" || unit === "slice" ? `<span class="product-currency">per ${unit}</span>` : ""}
-    </p>`;
+    </p>${link}`;
     })
     .join("");
   const canOrder = offers.some(([, offer]) => offer.preorder);
-  const name = escapeHtml(item.name);
   const src = escapeHtml(photo.src);
   const small = src.replace(/-cutout\.webp$/, "-cutout-small.webp");
   const description = [
@@ -92,17 +122,6 @@ function renderCard(item: MenuItem) {
     </div>
     <div class="product-order">
       ${prices}
-      ${
-        canOrder
-          ? `<a class="card-preorder pill-link" href="#preorder" aria-label="Preorder ${name}">
-        Preorder
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="12" />
-          <path d="m8 16 8-8m-6 0h6v6" />
-        </svg>
-      </a>`
-          : ""
-      }
     </div>
   </li>`;
 }
@@ -110,9 +129,20 @@ function renderCard(item: MenuItem) {
 export function renderMenu(html: string, items: MenuItem[]) {
   const slot = /<!-- menu:start -->[\s\S]*?<!-- menu:end -->/;
   if (!slot.test(html)) throw new Error("Missing menu markers in index.html");
-  return html.replace(
-    slot,
-    () =>
-      `<!-- menu:start -->\n${items.map(renderCard).join("\n")}\n<!-- menu:end -->`,
+  // Static Pages and Vite both receive the same typed offers without a second request.
+  const json = JSON.stringify(preorderCatalog(items)).replaceAll(
+    "<",
+    "\\u003c",
   );
+  return html
+    .replace(
+      /<script id="preorder-catalog" type="application\/json">[\s\S]*?<\/script>/,
+      () =>
+        `<script id="preorder-catalog" type="application/json">${json}</script>`,
+    )
+    .replace(
+      slot,
+      () =>
+        `<!-- menu:start -->\n${items.map(renderCard).join("\n")}\n<!-- menu:end -->`,
+    );
 }

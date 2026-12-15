@@ -90,6 +90,10 @@
   font-size: var(--text-feature-heading);
 }
 
+.preorder-heading .section-description {
+  margin-inline: auto;
+}
+
 .preorder-action,
 .preorder-back {
   min-block-size: 2.75rem;

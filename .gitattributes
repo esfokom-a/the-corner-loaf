@@ -1,4 +1,5 @@
 # Use LF on checkout for files covered by the Prettier scripts.
 /index.html text eol=lf
 /css/**/*.css text eol=lf
-/js/**/*.js text eol=lf
+/ts/**/*.ts text eol=lf
+/assets/site.js text eol=lf linguist-generated=true

@@ -1,0 +1,104 @@
+# EE05 summary — Elvis Fosu Owusu
+
+Marcus changes the menu every week. I moved all six bakes into one [catalogue](../ts/menu-data.ts) so a price change reaches both the menu and the preorder basket. The pickup calendar uses the same baking days and seasons.
+
+## The menu model we agreed on
+
+Frederick and I agreed that one bake is one menu item. <ins>Sometimes Marcus sells the same bake by the slice and as a whole loaf.</ins> I kept the name, photo and baking schedule together and gave each portion its own price and preorder choice.
+
+I put the six shared types in [menu-model.ts](../ts/menu-model.ts). This is the complete model I implemented.
+
+```ts
+export type Offer = {
+  pricePesewas: number;
+  preorder: boolean;
+};
+
+export type Sale =
+  | { kind: "pastry"; piece: Offer }
+  | { kind: "snack"; serving: Offer }
+  | { kind: "slice"; slice: Offer }
+  | { kind: "loaf"; loaf: Offer }
+  | { kind: "slice-and-loaf"; slice: Offer; loaf: Offer };
+
+export type OpenDay = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat";
+
+export type Schedule =
+  | { kind: "every-open-day" }
+  | { kind: "selected-days"; days: [OpenDay, ...OpenDay[]] };
+
+export type Season =
+  { kind: "year-round" } | { kind: "seasonal"; start: string; end: string };
+
+export type MenuItem = {
+  id: string;
+  name: string;
+  photo: { src: string; alt: string };
+  description?: string;
+  sale: Sale;
+  schedule: Schedule;
+  morningOnly: boolean;
+  season: Season;
+};
+```
+
+I chose `type` because it can express a union, which is a choice between complete alternatives. An `interface` could describe each alternative individually. The `kind` tells the page which one it has. With two optional prices, someone could enter a bake with neither price. With `slice-and-loaf`, TypeScript requires both offers.
+
+| Decision | What it prevents |
+| --- | --- |
+| I required a stable, unique `id` and a customer-facing `name`. I paired the ID with the portion in the basket. | A name change does not lose a saved selection. Two slices and one loaf stay on separate lines. |
+| I required `photo.src` and `photo.alt` but made `description` optional. | The basket reuses the menu image, and customers who cannot see it need a text alternative. A missing tasting note does not stop someone choosing a portion or checking the price. |
+| I required a `sale` and a positive price in whole pesewas for every portion offered. A slice-only bake needs no loaf price. | Customers cannot choose an unpriced portion. Adding whole pesewas keeps totals exact. Two GH₵15 slices cost 3,000 pesewas. |
+| <ins>Sometimes a bake is only available at the counter.</ins> I required a yes or no for `preorder` on each portion. | Listing a bake does not automatically promise it for pickup. Marcus can accept orders for whole loaves and keep slices for walk-in customers. |
+| I required a `schedule`. An everyday bake needs no list of days. A selected schedule needs at least one day from Monday to Saturday. | An empty list cannot leave customers guessing when to visit. Sunday is excluded because the shop is closed. |
+| I kept `morningOnly` separate from the description. | Removing the tasting note cannot erase the croissants’ morning baking time. Baking in the morning does not establish an afternoon stock level or a pickup deadline. |
+| <ins>Sometimes a seasonal bake is only available on certain days.</ins> I required both dates for a seasonal bake and left them out for year-round bakes. | A seasonal Saturday special appears under **Menu today** only on Saturdays between its first and last dates, inclusive. |
+
+## How the six bakes fit the model
+
+I transferred the existing names, descriptions, photos, prices and schedules into [menu-data.ts](../ts/menu-data.ts). All six current bakes are year-round and available for preorder.
+
+| Bake | Price and portion | Baking days |
+| --- | --- | --- |
+| Sourdough Loaf | GH₵35 per loaf | Tuesday and Friday |
+| Whole Wheat Loaf | GH₵28 per loaf | Monday, Wednesday and Friday |
+| Chin Chin | GH₵20 per serving | Every open day |
+| Butter Croissants | GH₵18 per piece | Saturday mornings |
+| Banana Bread | GH₵15 per slice | Thursday and Saturday |
+| Meat Pies | GH₵12 per piece | Wednesday and Friday |
+
+I displayed the unit beside every menu price so customers can see what it buys. I used **serving** for chin chin and **piece** for croissants and meat pies. Marcus still needs to confirm those units because the original menu did not specify pack sizes. I kept banana bread slice-only because the published price covered one slice.
+
+Here is the actual banana bread entry. The price, baking days and preorder decision can change without rewriting its description.
+
+```ts
+const bananaBread: MenuItem = {
+  id: "banana-bread",
+  name: "Banana Bread",
+  photo: {
+    src: "assets/banana-bread-cutout.webp",
+    alt: "Two slices of banana bread",
+  },
+  description: "Moist banana bread with a light sweetness.",
+  sale: { kind: "slice", slice: { pricePesewas: 1500, preorder: true } },
+  schedule: { kind: "selected-days", days: ["Thu", "Sat"] },
+  morningOnly: false,
+  season: { kind: "year-round" },
+};
+```
+
+## How I built the site and prepared it for GitHub Pages
+
+I installed TypeScript and typescript-eslint with npm and enabled strict checking in [tsconfig.json](../tsconfig.json). I temporarily allowed JavaScript so the site could keep running while I converted the 13 application files in [small commits](https://github.com/esfokom-a/the-corner-loaf/pull/40/commits). I started with navigation and bakery hours, then worked through the basket, saved orders, pickup calendar and checkout.
+
+I added [checks for required page elements](../ts/dom.ts) and checked [saved orders](../ts/preorder-storage.ts) before reading them. Older orders used product names, so I kept support for those records. I kept the original names, quantities and prices on saved receipts so a weekly menu change cannot erase a purchase from view. Removed and counter-only portions stay visible with a warning. Drafts and edits use current prices and exclude those portions.
+
+The [menu renderer](../ts/menu-renderer.ts) generates the weekly cards. I removed the separate preorder list from the HTML and made the [basket](../ts/preorder-basket.ts) and [daily menu](../ts/bakery-today.ts) read the same catalogue. The [pickup calendar](../ts/preorder-options.ts) checks the whole basket. Sourdough and whole wheat share Friday, but banana bread and meat pies need separate pickups because their baking days never overlap.
+
+Once the conversion was complete, I disabled `allowJs`, removed `checkJs` and added a [check for stray JavaScript files](../scripts/check-sources.mjs). Strict checking catches missing values and untyped parameters. I also enabled checks for unsafe list lookups and optional properties, so a description can be left out but cannot be set to `undefined`.
+
+For a weekly update, I edit the catalogue and run `npm run menu:sync`. It checks the types and generates `index.html` and `assets/site.js` for GitHub Pages. The weekly menu stays readable without JavaScript. Marcus still needs someone with project access to publish changes.
+
+## Additional improvement — Weekly bake planner
+
+I added [Plan your week](../ts/bake-planner.ts) so Marcus can show customers what he plans to bake over the next seven days. The planner uses each item's baking schedule and season, together with the shop's opening days, to show when it will be baked next. A customer who misses Friday’s sourdough can see that the next batch is due on Tuesday, saving them a wasted trip and Marcus another call about availability.

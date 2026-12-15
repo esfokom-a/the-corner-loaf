@@ -24,6 +24,29 @@ test.beforeEach(async ({ page }) => {
   ).toBeVisible();
 });
 
+test("overlay scrollbar follows the page and supports dragging", async ({
+  page,
+}) => {
+  const thumb = page.locator(".page-scrollbar > div");
+  await expect(thumb).toBeVisible();
+  const start = await thumb.boundingBox();
+  expect(start.y).toBe(8);
+  expect(start.height).toBeLessThan(page.viewportSize().height / 8);
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    start.x + start.width / 2,
+    page.viewportSize().height - 1,
+  );
+  await page.mouse.up();
+  await expect(page.locator("footer")).toBeInViewport();
+  await expect
+    .poll(async () => (await thumb.boundingBox()).y)
+    .toBeCloseTo(page.viewportSize().height - 8 - start.height, 0);
+  await page.keyboard.press("Home");
+  await expect.poll(async () => (await thumb.boundingBox()).y).toBe(start.y);
+});
+
 test("desktop homepage", async ({ page }) => {
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
@@ -91,6 +114,9 @@ test.describe("mobile homepage", () => {
     await summary.press("Enter");
     await expect.poll(getExpandedState).toBe(true);
     await expect(answer).toBeVisible();
+    await expect(
+      page.getByText("Saving a preorder does not send it to Marcus."),
+    ).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
     await summary.press("Enter");

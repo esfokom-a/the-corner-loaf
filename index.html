@@ -14,13 +14,13 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Fraunces:wght@600&family=Inter:wght@400..700&display=swap"
       rel="stylesheet"
     />
-    <link href="css/styles.css?v=shared-tokens" rel="stylesheet" />
+    <link href="css/styles.css?v=dark-brown-scrollbar" rel="stylesheet" />
     <link href="css/header-footer.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/bakes.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/visit.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/preorder-contact.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/preorder-picker.css?v=shared-tokens" rel="stylesheet" />
-    <script type="module" src="js/script.js"></script>
+    <script type="module" src="assets/site.js"></script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   </head>
   <body id="top">
@@ -168,14 +168,46 @@
           <div class="section-heading">
             <p class="eyebrow">Our small-batch staples</p>
             <h2 id="bakes-heading">Weekly bakes</h2>
+            <button
+              type="button"
+              id="open-planner"
+              class="pill-link"
+              aria-haspopup="dialog"
+              hidden
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="3" />
+                <path d="M7 3v4m10-4v4M3 10h18M7 15h3m4 0h3" />
+              </svg>
+              Plan your week
+            </button>
+            <dialog
+              class="preorder-dialog"
+              id="bake-planner"
+              aria-labelledby="planner-heading"
+            >
+              <header class="preorder-dialog-header">
+                <h2 id="planner-heading">Weekly bake planner</h2>
+                <button
+                  class="preorder-dialog-close"
+                  type="button"
+                  aria-label="Close planner"
+                >
+                  ×
+                </button>
+              </header>
+              <div
+                class="planner-days"
+                role="group"
+                aria-label="Next seven days"
+              ></div>
+              <h3 class="planner-status" aria-live="polite"></h3>
+              <ul role="list"></ul>
+            </dialog>
           </div>
           <ul class="product-list" role="list" id="today-bakes">
-            <li
-              class="product"
-              id="bake-sourdough"
-              data-preorder-bake
-              data-bake-days="2 5"
-            >
+            <!-- menu:start -->
+            <li class="product" id="bake-sourdough">
               <img
                 class="product-image"
                 src="assets/sourdough-loaf-cutout.webp"
@@ -205,10 +237,12 @@
                 <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">35.00</span>
+                  <span class="product-currency">per loaf</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
                   href="#preorder"
+                  data-offer="sourdough:loaf"
                   aria-label="Preorder Sourdough Loaf"
                 >
                   Preorder
@@ -219,7 +253,7 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="1 3 5">
+            <li class="product" id="bake-whole-wheat">
               <img
                 class="product-image"
                 src="assets/whole-wheat-loaf-cutout.webp"
@@ -250,10 +284,12 @@
                 <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">28.00</span>
+                  <span class="product-currency">per loaf</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
                   href="#preorder"
+                  data-offer="whole-wheat:loaf"
                   aria-label="Preorder Whole Wheat Loaf"
                 >
                   Preorder
@@ -264,7 +300,7 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="1 2 3 4 5 6">
+            <li class="product" id="bake-chin-chin">
               <img
                 class="product-image"
                 src="assets/chin-chin-cutout.webp"
@@ -283,7 +319,7 @@
                 <div
                   class="bake-schedule"
                   role="group"
-                  aria-label="Bake days: Monday through Saturday"
+                  aria-label="Bake days: Monday, Tuesday, Wednesday, Thursday, Friday, and Saturday"
                 >
                   <abbr title="Monday" aria-hidden="true">MON</abbr>
                   <abbr title="Tuesday" aria-hidden="true">TUE</abbr>
@@ -298,10 +334,12 @@
                 <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">20.00</span>
+                  <span class="product-currency">per serving</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
                   href="#preorder"
+                  data-offer="chin-chin:serving"
                   aria-label="Preorder Chin Chin"
                 >
                   Preorder
@@ -312,7 +350,7 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="6">
+            <li class="product" id="bake-butter-croissants">
               <img
                 class="product-image"
                 src="assets/butter-croissants-cutout.webp"
@@ -325,7 +363,6 @@
                 width="640"
                 height="640"
                 decoding="async"
-                loading="lazy"
               />
               <div class="product-copy">
                 <h3>Butter Croissants</h3>
@@ -334,20 +371,22 @@
                   role="group"
                   aria-label="Bake days: Saturday mornings"
                 >
-                  <abbr title="Saturday mornings" aria-hidden="true">SAT</abbr>
+                  <abbr title="Saturday" aria-hidden="true">SAT</abbr>
                 </div>
                 <p class="product-description">
-                  Buttery, flaky croissants, baked in the morning only.
+                  Buttery, flaky croissants. Baked in the morning only.
                 </p>
               </div>
               <div class="product-order">
                 <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">18.00</span>
+                  <span class="product-currency">per piece</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
                   href="#preorder"
+                  data-offer="butter-croissants:piece"
                   aria-label="Preorder Butter Croissants"
                 >
                   Preorder
@@ -358,7 +397,7 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="4 6">
+            <li class="product" id="bake-banana-bread">
               <img
                 class="product-image"
                 src="assets/banana-bread-cutout.webp"
@@ -371,7 +410,6 @@
                 width="640"
                 height="640"
                 decoding="async"
-                loading="lazy"
               />
               <div class="product-copy">
                 <h3>Banana Bread</h3>
@@ -384,18 +422,19 @@
                   <abbr title="Saturday" aria-hidden="true">SAT</abbr>
                 </div>
                 <p class="product-description">
-                  Moist banana bread with a light sweetness. Price shown is for
-                  one slice.
+                  Moist banana bread with a light sweetness.
                 </p>
               </div>
               <div class="product-order">
                 <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">15.00</span>
+                  <span class="product-currency">per slice</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
                   href="#preorder"
+                  data-offer="banana-bread:slice"
                   aria-label="Preorder Banana Bread"
                 >
                   Preorder
@@ -406,7 +445,7 @@
                 </a>
               </div>
             </li>
-            <li class="product" data-preorder-bake data-bake-days="3 5">
+            <li class="product" id="bake-meat-pies">
               <img
                 class="product-image"
                 src="assets/meat-pies-cutout.webp"
@@ -419,7 +458,6 @@
                 width="640"
                 height="640"
                 decoding="async"
-                loading="lazy"
               />
               <div class="product-copy">
                 <h3>Meat Pies</h3>
@@ -440,10 +478,12 @@
                 <p class="product-price">
                   <span class="product-currency">GH&#8373;</span>
                   <span class="product-amount">12.00</span>
+                  <span class="product-currency">per piece</span>
                 </p>
                 <a
                   class="card-preorder pill-link"
                   href="#preorder"
+                  data-offer="meat-pies:piece"
                   aria-label="Preorder Meat Pies"
                 >
                   Preorder
@@ -454,6 +494,7 @@
                 </a>
               </div>
             </li>
+            <!-- menu:end -->
           </ul>
           <p id="today-bakes-empty" hidden>No bakes are scheduled for today.</p>
           <details class="other-bakes" hidden>
@@ -555,7 +596,9 @@
           >
             <header class="preorder-dialog-header">
               <div>
-                <h3 id="preorder-saved-heading">Preorder saved</h3>
+                <h3 id="preorder-saved-heading">
+                  Preorder saved in this browser
+                </h3>
                 <p data-saved-pickup></p>
               </div>
               <div class="saved-order-actions">
@@ -588,6 +631,7 @@
                 </button>
               </div>
             </header>
+            <p data-saved-notice hidden></p>
             <ul class="preorder-review-items" role="list"></ul>
             <dl class="order-totals">
               <div>
@@ -903,7 +947,10 @@
               <li class="preorder-bake">
                 <button class="bake-card" type="button">
                   <img alt="" loading="lazy" />
-                  <span class="bake-card-name"></span>
+                  <span class="bake-card-copy">
+                    <span class="bake-card-name"></span>
+                    <small class="bake-compatibility"></small>
+                  </span>
                 </button>
               </li>
             </template>
@@ -962,9 +1009,10 @@
             </summary>
             <div class="faq-body">
               <p>
-                You can request pickup Monday through Saturday. Marcus confirms
-                the bakes and collection time. For large orders or custom items,
-                allow two to three days if you can.
+                You can request pickup Monday through Saturday. Saving a
+                preorder does not send it to Marcus. Contact him to confirm your
+                bakes and pickup time. For large orders or custom items, allow
+                two to three days if you can.
               </p>
             </div>
           </details>

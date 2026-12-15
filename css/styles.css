@@ -71,6 +71,50 @@ body {
   font: var(--text-body)/var(--leading-body) var(--font-body);
 }
 
+.page-scrollbar {
+  position: fixed;
+  inset-block: var(--space-8);
+  inset-inline-end: 0;
+  inline-size: var(--space-16);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.page-scrollbar > div {
+  block-size: clamp(2rem, 9%, 4.5rem);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.page-scrollbar > div::before {
+  content: "";
+  display: block;
+  block-size: 100%;
+  inline-size: var(--space-4);
+  margin-inline: auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-surface);
+}
+
+.page-scrollbar > div:is(:hover, :active)::before {
+  inline-size: 6px;
+}
+
+@media (forced-colors: none) {
+  html.overlay-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+@media (forced-colors: active), print {
+  .page-scrollbar {
+    display: none;
+  }
+}
+
 :where(button, input, select, textarea) {
   font-family: inherit;
 }

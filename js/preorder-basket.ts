@@ -68,7 +68,8 @@ export function renderOrderItems(
         row.append(image);
       } else {
         row.dataset.unavailable = "true";
-        name.textContent += " (no longer available)";
+        row.append(document.createElement("span"));
+        name.textContent += " (unavailable for new orders)";
       }
       row.append(name, count, price);
       return row;

@@ -197,6 +197,11 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
     contactEditor.close();
     restore(saved);
     showForm();
+    if (saved.items.some(({ key }) => !basket.catalog.has(key))) {
+      setSaveFeedback(
+        "Unavailable portions were left out of this edit. Cancel to keep the original preorder.",
+      );
+    }
     catalogTrigger.focus();
     saveDraft();
   }

@@ -78,3 +78,13 @@ test("labels piece and serving prices explicitly", async ({ page }) => {
     /20\.00\s*per serving/,
   ]);
 });
+
+test("requires a scheduled bake day within the inclusive season", () => {
+  const slot = "<!-- menu:start --><!-- menu:end -->";
+  const render = (end) =>
+    renderMenu(slot, [
+      { ...bake, season: { kind: "seasonal", start: "2026-12-14", end } },
+    ]);
+  expect(() => render("2026-12-18")).toThrow("no scheduled bake day");
+  expect(render("2026-12-19")).toContain("per loaf");
+});

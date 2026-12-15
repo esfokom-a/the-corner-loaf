@@ -850,6 +850,10 @@
                   ×
                 </button>
               </header>
+              <p class="preorder-picker-help">
+                Add a bake to see which choices can share a pickup. Bakes that
+                do not share a pickup day need separate orders.
+              </p>
               <ul class="preorder-bakes" role="list"></ul>
             </dialog>
             <dialog
@@ -945,7 +949,10 @@
               <li class="preorder-bake">
                 <button class="bake-card" type="button">
                   <img alt="" loading="lazy" />
-                  <span class="bake-card-name"></span>
+                  <span class="bake-card-copy">
+                    <span class="bake-card-name"></span>
+                    <small class="bake-compatibility"></small>
+                  </span>
                 </button>
               </li>
             </template>

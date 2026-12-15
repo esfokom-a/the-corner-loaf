@@ -177,6 +177,34 @@ test("shows portion units and allows afternoon pickup for a morning bake", async
   await expect(page.locator('[name="pickupTime"]')).toHaveValue("13:00");
 });
 
+test("shows which bakes can share a pickup before they are added", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T07:00:00Z"));
+  await page.goto("/");
+  await addBake(page, "Sourdough Loaf");
+  const dialog = page.getByRole("dialog", { name: "Add bakes" });
+  await page.getByRole("button", { name: "Add bakes", exact: true }).click();
+
+  async function expectCompatibility(name, message) {
+    const option = dialog.locator(".preorder-bake").filter({ hasText: name });
+    await expect(option.locator(".bake-compatibility")).toHaveText(message);
+  }
+
+  await expectCompatibility("Whole Wheat Loaf", "Can share a pickup");
+  await expectCompatibility("Chin Chin", "Can share a pickup");
+  await expectCompatibility("Meat Pies", "Can share a pickup");
+  await expectCompatibility("Banana Bread", "Needs a separate pickup");
+  await expectCompatibility("Butter Croissants", "Needs a separate pickup");
+
+  await dialog
+    .getByRole("button", { name: "Add Whole Wheat Loaf", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Add bakes", exact: true }).click();
+  await expectCompatibility("Chin Chin", "Can share a pickup");
+  await expectCompatibility("Banana Bread", "Needs a separate pickup");
+});
+
 for (const change of ["removed", "counter-only"]) {
   test(
     "preserves a saved receipt when its only portion is " + change,

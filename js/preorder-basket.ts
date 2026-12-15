@@ -2,7 +2,8 @@ import type { OrderItem } from "./preorder-model";
 import { inSeason, preorderCatalog } from "./menu-catalog";
 import { menuItems } from "./menu-data";
 import { required } from "./dom";
-import { getAccraClock } from "./bakery-schedule";
+import { getAccraClock, type Hours } from "./bakery-schedule";
+import { canSharePickup } from "./preorder-compatibility";
 
 type CatalogOffer = ReturnType<typeof preorderCatalog>[number];
 type BasketEntry = CatalogOffer & {
@@ -14,6 +15,7 @@ type BasketEntry = CatalogOffer & {
   increase: HTMLButtonElement;
   lineTotal: HTMLElement;
   input: HTMLInputElement;
+  compatibility: HTMLElement;
 };
 
 function cloneRow(template: HTMLTemplateElement) {
@@ -79,6 +81,7 @@ export function renderOrderItems(
 
 export function setupPreorderBasket(
   form: HTMLFormElement,
+  hours: Hours,
   onChange: () => void,
 ) {
   let today = getAccraClock().date.toISOString().slice(0, 10);
@@ -134,6 +137,26 @@ export function setupPreorderBasket(
 
   function renderSummary() {
     const items = getItems();
+    const selected = [...catalog.values()].filter(({ quantity }) => quantity);
+    const now = new Date();
+    for (const bake of catalog.values()) {
+      const status = bake.compatibility;
+      if (bake.quantity || bake.option.hidden || !selected.length) {
+        status.textContent = "";
+      } else {
+        status.textContent = canSharePickup([...selected, bake], hours, now)
+          ? "Can share a pickup"
+          : "Needs a separate pickup";
+      }
+      bake.option
+        .querySelector(".bake-card")
+        ?.setAttribute(
+          "aria-describedby",
+          ["price-" + bake.key, status.textContent ? status.id : ""]
+            .filter(Boolean)
+            .join(" "),
+        );
+    }
     openCatalog.disabled = ![...catalog.values()].some(
       (bake) => !bake.option.hidden,
     );
@@ -176,12 +199,13 @@ export function setupPreorderBasket(
     required(option, ".bake-card-name").textContent = name;
     const price = document.createElement("small");
     price.textContent = formatPreorderPrice(offer.unitPrice);
-    required(option, ".bake-card").append(price);
+    required(option, ".bake-card-copy").append(price);
     price.id = "price-" + key;
+    const compatibility = required(option, ".bake-compatibility");
+    compatibility.id = "compat-" + key;
     required(row, ".cart-bake-name").textContent = name;
     const add = required(option, ".bake-card");
     add.setAttribute("aria-label", "Add " + name);
-    add.setAttribute("aria-describedby", price.id);
     const lineTotal = required(row, ".cart-bake-total");
     const remove = required(row, ".cart-bake-remove", HTMLButtonElement);
     const stepper = required(row, ".bake-quantity");
@@ -213,6 +237,7 @@ export function setupPreorderBasket(
       row,
       input,
       increase,
+      compatibility,
     };
     catalog.set(key, bake);
     render(bake);
@@ -261,6 +286,9 @@ export function setupPreorderBasket(
       if (today === date) return;
       today = date;
       for (const bake of catalog.values()) render(bake);
+      renderSummary();
+    },
+    refreshCompatibility() {
       renderSummary();
     },
     restore(items: OrderItem[]) {

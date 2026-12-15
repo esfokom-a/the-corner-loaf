@@ -253,12 +253,6 @@ section {
   margin-bottom: var(--space-24);
 }
 
-.section-description {
-  margin-top: var(--space-8);
-  max-width: 65ch;
-  color: var(--color-muted);
-}
-
 .icon {
   width: 1.5rem;
   height: 1.5rem;

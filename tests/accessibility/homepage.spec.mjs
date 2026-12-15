@@ -114,6 +114,9 @@ test.describe("mobile homepage", () => {
     await summary.press("Enter");
     await expect.poll(getExpandedState).toBe(true);
     await expect(answer).toBeVisible();
+    await expect(
+      page.getByText("Saving a preorder does not send it to Marcus."),
+    ).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
     await summary.press("Enter");

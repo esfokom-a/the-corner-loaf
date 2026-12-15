@@ -5,10 +5,10 @@ import { runnerImport } from "vite";
 // GitHub Pages currently serves index.html directly from main.
 const {
   module: { menuItems },
-} = await runnerImport("./js/menu-data.ts");
+} = await runnerImport("./ts/menu-data.ts");
 const {
   module: { renderMenu },
-} = await runnerImport("./js/menu-renderer.ts");
+} = await runnerImport("./ts/menu-renderer.ts");
 const html = await readFile("index.html", "utf8");
 const updated = await format(renderMenu(html, menuItems), { parser: "html" });
 if (process.argv.includes("--check")) {

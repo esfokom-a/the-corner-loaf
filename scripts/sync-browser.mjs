@@ -6,7 +6,7 @@ const [result] = await build({
   configFile: false,
   build: {
     write: false,
-    lib: { entry: "js/script.ts", formats: ["es"] },
+    lib: { entry: "ts/script.ts", formats: ["es"] },
     target: "es2022",
     minify: true,
   },
@@ -17,7 +17,7 @@ if (result.output.length !== 1 || chunk.type !== "chunk")
 
 const file = "assets/site.js";
 const code =
-  "// Generated from js/script.ts by npm run browser:sync.\n" + chunk.code;
+  "// Generated from ts/script.ts by npm run browser:sync.\n" + chunk.code;
 if (process.argv.includes("--check")) {
   if ((await readFile(file, "utf8")) !== code)
     throw new Error(

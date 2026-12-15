@@ -461,3 +461,38 @@ test("passes mobile accessibility checks with the pickup agenda and checkout", a
   await fillContact(page);
   expect((await scan("#preorder-form")).violations).toEqual([]);
 });
+
+test("ignores impossible pickup dates and times in saved orders", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const [pickup, pickupTime] of [
+    ["2026-02-30", "09:00"],
+    ["2026-12-08", "25:00"],
+  ]) {
+    await page.evaluate(
+      ({ key, pickup, pickupTime }) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            customer: "Ama",
+            contact: "0241234567",
+            items: [
+              {
+                key: "sourdough:loaf",
+                bake: "Sourdough Loaf",
+                quantity: 1,
+                unitPrice: 3500,
+              },
+            ],
+            pickup,
+            pickupTime,
+          }),
+        ),
+      { key: savedKey, pickup, pickupTime },
+    );
+    await page.reload();
+    await expect(page.locator("#preorder-form")).toBeVisible();
+    await expect(page.locator(".preorder-saved")).toBeHidden();
+  }
+});

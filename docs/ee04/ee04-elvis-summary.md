@@ -13,7 +13,7 @@ I walked through the EE03 baseline (`6f05478`) in Chrome at mobile and desktop w
 
 ## Event delegation
 
-The bakery’s menu is the list that can grow. One click listener on `#bakes` handles **Preorder** links in both **Menu today** and **Our other bakes**. The click bubbles up, and `closest()` identifies the link and its bake card. A newly rendered link without its own listener could still jump to the form, but the bake would stay unselected. [Preorder options](../js/preorder-options.js)
+The bakery’s menu is the list that can grow. One click listener on `#bakes` handles **Preorder** links in both **Menu today** and **Our other bakes**. The click bubbles up, and `closest()` identifies the link and its bake card. A newly rendered link without its own listener could still jump to the form, but the bake would stay unselected. [Preorder options](https://github.com/esfokom-a/the-corner-loaf/blob/52d0ef1c428703ac454ab3221080630ca90bf8b8/js/preorder-options.js)
 
 The pickup shortcuts also share a listener on their container. Choosing a bake rebuilds those buttons, which would discard listeners attached only to the previous buttons. In Chrome, I verified that a menu link still selected the right bake after it moved between lists at midnight in Accra, and that rebuilt pickup buttons still set the date.
 
@@ -32,7 +32,7 @@ In Frederick’s original PR review snapshot (`753a66b`), I submitted the first 
 | Reject invalid input and explain how to fix it | A blank quantity prompted me to enter one. A quantity of `0` got the separate range error for 1–99. A whitespace-only name was rejected. None reached the test receiver. |
 | Report success and failure | A simulated failure showed a retry message and kept my inputs. The retry displayed the order summary and added one tracker entry. |
 
-[Preorder form implementation](../js/preorder.js)
+[Preorder form implementation](https://github.com/esfokom-a/the-corner-loaf/blob/52d0ef1c428703ac454ab3221080630ca90bf8b8/js/preorder.js)
 
 ## Hardening findings
 
@@ -57,6 +57,6 @@ The merged version kept the preorder flow from PR #23, including my photo picker
 
 A customer checking the site on the way past the bakery could see the old 5 p.m. closing message and arrive after Saturday’s 2 p.m. close, or make a trip for a bake scheduled on another day. I added a current opening status and a daily bake menu so customers can quickly decide whether to stop in, come back later, or preorder. This belongs on the site because it helps customers avoid wasted trips and can save Marcus time answering routine questions about hours and bake days.
 
-The page reads the browser clock in Accra time, refreshes at minute boundaries, and uses the published hours and bake days for both the daily menu and preorder dates. Customers see the next opening time when the bakery is closed, and the menu copy makes clear that stock can change. [Opening status and daily menu](../js/bakery-today.js) · [Schedule rules](../js/bakery-schedule.js)
+The page reads the browser clock in Accra time, refreshes at minute boundaries, and uses the published hours and bake days for both the daily menu and preorder dates. Customers see the next opening time when the bakery is closed, and the menu copy makes clear that stock can change. [Opening status and daily menu](https://github.com/esfokom-a/the-corner-loaf/blob/52d0ef1c428703ac454ab3221080630ca90bf8b8/js/bakery-today.js) · [Schedule rules](https://github.com/esfokom-a/the-corner-loaf/blob/52d0ef1c428703ac454ab3221080630ca90bf8b8/js/bakery-schedule.js)
 
 I tested at phone width with the browser set to Los Angeles. At Saturday’s 2 p.m. Accra cutoff, the banner switched to **Closed now** and showed Monday at 7 a.m. without a reload. After midnight, Sunday showed no scheduled bakes. If I extend this feature, I’d give Marcus a way to flag holiday closures or sold-out batches.

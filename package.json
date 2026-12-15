@@ -6,16 +6,16 @@
     "browser:sync": "npm run typecheck && node scripts/sync-browser.mjs",
     "menu:sync": "npm run typecheck && node scripts/sync-menu.mjs",
     "prepare": "node .husky/install.mjs",
-    "lint": "eslint \"js/**/*.ts\"",
+    "lint": "eslint \"ts/**/*.ts\"",
     "lint:staged": "lint-staged",
-    "format": "prettier --write index.html \"css/**/*.css\" \"js/**/*.ts\"",
-    "format:check": "prettier --check index.html \"css/**/*.css\" \"js/**/*.ts\"",
+    "format": "prettier --write index.html \"css/**/*.css\" \"ts/**/*.ts\"",
+    "format:check": "prettier --check index.html \"css/**/*.css\" \"ts/**/*.ts\"",
     "test:a11y": "playwright test",
     "typecheck": "node scripts/check-sources.mjs && tsc --noEmit",
     "build": "npm run typecheck && vite build --base ./"
   },
   "lint-staged": {
-    "js/**/*.ts": "eslint"
+    "ts/**/*.ts": "eslint"
   },
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"

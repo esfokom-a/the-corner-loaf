@@ -234,10 +234,23 @@
   }
 }
 
+#open-planner[hidden] {
+  display: none;
+}
 #open-planner {
   margin-block-start: var(--space-16);
   cursor: pointer;
+  border: 0;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-16);
 }
+#open-planner:hover {
+  background: var(--color-accent);
+}
+#open-planner path {
+  stroke: currentColor;
+}
+
 .next-bake {
   margin-block-start: var(--space-8);
   font-size: var(--text-small);
@@ -310,19 +323,4 @@
   .planner-days {
     grid-template-columns: repeat(4, 1fr);
   }
-}
-
-#open-planner[hidden] {
-  display: none;
-}
-#open-planner {
-  border: 0;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-16);
-}
-#open-planner:hover {
-  background: var(--color-accent);
-}
-#open-planner path {
-  stroke: currentColor;
 }

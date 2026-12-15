@@ -202,9 +202,6 @@
   padding: 0;
   list-style: none;
 }
-.preorder-picker-help {
-  margin: var(--space-8) 0 var(--space-12);
-}
 .bake-card {
   display: flex;
   align-items: center;

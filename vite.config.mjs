@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
-import { menuItems } from "./js/menu-data.ts";
-import { renderMenu } from "./js/menu-renderer.ts";
+import { menuItems } from "./ts/menu-data.ts";
+import { renderMenu } from "./ts/menu-renderer.ts";
 
 export default defineConfig({
   plugins: [
@@ -11,7 +11,7 @@ export default defineConfig({
         // Vite loads the sources. Static GitHub Pages uses the generated bundle.
         handler: (html) =>
           renderMenu(
-            html.replace('src="assets/site.js"', 'src="js/script.ts"'),
+            html.replace('src="assets/site.js"', 'src="ts/script.ts"'),
             menuItems,
           ),
       },

@@ -99,9 +99,15 @@ Once the conversion was complete, I disabled `allowJs`, removed `checkJs` and ad
 
 For a weekly update, I edit the catalogue and run `npm run menu:sync`. It checks the types and generates `index.html` and `assets/site.js` for GitHub Pages. The weekly menu stays readable without JavaScript. Marcus still needs someone with project access to publish changes.
 
+## Weekly bake planner
+
+I added [Plan your week](../js/bake-planner.ts) so customers can browse the next seven days, starting today in Accra, and see the next scheduled bake after today on each menu card. The planner checks each bake’s `schedule` and `season` against shop opening days, uses `morningOnly` to flag morning batches and shows the price and preorder eligibility of each portion. Marcus can update the menu once and help customers avoid wasted trips without answering the same availability questions every week.
+
+The dates describe the baking schedule. They do not guarantee stock or reserve a pickup slot.
+
 ## What I verified and what still needs judgement
 
-I installed the locked dependencies with `npm ci` in a fresh checkout. TypeScript checked all 19 source files before Vite built the site. ESLint, Prettier, the [generated file checks](../.github/workflows/ci.yml) and all 34 browser and accessibility tests passed.
+I installed the locked dependencies with `npm ci` in a fresh checkout. TypeScript checked all 20 source files before Vite built the site. ESLint, Prettier, the [generated file checks](../.github/workflows/ci.yml) and all 37 browser and accessibility tests passed.
 
 The [catalogue tests](../tests/accessibility/preorder-catalog.spec.mjs) used sample prices to check a case outside the current menu. Two GH₵15 slices and a GH₵80 loaf totalled GH₵110. When the slice became counter-only and the loaf changed to GH₵85, the restored draft kept only the loaf and showed a notice.
 

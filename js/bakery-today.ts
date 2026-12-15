@@ -1,3 +1,4 @@
+import { nextBake, setupBakePlanner, scheduled } from "./bake-planner";
 import { menuItems } from "./menu-data";
 import { bakeDays, inSeason } from "./menu-catalog";
 import { required } from "./dom";
@@ -18,11 +19,19 @@ export function setupBakeryToday(hours: Hours) {
   const otherBakes = required(menu, ".other-bakes");
   const otherList = required(otherBakes, "ul");
   const empty = required(menu, "#today-bakes-empty");
-  const catalog = menuItems.map((item) => ({
-    card: required(todayList, "#bake-" + CSS.escape(item.id)),
-    days: bakeDays(item.schedule).map((day) => day.number),
-    season: item.season,
-  }));
+  const catalog = menuItems.map((item) => {
+    const card = required(todayList, "#bake-" + CSS.escape(item.id));
+    const label = document.createElement("p");
+    label.className = "next-bake";
+    required(card, ".product-copy").append(label);
+    return {
+      item,
+      card,
+      label,
+      days: bakeDays(item.schedule).map((day) => day.number),
+    };
+  });
+  const refreshPlanner = setupBakePlanner(catalog, hours);
   // A season can change even when a returning tab shows the same weekday.
   let renderedDate: string | undefined;
   let timer: number | undefined;
@@ -51,14 +60,20 @@ export function setupBakeryToday(hours: Hours) {
       }
     }
 
-    const day = clock.date.getUTCDay();
     const date = clock.date.toISOString().slice(0, 10);
     if (renderedDate !== date) {
       const today: HTMLElement[] = [];
       const later: HTMLElement[] = [];
-      for (const { card, days, season } of catalog) {
+      refreshPlanner(clock.date);
+      for (const bake of catalog) {
+        const {
+          card,
+          item: { season },
+          label,
+        } = bake;
         if (!inSeason(season, date)) continue;
-        (hours.has(day) && days.includes(day) ? today : later).push(card);
+        label.textContent = nextBake(bake, clock.date, hours);
+        (scheduled(bake, clock.date, hours) ? today : later).push(card);
       }
       todayList.replaceChildren(...today);
       otherList.replaceChildren(...later);

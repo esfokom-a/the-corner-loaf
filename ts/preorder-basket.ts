@@ -16,6 +16,7 @@ type BasketEntry = CatalogOffer & {
   lineTotal: HTMLElement;
   input: HTMLInputElement;
   compatibility: HTMLElement;
+  add: HTMLButtonElement;
 };
 
 function cloneRow(template: HTMLTemplateElement) {
@@ -135,10 +136,8 @@ export function setupPreorderBasket(
       }));
   }
 
-  function renderSummary() {
-    const items = getItems();
+  function refreshCompatibility(now: Date) {
     const selected = [...catalog.values()].filter(({ quantity }) => quantity);
-    const now = new Date();
     for (const bake of catalog.values()) {
       const status = bake.compatibility;
       if (bake.quantity || bake.option.hidden || !selected.length) {
@@ -148,15 +147,17 @@ export function setupPreorderBasket(
           ? "Can share a pickup"
           : "Needs a separate pickup";
       }
-      bake.option
-        .querySelector(".bake-card")
-        ?.setAttribute(
-          "aria-describedby",
-          ["price-" + bake.key, status.textContent ? status.id : ""]
-            .filter(Boolean)
-            .join(" "),
-        );
+      bake.add.setAttribute(
+        "aria-describedby",
+        ["price-" + bake.key, status.textContent ? status.id : ""]
+          .filter(Boolean)
+          .join(" "),
+      );
     }
+  }
+
+  function renderSummary() {
+    const items = getItems();
     openCatalog.disabled = ![...catalog.values()].some(
       (bake) => !bake.option.hidden,
     );
@@ -204,7 +205,7 @@ export function setupPreorderBasket(
     const compatibility = required(option, ".bake-compatibility");
     compatibility.id = "compat-" + key;
     required(row, ".cart-bake-name").textContent = name;
-    const add = required(option, ".bake-card");
+    const add = required(option, ".bake-card", HTMLButtonElement);
     add.setAttribute("aria-label", "Add " + name);
     const lineTotal = required(row, ".cart-bake-total");
     const remove = required(row, ".cart-bake-remove", HTMLButtonElement);
@@ -238,6 +239,7 @@ export function setupPreorderBasket(
       input,
       increase,
       compatibility,
+      add,
     };
     catalog.set(key, bake);
     render(bake);
@@ -288,9 +290,7 @@ export function setupPreorderBasket(
       for (const bake of catalog.values()) render(bake);
       renderSummary();
     },
-    refreshCompatibility() {
-      renderSummary();
-    },
+    refreshCompatibility,
     restore(items: OrderItem[]) {
       const quantities = new Map(
         items.map(({ key, quantity }) => [key, quantity]),

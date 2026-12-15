@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { renderMenu } from "../../js/menu-renderer.ts";
-import { menuItems } from "../../js/menu-data.ts";
+import { renderMenu } from "../../ts/menu-renderer.ts";
+import { menuItems } from "../../ts/menu-data.ts";
 import {
   addBake,
   choosePickup,
@@ -9,7 +9,7 @@ import {
 } from "./preorder-controls.mjs";
 
 async function serveMenu(page, items) {
-  await page.route("**/js/menu-data.ts*", (route) =>
+  await page.route("**/ts/menu-data.ts*", (route) =>
     route.fulfill({
       contentType: "text/javascript",
       body: "export const menuItems = " + JSON.stringify(items),

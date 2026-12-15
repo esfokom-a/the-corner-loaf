@@ -1,5 +1,6 @@
 import type { Contact, Order, Availability, Issue } from "./preorder-model";
 import { input, required } from "./dom";
+
 function getBasketIssue(form: HTMLFormElement, order: Order): Issue | null {
   if (!order.items.length) {
     return [
@@ -45,6 +46,7 @@ export function getValidationIssue(
   if (issue) return issue;
   return getContactIssue(form, order);
 }
+
 export function readContact(form: HTMLFormElement): Contact {
   const customer = input(form, "customer");
   const contact = input(form, "contact");
@@ -55,6 +57,7 @@ export function readContact(form: HTMLFormElement): Contact {
       .replace(/^0([1-9]\d{8})$/, "+233$1"),
   };
 }
+
 export function getContactIssue(
   form: HTMLFormElement,
   order: Contact,

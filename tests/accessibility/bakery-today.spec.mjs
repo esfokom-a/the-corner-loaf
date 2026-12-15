@@ -126,7 +126,7 @@ test("keeps a single live menu when setup is called again", async ({
   ]);
 
   await page.evaluate(async () => {
-    const { setupBakeryToday } = await import("/js/bakery-today.ts");
+    const { setupBakeryToday } = await import("/ts/bakery-today.ts");
     setupBakeryToday(new Map());
   });
 
@@ -161,7 +161,7 @@ test("reports a preorder startup failure and still shows live hours", async ({
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2026-12-07T12:00:00Z"));
-  await page.route("**/js/preorder.ts", (route) =>
+  await page.route("**/ts/preorder.ts", (route) =>
     route.fulfill({
       contentType: "text/javascript",
       body: 'export function setupPreorder() { throw new Error("Preorder setup failed"); }',

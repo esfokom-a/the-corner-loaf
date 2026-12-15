@@ -15,7 +15,7 @@ type Basket = ReturnType<typeof setupPreorderBasket>;
 function pickupWindow(basket: Basket, hours: Hours, now: Date) {
   const today = getAccraClock(now).date.toISOString().slice(0, 10);
   basket.refreshSeason(today);
-  basket.refreshCompatibility();
+  basket.refreshCompatibility(now);
   const offers = basket.getItems().map(({ key }) => {
     const offer = basket.catalog.get(key);
     if (!offer) throw new Error("Unknown portion: " + key);

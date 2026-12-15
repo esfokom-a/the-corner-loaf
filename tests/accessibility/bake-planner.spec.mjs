@@ -72,8 +72,8 @@ test("shows upcoming seasonal portions and stops at the last bake", async ({
     schedule: { kind: "every-open-day" },
     season: { kind: "seasonal", start: "2026-12-12", end: "2026-12-12" },
   };
-  const { renderMenu } = await import("../../js/menu-renderer.ts");
-  await page.route("**/js/menu-data.ts*", (route) =>
+  const { renderMenu } = await import("../../ts/menu-renderer.ts");
+  await page.route("**/ts/menu-data.ts*", (route) =>
     route.fulfill({
       contentType: "text/javascript",
       body: "export const menuItems = " + JSON.stringify([item]),

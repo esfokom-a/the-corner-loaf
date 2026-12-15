@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { renderMenu } from "../../js/menu-renderer.ts";
+import { renderMenu } from "../../ts/menu-renderer.ts";
 
 const bake = {
   id: "fruit-bread",

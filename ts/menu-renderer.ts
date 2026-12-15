@@ -1,3 +1,4 @@
+import { isCalendarDate } from "./calendar-date.ts";
 import type { MenuItem } from "./menu-model";
 import { bakeDays, offersFor } from "./menu-catalog.ts";
 
@@ -7,13 +8,6 @@ function escapeHtml(value: string) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-}
-
-function isDate(value: string) {
-  const date = new Date(value + "T00:00:00Z");
-  return (
-    Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
-  );
 }
 
 function seasonalBakeDayExists(item: MenuItem) {
@@ -50,7 +44,9 @@ function renderCard(item: MenuItem) {
     throw new Error("Invalid price for " + item.id);
   if (
     season.kind === "seasonal" &&
-    (!isDate(season.start) || !isDate(season.end) || season.end < season.start)
+    (!isCalendarDate(season.start) ||
+      !isCalendarDate(season.end) ||
+      season.end < season.start)
   )
     throw new Error("Invalid season for " + item.id);
   if (season.kind === "seasonal" && !seasonalBakeDayExists(item))

@@ -1,3 +1,4 @@
+import { isCalendarDate } from "./calendar-date";
 import { type Hours, getAccraClock } from "./bakery-schedule";
 
 const pickupLabel = new Intl.DateTimeFormat("en-GH", {
@@ -36,12 +37,10 @@ export function getEarliestPickupDate(hours: Hours, now: Date) {
 }
 
 export function isPickupDate(value: string, earliest: string, hours: Hours) {
-  if (value < earliest || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
   return (
-    Number.isFinite(date.getTime()) &&
-    date.toISOString().startsWith(value) &&
-    hours.has(date.getUTCDay())
+    value >= earliest &&
+    isCalendarDate(value) &&
+    hours.has(new Date(value + "T00:00:00Z").getUTCDay())
   );
 }
 

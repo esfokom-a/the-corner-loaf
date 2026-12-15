@@ -72,6 +72,14 @@ The six current bakes are stored as `MenuItem` records in [menu-data.ts](../js/m
 
 The [menu renderer](../js/menu-renderer.ts) generates the bake cards and the daily menu from this catalogue. The preorder picker and basket use the same records, so product names, prices, portions and availability are not maintained in a separate hand-written list. Pickup validation checks the requested date against the schedule of every selected portion.
 
+## Additional improvement: smart preorder compatibility
+
+**Business case:** Customers can see whether a bake can join their current basket for one pickup before adding it. The picker checks each portion’s `schedule` and `season` against the bakery’s open days and next available pickup date. This helps Marcus avoid incompatible preorder baskets and lets customers decide when separate orders are needed.
+
+After a customer selects a bake, the picker labels the remaining choices **Can share a pickup** or **Needs a separate pickup**. It uses the same pickup-window calculation as checkout, so opening hours, seasons and the earliest available date are handled the same way in both places. A customer may still add an incompatible bake and place it as a separate order.
+
+The regression case uses the current catalogue: Sourdough Loaf can share a pickup with Whole Wheat Loaf, Chin Chin and Meat Pies, while Banana Bread and Butter Croissants need separate pickups. The test also checks that the guidance remains correct after adding another bake.
+
 Seasonal dates must include at least one scheduled bake day. `morningOnly` describes when baking happens; pickup continues to follow the shop's published pickup hours. Price labels state the unit, including piece and serving. Saved receipts retain removed or newly counter-only products with their original price and an unavailable notice.
 
 The application modules are TypeScript, with strict checking enabled. `allowJs` is disabled, and [check-sources.mjs](../scripts/check-sources.mjs) fails the type-check if JavaScript application files remain in `js/`. The build runs type-checking before Vite creates the static site. Because GitHub Pages serves `index.html` directly, `npm run menu:sync` regenerates the HTML menu and browser bundle from the catalogue; menu changes are made in `menu-data.ts` and then published through the normal project workflow. Marcus still needs someone with repository access to make and publish that update.
@@ -79,6 +87,8 @@ The application modules are TypeScript, with strict checking enabled. `allowJs` 
 ## Verification
 
 I ran `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build`; all passed. The Playwright browser and accessibility suite passed **28 of 28 tests**, including checks for seasonal availability, counter-only portions, price updates, menu rendering and preorder behavior. The CI workflow runs the type-check/build, formatting and lint checks, generated-file check, and browser suite.
+
+The smart-compatibility regression case has been added, but I have not run it yet.
 
 ## Checks beyond the types
 

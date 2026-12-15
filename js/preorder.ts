@@ -67,7 +67,7 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
   const fieldErrors = setupPreorderFieldErrors();
   let originalPickup: Pick<Order, "pickup" | "pickupTime"> | null = null;
 
-  const basket = setupPreorderBasket(form, () => {
+  const basket = setupPreorderBasket(form, hours, () => {
     fieldErrors.clear();
     updatePickup();
     saveDraft();

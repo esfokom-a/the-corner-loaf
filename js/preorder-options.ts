@@ -1,12 +1,11 @@
-import { inSeason } from "./menu-catalog";
 import { getAccraClock, type Hours } from "./bakery-schedule";
 import type { setupPreorderBasket } from "./preorder-basket";
+import { getSharedPickupWindow } from "./preorder-compatibility";
 import { input, required } from "./dom";
 import { setupPickupCalendar } from "./pickup-calendar";
 import {
   formatCompactDate,
   formatPickupTime,
-  getEarliestPickupDate,
   getPickupTimes,
   isPickupDate,
 } from "./pickup-dates";
@@ -16,31 +15,13 @@ type Basket = ReturnType<typeof setupPreorderBasket>;
 function pickupWindow(basket: Basket, hours: Hours, now: Date) {
   const today = getAccraClock(now).date.toISOString().slice(0, 10);
   basket.refreshSeason(today);
-  const sharedHours = new Map(hours);
-  const earliest = getEarliestPickupDate(hours, now);
-  let latest = "9999-12-31";
-  for (const { key } of basket.getItems()) {
+  basket.refreshCompatibility();
+  const offers = basket.getItems().map(({ key }) => {
     const offer = basket.catalog.get(key);
     if (!offer) throw new Error("Unknown portion: " + key);
-    const { days, season } = offer;
-    for (const day of sharedHours.keys()) {
-      if (!days.includes(day)) sharedHours.delete(day);
-    }
-    if (season.kind === "seasonal") {
-      if (!inSeason(season, today)) sharedHours.clear();
-      if (season.end < latest) latest = season.end;
-    }
-  }
-  const first = new Date(earliest + "T00:00:00Z");
-  for (let offset = 0; offset < 7; offset++) {
-    const date = first.toISOString().slice(0, 10);
-    if (date > latest) break;
-    if (sharedHours.has(first.getUTCDay()))
-      return { earliest: date, latest, sharedHours };
-    first.setUTCDate(first.getUTCDate() + 1);
-  }
-  sharedHours.clear();
-  return { earliest, latest, sharedHours };
+    return offer;
+  });
+  return getSharedPickupWindow(offers, hours, now);
 }
 
 export function setupPreorderOptions(

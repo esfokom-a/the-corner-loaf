@@ -13,7 +13,7 @@
     "test:a11y": "playwright test",
     "typecheck": "node scripts/check-sources.mjs && tsc --noEmit",
     "build": "npm run typecheck && vite build --base ./",
-    "test": "tsc --noEmit -p tsconfig.test.json && jest"
+    "test": "tsc --noEmit -p tsconfig.test.json && jest --coverage"
   },
   "lint-staged": {
     "ts/**/*.ts": "eslint"

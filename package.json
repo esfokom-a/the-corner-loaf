@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "jest",
+    "test": "jest --coverage",
     "browser:sync": "npm run typecheck && node scripts/sync-browser.mjs",
     "menu:sync": "npm run typecheck && node scripts/sync-menu.mjs",
     "prepare": "node .husky/install.mjs",

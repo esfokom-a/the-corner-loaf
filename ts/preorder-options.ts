@@ -117,7 +117,7 @@ export function setupPreorderOptions(
 
     update();
     const millisecondsUntilNextMinute = 60_000 - (Date.now() % 60_000);
-    refreshTimer = setTimeout(
+    refreshTimer = window.setTimeout(
       refreshAtMinuteBoundary,
       millisecondsUntilNextMinute,
     );

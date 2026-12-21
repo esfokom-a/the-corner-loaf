@@ -120,7 +120,7 @@ No fault was found in the current menu availability implementation during these 
 
 ## 7. Investigation Conclusion
 
-**Investigation outcome: No Fault Found.**
+**Investigation outcome: No fault reproduced in the current schedule calculation. The original incident remains inconclusive.**
 
 Based on the code inspection, validation checks, branch comparison and live website testing, no fault was found in the current menu availability implementation.
 
@@ -132,11 +132,11 @@ Therefore, the investigation did not establish that the website's current availa
 
 ## 8. Root Cause
 
-No root cause was identified because no fault was found in the current implementation.
+The original incident has no confirmed root cause. A controlled experiment below shows how an already-open page can retain an earlier menu after an update.
 
 ## 9. Fix and Verification
 
-No code fix was required because no fault was found.
+No code fix was made during this investigation. The schedule checks passed, and the stale-tab experiment identified a limitation that needs a product decision if live updates are expected.
 
 The implementation passed the validation and live website checks performed during the investigation.
 
@@ -152,3 +152,36 @@ The investigation has some limitations:
 - The current menu schedule does not establish whether a product was still physically available in the bakery when the customer arrived.
 
 Further information about the original incident would be needed to establish its exact cause.
+## 11. Controlled browser checks
+
+I used the local site and a controlled, in-memory version of the published menu. I simulated moving Butter Croissants from Saturday to Friday. The actual menu files and the running site's published content were left unchanged. The browser clock was set to Monday 21 December 2026 so Saturday 26 December was available in the planner.
+
+| Check | Observed result |
+|---|---|
+| Saturday before the update | Three bakes, including Butter Croissants |
+| Existing tab after the update | Still three bakes, including Butter Croissants |
+| Fresh tab after the update | Two bakes, without Butter Croissants |
+| Original tab after reload | Two bakes, matching the fresh tab |
+| Existing tab after a simulated visibility-change event | Still three bakes |
+
+**Before the update and in the existing tab after the update**
+
+![Saturday planner with three bakes](screenshots/01-saturday-before-update.png)
+
+**Fresh tab and original tab after reload**
+
+![Saturday planner with two bakes](screenshots/03-fresh-tab-after-update.png)
+
+The visibility event was dispatched by the test. It checks the page's event handler without claiming that the browser naturally hid the tab. The screenshots for the unchanged and reloaded states were identical to the corresponding images above.
+
+I also advanced the browser clock across midnight from Friday 25 December to Saturday 26 December with the original menu. The displayed menu changed from four Friday items to three Saturday items, including Butter Croissants. This checks date rollover with an unchanged menu.
+
+**Before midnight**
+
+![Friday menu before midnight](screenshots/06-before-midnight.png)
+
+**After midnight**
+
+![Saturday menu after midnight](screenshots/07-after-midnight.png)
+
+These results show a plausible stale-page scenario. The page can refresh its date using the menu already loaded in the browser, while a reload picks up the simulated new menu. The experiment cannot establish which item the customer wanted, when they loaded the page, or whether Marcus actually changed the menu. Physical stock was not measured.

@@ -1,0 +1,28 @@
+# EE06 mutation checks
+
+I temporarily changed one behaviour at a time, ran Jest and restored the original source after each check. The table records a failing test for each change.
+
+| Temporary change                           | Test behaviour that detected it                     |
+| ------------------------------------------ | --------------------------------------------------- |
+| Ignore closed days                         | Planner excludes closed days                        |
+| Ignore selected days                       | Planner schedules selected days                     |
+| Ignore the season                          | Planner checks seasonal boundaries                  |
+| Start the next-bake search today           | Next bake after today                               |
+| Remove the morning label                   | Next-bake morning label                             |
+| Change the no-bake message                 | Ended season                                        |
+| Stop date iteration at day 31              | Year-boundary case and next-bake rollover           |
+| Include every catalogue day                | Selected catalogue days                             |
+| Shift weekday numbers                      | Catalogue day ordering and every-open-day expansion |
+| Replace portion prices with zero           | Portion prices                                      |
+| Include counter-only offers in preorders   | Preorder catalogue filtering                        |
+| Open after the opening minute              | Opening boundary                                    |
+| Stay open at the closing minute            | Closing boundary                                    |
+| Drop clock minutes                         | Accra date and minute                               |
+| Ignore offered pickup days                 | Pair's separate-pickup test                         |
+| Never find a shared pickup day             | Pair's shared-pickup test                           |
+| Always return true for shared pickup       | Pair's separate-pickup test                         |
+| Always return false for shared pickup      | Pair's shared-pickup test                           |
+| Accept dates that roll into the next month | Calendar-date rollover test                         |
+| Remove the finite-date guard               | Malformed and unparseable date test                 |
+
+All 20 targeted changes caused at least one failure. The year-rollover change was checked against the planner suite. The other changes were checked against the full unit suite. These checks do not establish that every possible fault would be detected.

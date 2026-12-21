@@ -56,6 +56,12 @@ Run `npm run build` to type-check first and then bundle the site with Vite. A ty
 
 Existing site files may report formatting differences. Keep the initial formatting pass and future formatting-only changes in separate commits so reviewers can focus on behavior changes in a pull request. Commit `package-lock.json` when changing tool dependencies so contributors install the same versions.
 
+## Unit tests
+
+Run `npm test` to type-check the application and unit tests, then run Jest in jsdom. To run one file, use `npm test -- tests/unit/preorder-compatibility.test.ts`.
+
+Place unit tests in `tests/unit/` with a `.test.ts` extension. Import `test` and `expect` from `@jest/globals`. The Jest configuration uses the default ts-jest preset to compile TypeScript. Playwright runs the browser tests separately with `npm run test:a11y`.
+
 ## Accessibility checks
 
 From the repository root, install the dependencies and Playwright's Chromium browser, then run the suite.

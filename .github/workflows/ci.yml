@@ -31,6 +31,9 @@ jobs:
       - name: Lint TypeScript
         run: npm run lint
 
+      - name: Run TypeScript unit tests
+        run: npm test
+
       - name: Check formatting
         run: npm run format:check
 

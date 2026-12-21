@@ -1,4 +1,5 @@
-import { readContact } from '../ts/preorder-validation';
+import { describe, expect, test } from '@jest/globals';
+import { readContact } from '../../ts/preorder-validation';
 
 describe('Preorder contact validation', () => {
   test('formats a Ghanaian phone number correctly', () => {

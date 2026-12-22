@@ -408,7 +408,7 @@ function D(t) {
 			}
 			l.replaceChildren(...e), f.replaceChildren(...n), l.hidden = e.length === 0, p.hidden = e.length > 0, u.hidden = n.length === 0, v = E;
 		}
-		document.hidden || (y = setTimeout(b, 6e4 - e.getTime() % 6e4));
+		document.hidden || (y = window.setTimeout(b, 6e4 - e.getTime() % 6e4));
 	}
 	b(), c.textContent = "Menu today", document.addEventListener("visibilitychange", b), E = !0;
 }
@@ -796,7 +796,7 @@ function pe(n, r, i) {
 		if (clearTimeout(p), document.hidden) return;
 		m();
 		let e = 6e4 - Date.now() % 6e4;
-		p = setTimeout(h, e);
+		p = window.setTimeout(h, e);
 	}
 	return document.addEventListener("visibilitychange", h), h(), a.addEventListener("input", () => m()), o.addEventListener("input", () => m()), m;
 }

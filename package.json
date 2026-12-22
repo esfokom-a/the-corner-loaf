@@ -12,7 +12,8 @@
     "format:check": "prettier --check index.html \"css/**/*.css\" \"ts/**/*.ts\"",
     "test:a11y": "playwright test",
     "typecheck": "node scripts/check-sources.mjs && tsc --noEmit",
-    "build": "npm run typecheck && vite build --base ./"
+    "build": "npm run typecheck && vite build --base ./",
+    "test": "tsc --noEmit -p tsconfig.test.json && jest --coverage"
   },
   "lint-staged": {
     "ts/**/*.ts": "eslint"
@@ -23,12 +24,17 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@jest/globals": "30.5.2",
     "@playwright/test": "1.65.1",
+    "@types/node": "24.19.5",
     "eslint": "10.15.0",
     "globals": "17.14.0",
     "husky": "9.1.7",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2",
     "lint-staged": "16.4.0",
     "prettier": "3.10.1",
+    "ts-jest": "29.4.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.3.8"

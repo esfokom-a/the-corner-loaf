@@ -84,7 +84,7 @@ export function setupBakeryToday(hours: Hours) {
     }
 
     if (!document.hidden) {
-      timer = setTimeout(refresh, 60_000 - (now.getTime() % 60_000));
+      timer = window.setTimeout(refresh, 60_000 - (now.getTime() % 60_000));
     }
   }
 

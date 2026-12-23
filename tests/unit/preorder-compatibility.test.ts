@@ -36,6 +36,16 @@ test("sourdough and banana bread need separate pickups", () => {
   expect(canSharePickup([sourdough, bananaBread], hours, thursday)).toBe(false);
 });
 
+test("sourdough, whole wheat and chin chin share Friday 18 December", () => {
+  const wholeWheat = { ...sourdough, days: [1, 3, 5] };
+  const chinChin = { ...sourdough, days: [1, 2, 3, 4, 5, 6] };
+  const basket = [sourdough, wholeWheat, chinChin];
+  expect(canSharePickup(basket, hours, thursday)).toBe(true);
+  expect(getSharedPickupWindow(basket, hours, thursday).earliest).toBe(
+    "2026-12-18",
+  );
+});
+
 test("pairwise matches are insufficient for a single three-bake pickup", () => {
   const tueThu = { ...sourdough, days: [2, 4] };
   const thuFri = { ...sourdough, days: [4, 5] };

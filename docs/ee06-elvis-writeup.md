@@ -13,7 +13,7 @@ npm ci
 npm test -- --runInBand
 ```
 
-The [test script](../package.json) runs [TypeScript checks](../tsconfig.test.json) before starting Jest with coverage enabled. The `--runInBand` flag runs the suites serially. All 11 tests in four suites passed on my branch.
+The [test script](../package.json) runs [TypeScript checks](../tsconfig.test.json) before starting Jest with coverage enabled. The `--runInBand` flag runs the suites serially. All 12 tests in four suites passed on my branch.
 
 Our [Jest configuration](../jest.config.cjs) finds `tests/unit/**/*.test.ts`. It uses `ts-jest` to transform TypeScript and `jsdom` to provide the document and form elements used by the contact test. Each test file imports the Jest functions it needs from `@jest/globals`.
 
@@ -69,19 +69,20 @@ I repeated the whole wheat check at 4 pm on Friday, 18 December, when the last p
 
 ### Automated coverage and limits
 
-The [eight compatibility tests](../tests/unit/preorder-compatibility.test.ts) include the two original basket checks and six additions in [PR #58](https://github.com/esfokom-a/the-corner-loaf/pull/58).
+The [nine compatibility tests](../tests/unit/preorder-compatibility.test.ts) include the two original basket checks and seven additions in [PR #58](https://github.com/esfokom-a/the-corner-loaf/pull/58).
 
 | Case | What would make the test fail |
 | --- | --- |
 | Two loaves / sourdough with banana bread | Rejecting the shared Friday or accepting a pair with no common day |
-| Three bakes | Accepting a basket because every pair overlaps even though no day works for all three |
+| Three compatible bakes | Rejecting sourdough, whole wheat and Chin Chin together or missing their first shared Friday, 18 December 2026 |
+| Three incompatible bakes | Accepting a basket because every pair overlaps even though no day works for all three |
 | Friday closure | Offering the only common day when the shop is closed |
 | Two seasonal bakes in either order | Losing the inclusive final Friday, returning the wrong hours or letting basket order decide the end date |
 | Season starts tomorrow | Allowing an advance order before the product goes on sale |
 | Last slot on the last seasonal Friday | Rejecting pickup at 15:59 or still offering it at 16:00 |
 | Year-round basket after the cutoff | Failing to advance from Friday 25 December to Friday 1 January 2027 |
 
-All 11 tests in four suites passed on my branch, including the opening-time follow-up below. Jest reported 100% statement, branch, function and line coverage for `preorder-compatibility.ts`. The seasonal examples use synthetic bakes because all six published products are year-round.
+All 12 tests in four suites passed on my branch, including the opening-time follow-up below. Jest reported 100% statement, branch, function and line coverage for `preorder-compatibility.ts`. The seasonal examples use synthetic bakes because all six published products are year-round.
 
 The unit tests would stay green if the picker reversed the labels, a disabled date became clickable or a stale tab used last week's catalogue. Existing browser tests exercise the labels and Fred's EE04 saved-order controls, including editing and removing separate pickups. I ran those three checks successfully. They still leave gaps. For example, the calendar could display the wrong final slot for a seasonal product even when the calculation returns the right date. Neither suite can detect a sold-out batch.
 

@@ -2,6 +2,7 @@ import { describe, expect, test } from "@jest/globals";
 import { bakeDays, offersFor, preorderCatalog } from "../../ts/menu-catalog";
 import type { MenuItem } from "../../ts/menu-model";
 
+const open = [1, 2, 3, 4, 5, 6];
 const bread: MenuItem = {
   id: "seasonal-loaf",
   name: "Seasonal Bread",
@@ -18,7 +19,7 @@ const bread: MenuItem = {
 
 describe("menu catalogue", () => {
   test("returns selected bake days in weekday order", () => {
-    expect(bakeDays(bread.schedule)).toEqual([
+    expect(bakeDays(bread.schedule, open)).toEqual([
       { key: "Tue", name: "Tuesday", number: 2 },
       { key: "Sat", name: "Saturday", number: 6 },
     ]);
@@ -26,7 +27,7 @@ describe("menu catalogue", () => {
 
   test("expands every open day from Monday through Saturday", () => {
     expect(
-      bakeDays({ kind: "every-open-day" }).map((day) => day.number),
+      bakeDays({ kind: "every-open-day" }, open).map((day) => day.number),
     ).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
@@ -50,7 +51,7 @@ describe("menu catalogue", () => {
   });
 
   test("includes only preorderable portions with their schedule and season", () => {
-    expect(preorderCatalog([bread])).toEqual([
+    expect(preorderCatalog([bread], open)).toEqual([
       {
         key: "seasonal-loaf:loaf",
         id: "seasonal-loaf",
@@ -61,4 +62,10 @@ describe("menu catalogue", () => {
       },
     ]);
   });
+});
+
+test("every open day follows a Sunday opening and Tuesday closure", () => {
+  expect(
+    bakeDays({ kind: "every-open-day" }, [1, 0]).map((day) => day.number),
+  ).toEqual([1, 0]);
 });

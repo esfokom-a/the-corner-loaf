@@ -27,7 +27,7 @@ export function setupBakeryToday(hours: Hours) {
       item,
       card,
       label,
-      days: bakeDays(item.schedule).map((day) => day.number),
+      days: bakeDays(item.schedule, hours.keys()).map((day) => day.number),
     };
   });
   const refreshPlanner = setupBakePlanner(catalog, hours);

@@ -44,8 +44,8 @@ describe("weekly bake planner", () => {
         ...item,
         season: {
           kind: "seasonal" as const,
-          start: "2026-12-24",
-          end: "2026-12-26",
+          start: "2026-12-24" as const,
+          end: "2026-12-26" as const,
         },
       },
       days: [1, 2, 3, 4, 5, 6],
@@ -69,8 +69,8 @@ describe("weekly bake planner", () => {
         morningOnly: false,
         season: {
           kind: "seasonal" as const,
-          start: "2026-12-21",
-          end: "2026-12-26",
+          start: "2026-12-21" as const,
+          end: "2026-12-26" as const,
         },
       },
       days: [6],
@@ -86,8 +86,8 @@ describe("weekly bake planner", () => {
         ...item,
         season: {
           kind: "seasonal" as const,
-          start: "2026-12-20",
-          end: "2027-01-02",
+          start: "2026-12-20" as const,
+          end: "2027-01-02" as const,
         },
       },
       days: [6],
@@ -103,8 +103,8 @@ describe("weekly bake planner", () => {
         ...item,
         season: {
           kind: "seasonal" as const,
-          start: "2026-12-01",
-          end: "2026-12-20",
+          start: "2026-12-01" as const,
+          end: "2026-12-20" as const,
         },
       },
       days: [6],

@@ -15,7 +15,8 @@ const bake = {
   season: { kind: "seasonal", start: "2026-12-01", end: "2026-12-31" },
 };
 test("rejects duplicate IDs, invalid prices and invalid seasons before publishing", () => {
-  const slot = "<ul><!-- menu:start --><!-- menu:end --></ul>";
+  const slot =
+    '<ul data-open-days="1 2 3 4 5 6"><!-- menu:start --><!-- menu:end --></ul>';
   expect(() => renderMenu(slot, [bake, bake])).toThrow(
     "Duplicate menu item ID",
   );
@@ -42,7 +43,10 @@ test("renders both prices for a seasonal counter-only bake without a description
   page,
 }) => {
   await page.setContent(
-    renderMenu("<ul><!-- menu:start -->old<!-- menu:end --></ul>", [bake]),
+    renderMenu(
+      '<ul data-open-days="1 2 3 4 5 6"><!-- menu:start -->old<!-- menu:end --></ul>',
+      [bake],
+    ),
   );
   await expect(page.getByRole("heading")).toHaveText(bake.name);
   await expect(page.locator(".product-price")).toHaveText([
@@ -71,7 +75,10 @@ test("labels piece and serving prices explicitly", async ({ page }) => {
     },
   ];
   await page.setContent(
-    renderMenu("<ul><!-- menu:start --><!-- menu:end --></ul>", items),
+    renderMenu(
+      '<ul data-open-days="1 2 3 4 5 6"><!-- menu:start --><!-- menu:end --></ul>',
+      items,
+    ),
   );
   await expect(page.locator(".product-price")).toHaveText([
     /18\.00\s*per piece/,
@@ -80,7 +87,8 @@ test("labels piece and serving prices explicitly", async ({ page }) => {
 });
 
 test("requires a scheduled bake day within the inclusive season", () => {
-  const slot = "<!-- menu:start --><!-- menu:end -->";
+  const slot =
+    '<div data-open-days="1 2 3 4 5 6"></div><!-- menu:start --><!-- menu:end -->';
   const render = (end) =>
     renderMenu(slot, [
       { ...bake, season: { kind: "seasonal", start: "2026-12-14", end } },

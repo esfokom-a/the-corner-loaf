@@ -25,15 +25,9 @@ const pickupTimeLabel = new Intl.DateTimeFormat("en-GH", {
   hour12: true,
 });
 
-export function getEarliestPickupDate(hours: Hours, now: Date) {
-  const { date } = getAccraClock(now);
-  const today = date.toISOString().slice(0, 10);
-  if (getPickupTimes(today, hours, now).length) return today;
-  for (let offset = 0; offset < 7; offset += 1) {
-    date.setUTCDate(date.getUTCDate() + 1);
-    if (hours.has(date.getUTCDay())) break;
-  }
-  return date.toISOString().slice(0, 10);
+const pickupBuffer = 60;
+export function hasPickupSlot(range: { opens: number; closes: number }) {
+  return range.opens + pickupBuffer <= range.closes - pickupBuffer;
 }
 
 export function isPickupDate(value: string, earliest: string, hours: Hours) {
@@ -46,13 +40,17 @@ export function isPickupDate(value: string, earliest: string, hours: Hours) {
 
 export function getPickupTimes(date: string, hours: Hours, now = new Date()) {
   if (!date) return [];
-  const { date: today, minutes } = getAccraClock(now);
   const day = new Date(`${date}T00:00:00Z`);
   const range = hours.get(day.getUTCDay());
   if (!range) return [];
 
+  const { date: today, minutes } = getAccraClock(now);
   const times = [];
-  for (let slot = range.opens + 60; slot <= range.closes - 60; slot += 60) {
+  for (
+    let slot = range.opens + pickupBuffer;
+    slot <= range.closes - pickupBuffer;
+    slot += 60
+  ) {
     if (day.getTime() === today.getTime() && slot <= minutes) continue;
     times.push(new Date(slot * 60_000).toISOString().slice(11, 16));
   }

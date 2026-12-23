@@ -10,10 +10,10 @@ function escapeHtml(value: string) {
     .replaceAll('"', "&quot;");
 }
 
-function seasonalBakeDayExists(item: MenuItem) {
+function seasonalBakeDayExists(item: MenuItem, openDays: number[]) {
   if (item.season.kind !== "seasonal") return true;
-  const scheduledDays = new Set(
-    bakeDays(item.schedule).map((day) => day.number),
+  const scheduledDays = new Set<number>(
+    bakeDays(item.schedule, openDays).map((day) => day.number),
   );
   const start = new Date(item.season.start + "T00:00:00Z");
   const end = new Date(item.season.end + "T00:00:00Z");
@@ -25,9 +25,9 @@ function seasonalBakeDayExists(item: MenuItem) {
   return false;
 }
 
-function renderCard(item: MenuItem) {
+function renderCard(item: MenuItem, openDays: number[]) {
   const { photo, season, morningOnly } = item;
-  const days = bakeDays(item.schedule);
+  const days = bakeDays(item.schedule, openDays);
   const offers = offersFor(item);
   if (
     ![item.id, item.name, photo.src, photo.alt].every((value) =>
@@ -49,7 +49,7 @@ function renderCard(item: MenuItem) {
       season.end < season.start)
   )
     throw new Error("Invalid season for " + item.id);
-  if (season.kind === "seasonal" && !seasonalBakeDayExists(item))
+  if (season.kind === "seasonal" && !seasonalBakeDayExists(item, openDays))
     throw new Error("Season has no scheduled bake day for " + item.id);
   const names = days.map((day) => day.name);
   const label =
@@ -82,7 +82,7 @@ function renderCard(item: MenuItem) {
     })
     .join("");
   const src = escapeHtml(photo.src);
-  const small = src.replace(/-cutout\.webp$/, "-cutout-small.webp");
+  const small = photo.smallSrc && escapeHtml(photo.smallSrc);
   const description = [
     item.description,
     morningOnly ? "Baked in the morning only." : "",
@@ -94,9 +94,9 @@ function renderCard(item: MenuItem) {
     .join(" ");
   return `<li class="product" id="bake-${escapeHtml(item.id)}">
     <img class="product-image" src="${src}"
-      ${small !== src ? `srcset="${small} 176w, ${src} 640w"` : ""}
+      ${small ? `srcset="${small} 176w, ${src} 640w"` : ""}
       sizes="(min-width: 48rem) 160px, 96px" alt="${escapeHtml(photo.alt)}"
-      width="640" height="640" decoding="async" />
+      width="640" height="640" loading="lazy" decoding="async" />
     <div class="product-copy">
       <h3>${name}</h3>
       <div class="bake-schedule" role="group" aria-label="Bake days: ${label}">${badges}</div>
@@ -113,9 +113,19 @@ export function renderMenu(html: string, items: MenuItem[]) {
     throw new Error("Duplicate menu item ID");
   const slot = /<!-- menu:start -->[\s\S]*?<!-- menu:end -->/;
   if (!slot.test(html)) throw new Error("Missing menu markers in index.html");
+  const openDays = Array.from(
+    html.matchAll(/data-open-days="([^"]+)"/g),
+    (match) => match[1]?.trim().split(/\s+/).map(Number) ?? [],
+  ).flat();
+  if (
+    !openDays.length ||
+    new Set(openDays).size !== openDays.length ||
+    openDays.some((day) => !Number.isInteger(day) || day < 0 || day > 6)
+  )
+    throw new Error("Invalid opening days");
   return html.replace(
     slot,
     () =>
-      `<!-- menu:start -->\n${items.map(renderCard).join("\n")}\n<!-- menu:end -->`,
+      `<!-- menu:start -->\n${items.map((item) => renderCard(item, openDays)).join("\n")}\n<!-- menu:end -->`,
   );
 }

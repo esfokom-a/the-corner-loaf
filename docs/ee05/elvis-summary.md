@@ -1,12 +1,12 @@
 # EE05 summary — Elvis Fosu Owusu
 
-Marcus changes the menu every week. I moved all six bakes into one [catalogue](../ts/menu-data.ts) so a price change reaches both the menu and the preorder basket. The pickup calendar uses the same baking days and seasons.
+Marcus changes the menu every week. I moved all six bakes into one [catalogue](../../ts/menu-data.ts) so a price change reaches both the menu and the preorder basket. The pickup calendar uses the same baking days and seasons.
 
 ## The menu model we agreed on
 
 Frederick and I agreed that one bake is one menu item. <ins>Sometimes Marcus sells the same bake by the slice and as a whole loaf.</ins> I kept the name, photo and baking schedule together and gave each portion its own price and preorder choice.
 
-I put the six shared types in [menu-model.ts](../ts/menu-model.ts). This is the complete model I implemented.
+I put the six shared types in [menu-model.ts](../../ts/menu-model.ts). This is the complete model I implemented.
 
 ```ts
 export type Offer = {
@@ -56,7 +56,7 @@ I chose `type` because it can express a union, which is a choice between complet
 
 ## How the six bakes fit the model
 
-I transferred the existing names, descriptions, photos, prices and schedules into [menu-data.ts](../ts/menu-data.ts). All six current bakes are year-round and available for preorder.
+I transferred the existing names, descriptions, photos, prices and schedules into [menu-data.ts](../../ts/menu-data.ts). All six current bakes are year-round and available for preorder.
 
 | Bake | Price and portion | Baking days |
 | --- | --- | --- |
@@ -89,16 +89,16 @@ const bananaBread: MenuItem = {
 
 ## How I built the site and prepared it for GitHub Pages
 
-I installed TypeScript and typescript-eslint with npm and enabled strict checking in [tsconfig.json](../tsconfig.json). I temporarily allowed JavaScript so the site could keep running while I converted the 13 application files in [small commits](https://github.com/esfokom-a/the-corner-loaf/pull/40/commits). I started with navigation and bakery hours, then worked through the basket, saved orders, pickup calendar and checkout.
+I installed TypeScript and typescript-eslint with npm and enabled strict checking in [tsconfig.json](../../tsconfig.json). I temporarily allowed JavaScript so the site could keep running while I converted the 13 application files in [small commits](https://github.com/esfokom-a/the-corner-loaf/pull/40/commits). I started with navigation and bakery hours, then worked through the basket, saved orders, pickup calendar and checkout.
 
-I added [checks for required page elements](../ts/dom.ts) and checked [saved orders](../ts/preorder-storage.ts) before reading them. Older orders used product names, so I kept support for those records. I kept the original names, quantities and prices on saved receipts so a weekly menu change cannot erase a purchase from view. Removed and counter-only portions stay visible with a warning. Drafts and edits use current prices and exclude those portions.
+I added [checks for required page elements](../../ts/dom.ts) and checked [saved orders](../../ts/preorder-storage.ts) before reading them. Older orders used product names, so I kept support for those records. I kept the original names, quantities and prices on saved receipts so a weekly menu change cannot erase a purchase from view. Removed and counter-only portions stay visible with a warning. Drafts and edits use current prices and exclude those portions.
 
-The [menu renderer](../ts/menu-renderer.ts) generates the weekly cards. I removed the separate preorder list from the HTML and made the [basket](../ts/preorder-basket.ts) and [daily menu](../ts/bakery-today.ts) read the same catalogue. The [pickup calendar](../ts/preorder-options.ts) checks the whole basket. Sourdough and whole wheat share Friday, but banana bread and meat pies need separate pickups because their baking days never overlap.
+The [menu renderer](../../ts/menu-renderer.ts) generates the weekly cards. I removed the separate preorder list from the HTML and made the [basket](../../ts/preorder-basket.ts) and [daily menu](../../ts/bakery-today.ts) read the same catalogue. The [pickup calendar](../../ts/preorder-options.ts) checks the whole basket. Sourdough and whole wheat share Friday, but banana bread and meat pies need separate pickups because their baking days never overlap.
 
-Once the conversion was complete, I disabled `allowJs`, removed `checkJs` and added a [check for stray JavaScript files](../scripts/check-sources.mjs). Strict checking catches missing values and untyped parameters. I also enabled checks for unsafe list lookups and optional properties, so a description can be left out but cannot be set to `undefined`.
+Once the conversion was complete, I disabled `allowJs`, removed `checkJs` and added a [check for stray JavaScript files](../../scripts/check-sources.mjs). Strict checking catches missing values and untyped parameters. I also enabled checks for unsafe list lookups and optional properties, so a description can be left out but cannot be set to `undefined`.
 
 For a weekly update, I edit the catalogue and run `npm run menu:sync`. It checks the types and generates `index.html` and `assets/site.js` for GitHub Pages. The weekly menu stays readable without JavaScript. Marcus still needs someone with project access to publish changes.
 
 ## Additional improvement — Weekly bake planner
 
-I added [Plan your week](../ts/bake-planner.ts) so Marcus can show customers what he plans to bake over the next seven days. The planner uses each item's baking schedule and season, together with the shop's opening days, to show when it will be baked next. A customer who misses Friday’s sourdough can see that the next batch is due on Tuesday, saving them a wasted trip and Marcus another call about availability.
+I added [Plan your week](../../ts/bake-planner.ts) so Marcus can show customers what he plans to bake over the next seven days. The planner uses each item's baking schedule and season, together with the shop's opening days, to show when it will be baked next. A customer who misses Friday’s sourdough can see that the next batch is due on Tuesday, saving them a wasted trip and Marcus another call about availability.

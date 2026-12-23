@@ -3,7 +3,7 @@ export function setupNavigation() {
   const menu = required(document, ".site-menu");
   const openMenu = required(document, ".menu-toggle");
   const closeMenu = required(menu, ".menu-close");
-  const mobileNav = matchMedia("(width < 59rem)");
+  const isMobile = () => openMenu.getClientRects().length > 0;
   const behindMenu = document.querySelectorAll<HTMLElement>(
     ".site-wordmark, .mobile-nav-actions, body > .skip-link, main, .site-footer",
   );
@@ -27,7 +27,7 @@ export function setupNavigation() {
   });
   menu.addEventListener("click", (event) => {
     const expanded = menu.classList.contains("is-open");
-    if (mobileNav.matches && !expanded) return;
+    if (isMobile() && !expanded) return;
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest("a");
     if (link === closeMenu) {
@@ -63,8 +63,7 @@ export function setupNavigation() {
       dismissMenu();
     }
   });
-  mobileNav.addEventListener("change", () => {
-    if (!mobileNav.matches && menu.classList.contains("is-open"))
-      setMenuOpen(false);
-  });
+  new ResizeObserver(() => {
+    if (!isMobile() && menu.classList.contains("is-open")) setMenuOpen(false);
+  }).observe(openMenu);
 }

@@ -1,5 +1,7 @@
 # EE06 testing write-up — Elvis Fosu Owusu
 
+> Historical EE06 results reflect the branch at the time of testing. See the [current checks](../../README.md#unit-tests) for how to rerun the suite.
+
 ## 1. Testing environment and setup
 
 ### Jest unit tests
@@ -13,13 +15,13 @@ npm ci
 npm test -- --runInBand
 ```
 
-The [test script](../package.json) runs [TypeScript checks](../tsconfig.test.json) before starting Jest with coverage enabled. The `--runInBand` flag runs the suites serially. All 12 tests in four suites passed on my branch.
+The [test script](../../package.json) runs [TypeScript checks](../../tsconfig.test.json) before starting Jest with coverage enabled. The `--runInBand` flag runs the suites serially. All 12 tests in four suites passed on my branch.
 
-Our [Jest configuration](../jest.config.cjs) finds `tests/unit/**/*.test.ts`. It uses `ts-jest` to transform TypeScript and `jsdom` to provide the document and form elements used by the contact test. Each test file imports the Jest functions it needs from `@jest/globals`.
+Our [Jest configuration](../../jest.config.cjs) finds `tests/unit/**/*.test.ts`. It uses `ts-jest` to transform TypeScript and `jsdom` to provide the document and form elements used by the contact test. Each test file imports the Jest functions it needs from `@jest/globals`.
 
 ### Playwright browser checks
 
-I used [Playwright](../playwright.config.mjs) with Chromium and the local Vite server to check what customers see as they use the picker, navigate by keyboard or leave a tab open. These commands install Chromium and run the selected menu and preorder checks.
+I used [Playwright](../../playwright.config.mjs) with Chromium and the local Vite server to check what customers see as they use the picker, navigate by keyboard or leave a tab open. These commands install Chromium and run the selected menu and preorder checks.
 
 ```powershell
 npx playwright install chromium
@@ -35,9 +37,9 @@ According to the brief, Marcus helped a customer at the counter on Saturday morn
 
 I investigated two questions. Did the Saturday menu match the published schedule? Would an already-open page reflect a change to that schedule?
 
-I traced the Saturday list from [the six published schedules](../ts/menu-data.ts) through [scheduled()](../ts/bake-planner.ts#L22) to [Menu today](../ts/bakery-today.ts#L67). A bake needs an open shop day, a matching weekday and a date inside its season. None of these checks asks how many are left. Butter Croissants, for example, are Saturday mornings only. Their schedule cannot tell a customer when the last one sells.
+I traced the Saturday list from [the six published schedules](../../ts/menu-data.ts) through [scheduled()](../../ts/bake-planner.ts#L22) to [Menu today](../../ts/bakery-today.ts#L67). A bake needs an open shop day, a matching weekday and a date inside its season. None of these checks asks how many are left. Butter Croissants, for example, are Saturday mornings only. Their schedule cannot tell a customer when the last one sells.
 
-I ran three [Chromium checks](../tests/accessibility/bakery-today.spec.mjs) with the browser set to Los Angeles and the shop clock in Accra. All three passed. The weekly check compared the actual headings for 7–13 December 2026 with a fixed list. Friday had four bakes. Saturday had exactly Chin Chin, Butter Croissants and Banana Bread. Sunday had none. The other checks exercised updates without reloading and after the tab became visible.
+I ran three [Chromium checks](../../tests/accessibility/bakery-today.spec.mjs) with the browser set to Los Angeles and the shop clock in Accra. All three passed. The weekly check compared the actual headings for 7–13 December 2026 with a fixed list. Friday had four bakes. Saturday had exactly Chin Chin, Butter Croissants and Banana Bread. Sunday had none. The other checks exercised updates without reloading and after the tab became visible.
 
 Fred tested a different question in [PR #51, section 11](https://github.com/esfokom-a/the-corner-loaf/blob/b7050cddf89e8e86375c19c7d37a0d609aed7d42/docs/ee06/ee06-fred-investigation.md#11-controlled-browser-checks). He simulated moving croissants to Friday. The [open tab](https://github.com/esfokom-a/the-corner-loaf/blob/b7050cddf89e8e86375c19c7d37a0d609aed7d42/docs/ee06/screenshots/01-saturday-before-update.png) kept three Saturday bakes even after a visibility event. A [fresh tab](https://github.com/esfokom-a/the-corner-loaf/blob/b7050cddf89e8e86375c19c7d37a0d609aed7d42/docs/ee06/screenshots/03-fresh-tab-after-update.png) and a reload showed two. This fits the code. The timer and visibility handler recalculate the date against the catalogue already in memory. They do not fetch a newly published menu.
 
@@ -47,7 +49,7 @@ The brief gives no item name, viewing time or record of a menu change. Without t
 
 ## 3. What my tests protect
 
-I tested Fred's [EE05 smart pickup compatibility](ee05-frederick-ansah-summary.md#additional-improvement-smart-preorder-compatibility). The picker calls `canSharePickup()` and checkout uses [getSharedPickupWindow()](../ts/preorder-compatibility.ts). They share a calculation, so I checked both against dates worked out from the schedules. Agreement between the two screens alone could hide the same error in both.
+I tested Fred's [EE05 smart pickup compatibility](../ee05/frederick-summary.md#additional-improvement-smart-preorder-compatibility). The picker calls `canSharePickup()` and checkout uses [getSharedPickupWindow()](../../ts/preorder-compatibility.ts). They share a calculation, so I checked both against dates worked out from the schedules. Agreement between the two screens alone could hide the same error in both.
 
 ### Evidence from the preorder picker
 
@@ -69,7 +71,7 @@ I repeated the whole wheat check at 4 pm on Friday, 18 December, when the last p
 
 ### Automated coverage and limits
 
-The [nine compatibility tests](../tests/unit/preorder-compatibility.test.ts) include the two original basket checks and seven additions in [PR #58](https://github.com/esfokom-a/the-corner-loaf/pull/58).
+The [nine compatibility tests](../../tests/unit/preorder-compatibility.test.ts) include the two original basket checks and seven additions in [PR #58](https://github.com/esfokom-a/the-corner-loaf/pull/58).
 
 | Case | What would make the test fail |
 | --- | --- |
@@ -98,8 +100,8 @@ For [PR #52](https://github.com/esfokom-a/the-corner-loaf/pull/52/files) at `d00
 
 | Test | My assessment |
 | --- | --- |
-| [Jest setup](../tests/unit/setup.test.ts) | A broken TypeScript transform prevents the suite running. Two plus two still equals four if every bakery feature breaks. I count this only as a setup check. |
-| [Contact formatting](../tests/unit/preorder-validation.test.ts) | Removing name trimming or returning the local number instead of `+233241234567` fails an exact comparison. Invalid numbers could still be accepted. |
+| [Jest setup](https://github.com/esfokom-a/the-corner-loaf/blob/d8a68ab/tests/unit/setup.test.ts) | A broken TypeScript transform prevents the suite running. Two plus two still equals four if every bakery feature breaks. I count this only as a setup check. |
+| [Contact formatting](../../tests/unit/preorder-validation.test.ts) | Removing name trimming or returning the local number instead of `+233241234567` fails an exact comparison. Invalid numbers could still be accepted. |
 | Planner · selected day | Saturday must pass and open Friday must fail. Ignoring the item's weekday fails the Friday assertion. |
 | Planner · closed day | Sunday is explicitly in the bake's days. Ignoring shop closure would return true. |
 | Planner · seasonal boundaries | Excluding either endpoint or allowing the tested open days outside the season fails. |
@@ -123,7 +125,7 @@ For [PR #52](https://github.com/esfokom-a/the-corner-loaf/pull/52/files) at `d00
 
 ### Follow-up checks
 
-I added a [Monday opening test](../tests/unit/next-opening.test.ts) on my branch. The fixture deliberately opens on Saturday at 8 am and Monday at 7 am. At Saturday closing time (2 pm), the status must say closed and give Monday at 7:00 am as the next opening. Reusing Saturday's opening hour would now fail even if the day were correct.
+I added a [Monday opening test](../../tests/unit/next-opening.test.ts) on my branch. The fixture deliberately opens on Saturday at 8 am and Monday at 7 am. At Saturday closing time (2 pm), the status must say closed and give Monday at 7:00 am as the next opening. Reusing Saturday's opening hour would now fail even if the day were correct.
 
 I set `$env:TZ = "America/Los_Angeles"` in PowerShell before starting Jest. I ran my branch's unit suite and separately ran `npm test -- --runInBand bakery-schedule.test.ts` against PR #52. All three of Fred's schedule tests passed. I verified that Node saw Monday 21 December 2026 at 16:05 locally while the Accra clock returned Tuesday 22 December at 00:05. Reading the computer's local date or minutes would fail both assertions in this run. The timezone override applied only to this verification run.
 
@@ -131,6 +133,6 @@ I set `$env:TZ = "America/Los_Angeles"` in PowerShell before starting Jest. I ra
 
 My unit tests checked the calculation at two different times. They could still pass if the picker kept showing an old answer until the customer closed it. Fred's midnight check covered a change of date. I wanted to know what a customer would see when a slot expired on the same day.
 
-In my [Playwright test](../tests/accessibility/preorder-catalog.spec.mjs#L210), I gave Whole Wheat Loaf a temporary season ending on Friday 18 December 2026. At 15:59:59 in Accra, I had Sourdough Loaf in the basket and the picker showed “Can share a pickup” beside Whole Wheat Loaf. I advanced the clock one second without clicking or reloading. At 16:00 the visible label changed to “Needs a separate pickup”. Sourdough alone still allowed pickup. Adding the seasonal loaf disabled the pickup button because the last shared slot had expired.
+In my [Playwright test](../../tests/accessibility/preorder-catalog.spec.mjs#L210), I gave Whole Wheat Loaf a temporary season ending on Friday 18 December 2026. At 15:59:59 in Accra, I had Sourdough Loaf in the basket and the picker showed “Can share a pickup” beside Whole Wheat Loaf. I advanced the clock one second without clicking or reloading. At 16:00 the visible label changed to “Needs a separate pickup”. Sourdough alone still allowed pickup. Adding the seasonal loaf disabled the pickup button because the last shared slot had expired.
 
-All nine tests passed with `npm run test:a11y -- preorder-catalog`. No production change was needed. This test would catch a missed [minute refresh](../ts/preorder-options.ts#L114) even if checkout recalculated correctly on the next click. It uses the menu already loaded in the tab, so it cannot establish whether a newly published menu reaches that tab.
+All nine tests passed with `npm run test:a11y -- preorder-catalog`. No production change was needed. This test would catch a missed [minute refresh](../../ts/preorder-options.ts#L114) even if checkout recalculated correctly on the next click. It uses the menu already loaded in the tab, so it cannot establish whether a newly published menu reaches that tab.

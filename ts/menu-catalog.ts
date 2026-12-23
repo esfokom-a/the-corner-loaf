@@ -1,14 +1,5 @@
-import type { MenuItem, Offer, OpenDay, Sale } from "./menu-model";
-
-const weekdays: Record<OpenDay, string> = {
-  Mon: "Monday",
-  Tue: "Tuesday",
-  Wed: "Wednesday",
-  Thu: "Thursday",
-  Fri: "Friday",
-  Sat: "Saturday",
-};
-
+import type { MenuItem, Offer, Sale } from "./menu-model";
+import { weekdays } from "./menu-model.ts";
 function portions(sale: Sale): [string, Offer][] {
   switch (sale.kind) {
     case "pastry":
@@ -33,14 +24,16 @@ export function inSeason(season: MenuItem["season"], date: string) {
   );
 }
 
-export function bakeDays(schedule: MenuItem["schedule"]) {
-  return Object.entries(weekdays)
-    .map(([key, name], index) => ({ key, name, number: index + 1 }))
-    .filter(
-      ({ key }) =>
-        schedule.kind === "every-open-day" ||
-        schedule.days.some((day) => day === key),
-    );
+export function bakeDays(
+  schedule: MenuItem["schedule"],
+  openDays: Iterable<number>,
+) {
+  const open = new Set(openDays);
+  return weekdays.filter(
+    (day) =>
+      open.has(day.number) &&
+      (schedule.kind === "every-open-day" || schedule.days.includes(day.key)),
+  );
 }
 
 // Both the HTML renderer and the browser use these same portion keys and weekdays.
@@ -55,9 +48,12 @@ export function offersFor(item: MenuItem) {
   }));
 }
 
-export function preorderCatalog(items: MenuItem[]) {
+export function preorderCatalog(
+  items: MenuItem[],
+  openDays: readonly number[],
+) {
   return items.flatMap((item) => {
-    const days = bakeDays(item.schedule).map((day) => day.number);
+    const days = bakeDays(item.schedule, openDays).map((day) => day.number);
     const offers = offersFor(item);
     return offers
       .filter((offer) => offer.preorder)

@@ -3,11 +3,18 @@ import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-export default defineConfig({
-  files: ["ts/**/*.ts"],
-  extends: [js.configs.recommended, tseslint.configs.recommended],
-  languageOptions: {
-    globals: globals.browser,
-    sourceType: "module",
+export default defineConfig(
+  {
+    files: ["ts/**/*.ts", "tests/**/*.ts"],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    languageOptions: {
+      globals: globals.browser,
+      sourceType: "module",
+    },
   },
-});
+  {
+    files: ["**/*.mjs", "**/*.cjs"],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+);

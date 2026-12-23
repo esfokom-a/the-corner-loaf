@@ -1,5 +1,7 @@
 # EE06 – Frederick's investigation of Marcus's customer report
 
+> Historical EE06 results reflect the branch at the time of testing. See the [current checks](../../README.md#unit-tests) for how to rerun the suite.
+
 ## 1. Background
 
 Marcus reported that a customer saw a bake listed for Saturday, but it was unavailable when they arrived. He wanted to know whether the website showed the wrong schedule or an older menu.

@@ -1,5 +1,7 @@
 # EE06 test coverage
 
+> Historical EE06 results reflect the branch at the time of testing. See the [current checks](../../README.md#unit-tests) for how to rerun the suite.
+
 ## What the tests protect
 
 - The [weekly bake planner](../../tests/unit/bake-planner.test.ts) tests check selected and closed days, seasonal boundaries and next-bake labels.

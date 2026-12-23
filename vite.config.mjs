@@ -1,3 +1,4 @@
+import { stampMenu } from "./scripts/menu-version.mjs";
 import { defineConfig } from "vite";
 import { menuItems } from "./ts/menu-data.ts";
 import { renderMenu } from "./ts/menu-renderer.ts";
@@ -11,7 +12,10 @@ export default defineConfig({
         // Vite loads the sources. Static GitHub Pages uses the generated bundle.
         handler: (html) =>
           renderMenu(
-            html.replace('src="assets/site.js"', 'src="ts/script.ts"'),
+            stampMenu(html, menuItems).replace(
+              'src="assets/site.js"',
+              'src="ts/script.ts"',
+            ),
             menuItems,
           ),
       },

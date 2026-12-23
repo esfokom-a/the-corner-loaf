@@ -35,6 +35,8 @@ export function getAccraClock(now = new Date()) {
 }
 
 function minutesOfDay(value: string) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))
+    throw new Error("Invalid bakery time: " + value);
   const hour = Number(value.slice(0, 2));
   const minute = Number(value.slice(3, 5));
   return hour * 60 + minute;
@@ -52,7 +54,12 @@ export function readBakeryHours(hoursList: HTMLElement): Hours {
       opens: minutesOfDay(opening.dateTime),
       closes: minutesOfDay(closing.dateTime),
     };
-    for (const day of row.dataset.openDays.split(" ").map(Number)) {
+    if (range.opens >= range.closes)
+      throw new Error("Closing must follow opening");
+    for (const token of row.dataset.openDays.trim().split(/\s+/)) {
+      const day = Number(token);
+      if (!/^[0-6]$/.test(token) || hours.has(day))
+        throw new Error("Invalid or duplicate opening day: " + token);
       hours.set(day, range);
     }
   }

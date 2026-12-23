@@ -3,3 +3,7 @@
 /css/**/*.css text eol=lf
 /ts/**/*.ts text eol=lf
 /assets/site.js text eol=lf linguist-generated=true
+
+/tests/**/*.ts text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf

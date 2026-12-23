@@ -1,1 +1,10 @@
 npm run lint:staged
+
+# Regenerate only when all relevant inputs and outputs are fully staged.
+if ! git diff --cached --quiet -- ts index.html scripts vite.config.mjs; then
+  if git diff --quiet -- ts index.html assets/site.js scripts vite.config.mjs; then
+    npm run menu:sync && git add -- index.html assets/site.js
+  else
+    echo "Partial changes detected. Skipping automatic menu generation. Run npm run menu:sync before publishing."
+  fi
+fi

@@ -62,7 +62,9 @@ test("prices portions independently and drops a counter-only slice on reload", a
   await expect(page.locator("[data-save-feedback]")).toContainText(
     "no longer available",
   );
-  await expect(page.locator(".card-preorder")).toHaveText(["Preorder loaf"]);
+  await expect(page.locator("#today-bakes .card-preorder")).toHaveText([
+    "Preorder loaf",
+  ]);
   await expect(page.locator(".bake-card")).toHaveCount(1);
 });
 
@@ -153,9 +155,9 @@ test("keeps a saved receipt visible when its product leaves the catalogue", asyn
   await serveMenu(page, menuItems);
   await page.goto("/");
   await expect(page.locator(".preorder-saved")).toBeVisible();
-  await expect(page.locator(".preorder-review-items")).toContainText(
-    "Retired Bake",
-  );
+  await expect(
+    page.locator(".preorder-saved .preorder-review-items"),
+  ).toContainText("Retired Bake");
   await expect(page.locator("[data-saved-notice]")).toContainText(
     "no longer available",
   );

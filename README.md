@@ -88,15 +88,15 @@ On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs
 
 ## Project notes
 
-The opening status uses Accra time and the published weekly hours. **Menu today** shows the bakes scheduled for that day. **Plan your week** shows seven days from today in Accra. Each menu card gives the next scheduled bake after today. After closing, the schedule stays visible. Customers can check **Our other bakes** for later dates and contact Marcus to confirm stock. Without JavaScript, the page shows the weekly opening hours and all bakes with their bake days.
+The opening status uses Accra time and the published weekly hours. **Menu today** shows the bakes scheduled for that day. **Our other bakes** filters the next seven days in Accra by weekday. All shows each scheduled bake once. Each menu card gives the next scheduled bake after today. After closing, the schedule stays visible. Customers can check **Our other bakes** for later dates and contact Marcus to confirm stock. Without JavaScript, the page shows the weekly opening hours and all bakes with their bake days.
 
 **Preorder** uses the eligible portions generated from the TypeScript catalogue. Each portion has a separate basket key and a quantity of 1–99. The menu and picker share the same prices. Once a customer adds a bake, the picker shows which other portions can share a pickup day. Drafts and edits use current prices. Saved receipts retain their original prices. The bin removes an item. The basket calculates totals in pesewas and displays Ghana cedis. Pickup times follow Accra opening hours in hourly steps, starting one hour after opening and ending one hour before closing. Pickup dates must fall within the baking days and seasons of every selected portion. Morning-only describes baking time. Elapsed slots and closed days are unavailable.
 
-**Saving and privacy.** This static demo saves directly in the browser. Customers must contact Marcus to confirm an order. The form accepts Ghanaian and international phone numbers and normalizes local numbers to `+233`. The saved card supports contact-only edits, full edits and removal with confirmation.
+**Saving and privacy.** This static demo saves directly in the browser. Customers must contact Marcus to confirm an order. The form accepts Ghanaian and international phone numbers and normalizes local numbers to `+233`. Customers review each pickup before saving. Each entry supports contact-only edits, full edits and removal with confirmation.
 
 - `sessionStorage` holds the current tab’s unfinished draft under `corner-loaf:preorder-draft`.
-- `localStorage` holds one saved order, including name and phone, under `corner-loaf:preorder`. It persists across browser restarts. The nav badge counts saved quantities.
-- [Storage migration](ts/preorder-storage.ts) reads older session orders, including the latest usable entry in `corner-loaf:preorder-list`. Removal stores `false` to prevent an older record from reappearing.
+- `localStorage` holds a list of saved orders, including name and phone, under `corner-loaf:preorder`. It persists across browser restarts. The nav badge counts saved quantities.
+- [Storage migration](ts/preorder-storage.ts) reads older session orders, including usable entries in `corner-loaf:preorder-list`. Removing the last order stores an empty list to prevent an older record from reappearing.
 
 AI helped with brainstorming, low-level Markdown formatting and wording, and assisted with HTML/CSS implementation, image optimization and checks. I owned the design decisions and final choices, directing and reviewing the work.
 

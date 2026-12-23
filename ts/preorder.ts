@@ -18,9 +18,9 @@ import {
 import {
   clearPreorderDraft,
   loadPreorderDraft,
-  loadSavedPreorder,
-  removePreorder,
-  savePreorder,
+  loadSavedPreorders,
+  type SavedOrder,
+  savePreorders,
   savePreorderDraft,
 } from "./preorder-storage";
 
@@ -58,9 +58,22 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
     HTMLDialogElement,
   );
   const cancel = required(form, ".preorder-cancel-edit");
-  const savedCard = required(document, ".preorder-saved");
-  const edit = required(savedCard, "[data-saved-edit]");
-  const remove = required(savedCard, "[data-saved-remove]");
+
+  const history = required(document, "#preorder-history");
+  const list = required(history, "#preorder-list");
+  const create = required(history, "[data-new-order]");
+  const template = required(document, "#order-template", HTMLTemplateElement);
+  const review = required(document, "#order-review", HTMLDialogElement);
+  const confirm = required(review, "[data-confirm]");
+  const toast = required(document, "#order-toast");
+  let toastTimer: number | undefined;
+  function notify(message: string) {
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toastTimer = window.setTimeout(() => {
+      toast.textContent = "";
+    }, 4000);
+  }
   const removal = required(document, "#preorder-remove", HTMLDialogElement);
   const saveLabel = required(form, "[data-save-label]");
   const saveFeedback = required(form, "[data-save-feedback]");
@@ -73,12 +86,21 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
     saveDraft();
   });
   const updatePickup = setupPreorderOptions(form, hours, basket);
-  let saved = loadSavedPreorder(basket.catalog);
+  let orders = loadSavedPreorders(basket.catalog);
+  let editing: string | null = null;
+  let removing: string | null = null;
+  function persist(next: SavedOrder[]) {
+    if (!savePreorders(next)) return false;
+    orders = next;
+    updateNavCount();
+    return true;
+  }
 
   const badges = document.querySelectorAll<HTMLElement>(".nav-order-count");
-  function updateNavCount(order: Order | null) {
-    const count =
-      order?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
+  function updateNavCount() {
+    const count = orders
+      .flatMap((order) => order.items)
+      .reduce((total, item) => total + item.quantity, 0);
     for (const badge of badges) {
       badge.hidden = !count;
       badge.textContent = String(count);
@@ -90,7 +112,7 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
       );
     }
   }
-  updateNavCount(saved);
+  updateNavCount();
 
   function readOrder(): Order {
     return {
@@ -104,7 +126,10 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
 
   function saveDraft() {
     const order = readOrder();
-    savePreorderDraft(originalPickup ? { ...order, ...originalPickup } : order);
+    savePreorderDraft(
+      originalPickup ? { ...order, ...originalPickup } : order,
+      editing,
+    );
   }
 
   function restore(order: Order) {
@@ -150,72 +175,138 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
     saveDraft();
   }
 
-  const contactEditor = setupContactEditor(
-    required(savedCard, ".saved-contact", HTMLDetailsElement),
-    fieldErrors,
-    (contact) => {
-      if (!saved) return false;
-      const updated = { ...saved, ...contact };
-      if (!savePreorder(updated)) return false;
-      saved = updated;
-      return true;
-    },
-  );
-
   const unavailableNotice =
     "Some portions are no longer available. Review the remaining items and pickup date.";
 
-  function showSavedState() {
-    if (!saved) return;
-    form.hidden = true;
-    const notice = required(savedCard, "[data-saved-notice]");
-    notice.hidden = !saved.missingItems;
-    notice.textContent = saved.missingItems ? unavailableNotice : "";
-    renderOrderPickup(required(savedCard, "[data-saved-pickup]"), saved);
+  function renderReceipt(root: HTMLElement, order: Order) {
     renderOrderItems(
-      required(savedCard, ".preorder-review-items"),
-      saved.items,
+      required(root, ".preorder-review-items"),
+      order.items,
       basket.catalog,
     );
-    renderOrderTotals(required(savedCard, ".order-totals"), saved.items);
-    contactEditor.render(saved);
-    savedCard.hidden = false;
+    renderOrderTotals(required(root, ".order-totals"), order.items);
+  }
+
+  function orderCard(order: SavedOrder, index: number) {
+    const fragment = document.importNode(template.content, true);
+    const card = required(fragment, ".preorder-saved");
+    for (const field of card.querySelectorAll("input[id]")) {
+      const label = required(
+        card,
+        'label[for="' + field.id + '"]',
+        HTMLLabelElement,
+      );
+      field.id += "-" + index;
+      label.htmlFor = field.id;
+    }
+    required(card, "[data-order-heading]").textContent =
+      "Pickup " + (index + 1);
+    const notice = required(card, "[data-saved-notice]");
+    notice.hidden = !order.missingItems;
+    notice.textContent = order.missingItems ? unavailableNotice : "";
+    renderOrderPickup(required(card, "[data-saved-pickup]"), order);
+    renderReceipt(card, order);
+    const count = required(card, "[data-order-count]").textContent;
+    const total = required(card, "[data-order-total]").textContent;
+    required(card, "[data-order-summary]").textContent =
+      count + (count === "1" ? " item" : " items") + " · " + total;
+    const toggle = required(card, "[data-expand]");
+    const breakdown = required(card, "[data-breakdown]");
+    breakdown.id = "pickup-details-" + index;
+    toggle.setAttribute("aria-controls", breakdown.id);
+    toggle.addEventListener("click", () => {
+      breakdown.hidden = !breakdown.hidden;
+      toggle.setAttribute("aria-expanded", String(!breakdown.hidden));
+      toggle.textContent = breakdown.hidden ? "Details" : "Hide details";
+    });
+    const editor = setupContactEditor(
+      required(card, ".saved-contact", HTMLDetailsElement),
+      fieldErrors,
+      (contact) => {
+        if (
+          !persist(
+            orders.map((entry) =>
+              entry.id === order.id ? { ...entry, ...contact } : entry,
+            ),
+          )
+        )
+          return false;
+        notify("Contact details updated");
+        return true;
+      },
+    );
+    editor.render(order);
+    required(card, "[data-saved-edit]").addEventListener("click", () => {
+      const current = orders.find((entry) => entry.id === order.id);
+      if (!current) return;
+      editing = current.id;
+      restore(current);
+      showForm();
+      if (current.missingItems)
+        setSaveFeedback(
+          "Unavailable portions were left out of this edit. Cancel to keep the original preorder.",
+        );
+      catalogTrigger.focus();
+      saveDraft();
+    });
+    required(card, "[data-saved-remove]").addEventListener("click", () => {
+      removing = order.id;
+      required(removal, '[role="alert"]').textContent = "";
+      removal.showModal();
+    });
+    return card;
+  }
+
+  function showHistory(focusId?: string) {
     clearPreorderDraft();
+    fieldErrors.clear();
+    editing = null;
+    form.hidden = true;
+    history.hidden = false;
+    const sorted = [...orders].sort((a, b) =>
+      (a.pickup + a.pickupTime).localeCompare(b.pickup + b.pickupTime),
+    );
+    const cards = sorted.map(orderCard);
+    list.replaceChildren(...cards);
+    const target = cards[sorted.findIndex((order) => order.id === focusId)];
+    if (target) required(target, "[data-saved-edit]").focus();
+    else if (focusId) create.focus();
   }
 
   function showForm() {
-    savedCard.hidden = true;
+    history.hidden = true;
     form.hidden = false;
-    cancel.hidden = !saved;
-    saveLabel.textContent = saved ? "Save changes" : "Save preorder";
+    cancel.hidden = !orders.length;
+    cancel.textContent = editing ? "Cancel changes" : "Cancel";
+    saveLabel.textContent = editing ? "Review changes" : "Preorder";
+    confirm.textContent = editing ? "Save changes" : "Confirm";
     setSaveFeedback("");
     fieldErrors.clear();
   }
-
-  function startEditing() {
-    if (!saved) return;
-    contactEditor.close();
-    restore(saved);
+  function startNew() {
+    editing = null;
+    form.reset();
+    basket.restore([]);
+    fields.pickup.value = "";
+    fields.pickupTime.value = "";
+    updatePickup();
     showForm();
-    if (saved.items.some(({ key }) => !basket.catalog.has(key))) {
-      setSaveFeedback(
-        "Unavailable portions were left out of this edit. Cancel to keep the original preorder.",
-      );
-    }
     catalogTrigger.focus();
-    saveDraft();
   }
-
+  create.addEventListener("click", startNew);
   function setSaveFeedback(message: string, kind = "") {
     saveFeedback.dataset.kind = kind;
     saveFeedback.textContent = message;
   }
 
   const draft = loadPreorderDraft(basket.catalog);
-  if (saved && !draft) {
-    showSavedState();
+  if (orders.length && !draft) {
+    showHistory();
   } else {
-    if (draft) restore(draft);
+    if (draft) {
+      editing = orders.find((order) => order.id === draft.editing)?.id ?? null;
+      restore(draft);
+    }
     showForm();
     if (draft?.missingItems) setSaveFeedback(unavailableNotice);
   }
@@ -246,34 +337,23 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
       else closePickup(true);
     },
   );
-  cancel.addEventListener("click", () => {
-    showSavedState();
-    edit.focus();
-  });
-  edit.addEventListener("click", startEditing);
-  const removalError = required(removal, '[role="alert"]');
-  remove.addEventListener("click", () => {
-    removalError.textContent = "";
-    removal.showModal();
-  });
+
+  cancel.addEventListener("click", () => showHistory(editing ?? "new"));
   required(removal, "[data-keep]").addEventListener("click", () =>
     removal.close(),
   );
   required(removal, "[data-remove]").addEventListener("click", () => {
-    if (!removePreorder()) {
-      removalError.textContent =
+    if (!removing) return;
+    if (!persist(orders.filter((order) => order.id !== removing))) {
+      required(removal, '[role="alert"]').textContent =
         "We couldn’t remove the saved preorder. Try again.";
       return;
     }
-    contactEditor.close();
-    saved = null;
-    updateNavCount(saved);
     removal.close();
-    form.reset();
-    basket.restore([]);
-    updatePickup();
-    showForm();
-    catalogTrigger.focus();
+    if (orders.length) showHistory(removing);
+    else startNew();
+    removing = null;
+    notify("Preorder removed");
   });
   required(document, "#bakes").addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
@@ -288,7 +368,7 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
     ) {
       return;
     }
-    if (form.hidden && saved) startEditing();
+    if (form.hidden) startNew();
     basket.add(link.dataset.offer);
   });
 
@@ -309,16 +389,36 @@ export function setupPreorder(form: HTMLFormElement, hours: Hours) {
       return;
     }
 
-    if (!savePreorder(order)) {
+    renderReceipt(review, order);
+    renderOrderPickup(required(review, "[data-review-pickup]"), order);
+    required(review, "[data-review-contact]").textContent =
+      order.customer + " · " + order.contact;
+    review.showModal();
+  });
+  required(review, "[data-back]").addEventListener("click", () =>
+    review.close(),
+  );
+  confirm.addEventListener("click", () => {
+    if (!review.open) return;
+    review.close();
+    const { order, issue } = checkOrder();
+    if (issue) {
+      showIssue(issue);
+      return;
+    }
+    const id = editing ?? crypto.randomUUID();
+    const entry = { ...order, id };
+    const next = editing
+      ? orders.map((item) => (item.id === id ? entry : item))
+      : [...orders, entry];
+    if (!persist(next)) {
       setSaveFeedback(
         "We couldn’t save your preorder on this device. Your details are still here. Try again.",
         "error",
       );
       return;
     }
-    saved = order;
-    updateNavCount(saved);
-    showSavedState();
-    edit.focus();
+    notify(editing ? "Preorder updated" : "Preorder sent successfully");
+    showHistory(id);
   });
 }

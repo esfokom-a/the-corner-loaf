@@ -207,6 +207,38 @@ test("shows which bakes can share a pickup before they are added", async ({
   await expectCompatibility("Banana Bread", "Needs a separate pickup");
 });
 
+test("updates the open picker when the last shared seasonal slot expires", async ({
+  page,
+}) => {
+  const seasonalLoaf = {
+    ...menuItems.find((item) => item.id === "whole-wheat"),
+    season: { kind: "seasonal", start: "2026-12-01", end: "2026-12-18" },
+  };
+  await serveMenu(
+    page,
+    menuItems.map((item) => (item.id === "whole-wheat" ? seasonalLoaf : item)),
+  );
+  await page.clock.install({ time: new Date("2026-12-18T15:59:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-18T15:59:59Z"));
+  await page.goto("/");
+  await addBake(page, "Sourdough Loaf");
+  const pickup = page.locator("[data-open-pickup]");
+  await expect(pickup).toBeEnabled();
+  await page.locator("[data-open-bakes]").click();
+  const dialog = page.getByRole("dialog", { name: "Add bakes" });
+  const label = dialog
+    .locator(".preorder-bake")
+    .filter({ hasText: "Whole Wheat Loaf" })
+    .locator(".bake-compatibility");
+  await expect(label).toHaveText("Can share a pickup");
+  await page.clock.fastForward(1000);
+  await expect(label).toBeVisible();
+  await expect(label).toHaveText("Needs a separate pickup");
+  await expect(pickup).toBeEnabled();
+  await dialog.getByRole("button", { name: "Add Whole Wheat Loaf" }).click();
+  await expect(pickup).toBeDisabled();
+});
+
 for (const change of ["removed", "counter-only"]) {
   test(
     "preserves a saved receipt when its only portion is " + change,

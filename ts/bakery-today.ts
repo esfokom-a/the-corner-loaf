@@ -1,6 +1,6 @@
 import { nextBake, setupBakePlanner, scheduled } from "./bake-planner";
 import { menuItems } from "./menu-data";
-import { bakeDays, inSeason } from "./menu-catalog";
+import { bakeDays } from "./menu-catalog";
 import { required } from "./dom";
 import { type Hours, getAccraClock, getOpeningStatus } from "./bakery-schedule";
 
@@ -17,7 +17,6 @@ export function setupBakeryToday(hours: Hours) {
   const menuHeading = required(menu, "#bakes-heading");
   const todayList = required(menu, "#today-bakes");
   const otherBakes = required(menu, ".other-bakes");
-  const otherList = required(otherBakes, "ul");
   const empty = required(menu, "#today-bakes-empty");
   const catalog = menuItems.map((item) => {
     const card = required(todayList, "#bake-" + CSS.escape(item.id));
@@ -63,23 +62,15 @@ export function setupBakeryToday(hours: Hours) {
     const date = clock.date.toISOString().slice(0, 10);
     if (renderedDate !== date) {
       const today: HTMLElement[] = [];
-      const later: HTMLElement[] = [];
-      refreshPlanner(clock.date);
       for (const bake of catalog) {
-        const {
-          card,
-          item: { season },
-          label,
-        } = bake;
-        if (!inSeason(season, date)) continue;
-        label.textContent = nextBake(bake, clock.date, hours);
-        (scheduled(bake, clock.date, hours) ? today : later).push(card);
+        bake.label.textContent = nextBake(bake, clock.date, hours);
+        if (scheduled(bake, clock.date, hours)) today.push(bake.card);
       }
       todayList.replaceChildren(...today);
-      otherList.replaceChildren(...later);
+      refreshPlanner(clock.date);
       todayList.hidden = today.length === 0;
       empty.hidden = today.length > 0;
-      otherBakes.hidden = later.length === 0;
+      otherBakes.hidden = false;
       renderedDate = date;
     }
 

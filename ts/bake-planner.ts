@@ -1,5 +1,5 @@
 import type { Hours } from "./bakery-schedule";
-import { inSeason, offersFor } from "./menu-catalog";
+import { inSeason } from "./menu-catalog";
 import type { MenuItem } from "./menu-model";
 import { required } from "./dom";
 
@@ -9,10 +9,6 @@ const dateLabel = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
   day: "numeric",
   month: "short",
-});
-const shortDay = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "short",
 });
 
 function weekFrom(start: Date) {
@@ -43,83 +39,74 @@ export function nextBake(bake: Bake, today: Date, hours: Hours) {
     : "No further bake scheduled this season";
 }
 
-function bakeRow(item: MenuItem) {
-  const row = document.createElement("li");
-  const image = document.createElement("img");
-  image.src = item.photo.src;
-  image.alt = "";
-  const copy = document.createElement("div");
-  const name = document.createElement("strong");
-  name.textContent = item.name;
-  copy.append(name);
-  if (item.morningOnly) copy.append(" · Morning bake");
-  for (const offer of offersFor(item)) {
-    const line = document.createElement("p");
-    line.textContent =
-      "GH₵" +
-      (offer.unitPrice / 100).toFixed(2) +
-      " per " +
-      offer.unit +
-      (offer.preorder ? "" : " · In store only");
-    copy.append(line);
-  }
-  row.append(image, copy);
-  return row;
-}
-
-export function setupBakePlanner(catalog: Bake[], hours: Hours) {
-  const trigger = required(document, "#open-planner", HTMLButtonElement);
-  const dialog = required(document, "#bake-planner", HTMLDialogElement);
-  const days = required(dialog, ".planner-days");
-  const status = required(dialog, ".planner-status");
-  const list = required(dialog, "ul");
-
-  let selected = "";
-  function select(date: Date) {
-    selected = date.toISOString();
-    for (const button of days.querySelectorAll("button"))
-      button.setAttribute("aria-pressed", String(button.value === selected));
-    const bakes = catalog.filter((bake) => scheduled(bake, date, hours));
-    const count = bakes.length;
-    const message = !hours.has(date.getUTCDay())
-      ? "Shop closed"
-      : count === 0
-        ? "No bakes scheduled"
-        : count === 1
-          ? "1 bake"
-          : count + " bakes";
-    status.textContent = dateLabel.format(date) + " · " + message;
-    list.replaceChildren(...bakes.map(({ item }) => bakeRow(item)));
-  }
-  function refresh(today: Date) {
+export function setupBakePlanner(
+  catalog: (Bake & { card: HTMLElement })[],
+  hours: Hours,
+) {
+  const days = required(document, ".planner-days");
+  const status = required(document, ".planner-status");
+  const list = required(document, ".other-bakes ul");
+  let selected = -1;
+  return (today: Date) => {
     const week = weekFrom(today);
     const focused = days.contains(document.activeElement);
-    days.replaceChildren(
-      ...week.map((date, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.value = date.toISOString();
+    function select(day: number) {
+      selected = day;
+      for (const button of days.querySelectorAll("button"))
         button.setAttribute(
-          "aria-label",
-          (index === 0 ? "Today, " : "") + dateLabel.format(date),
+          "aria-pressed",
+          String(Number(button.value) === day),
         );
-        const number = document.createElement("strong");
-        number.textContent = String(date.getUTCDate());
-        button.append(shortDay.format(date), number);
-        button.addEventListener("click", () => select(date));
-        return button;
-      }),
+      const date = week.find((d) => d.getUTCDay() === day);
+      const matches = catalog.filter((bake) =>
+        date
+          ? scheduled(bake, date, hours)
+          : week.some((d) => scheduled(bake, d, hours)),
+      );
+      list.replaceChildren(
+        ...matches.map(({ card, item }) => {
+          if (!inSeason(item.season, today.toISOString().slice(0, 10))) {
+            const upcoming = card.cloneNode(true) as HTMLElement;
+            upcoming.removeAttribute("id");
+            for (const link of upcoming.querySelectorAll(".card-preorder"))
+              link.remove();
+            return upcoming;
+          }
+          if (!card.isConnected || list.contains(card)) return card;
+          // Keep today's original card in place.
+          const copy = card.cloneNode(true) as HTMLElement;
+          copy.removeAttribute("id");
+          return copy;
+        }),
+      );
+      const count = matches.length;
+      status.textContent =
+        (date ? dateLabel.format(date) : "Next seven days") +
+        " · " +
+        (date && !hours.has(day)
+          ? "Shop closed"
+          : count === 0
+            ? "No bakes scheduled"
+            : count === 1
+              ? "1 bake"
+              : count + " bakes");
+    }
+    days.replaceChildren(
+      ...["All", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+        (name, i) => {
+          const button = document.createElement("button");
+          const day = i === 0 ? -1 : i % 7;
+          button.type = "button";
+          button.value = String(day);
+          button.textContent = name;
+          const date = week.find((d) => d.getUTCDay() === day);
+          if (date) button.setAttribute("aria-label", dateLabel.format(date));
+          button.addEventListener("click", () => select(day));
+          return button;
+        },
+      ),
     );
-    select(week.find((date) => date.toISOString() === selected) ?? today);
+    select(selected);
     if (focused) required(days, '[aria-pressed="true"]').focus();
-  }
-  trigger.addEventListener("click", () => {
-    dialog.showModal();
-    required(days, '[aria-pressed="true"]').focus();
-  });
-  required(dialog, ".preorder-dialog-close").addEventListener("click", () =>
-    dialog.close(),
-  );
-  trigger.hidden = false;
-  return refresh;
+  };
 }

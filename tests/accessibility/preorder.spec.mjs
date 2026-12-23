@@ -57,7 +57,7 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
     "rgb(255, 255, 255)",
   );
   await expect(page.getByLabel("Your name")).toBeVisible();
-  await page.getByRole("button", { name: "Save preorder" }).click();
+  await page.locator("#preorder-form button[type=submit]").click();
   await expect(page.locator(".field-error")).toHaveText(
     "Add at least one bake to continue.",
   );
@@ -97,7 +97,8 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Edit pickup" })).toHaveText(
     "Edit pickup",
   );
-  await page.getByRole("button", { name: "Save preorder" }).click();
+  await page.locator("#preorder-form button[type=submit]").click();
+  await page.locator("[data-confirm]").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("[data-saved-edit]")).toBeFocused();
   await expect(page.locator(".nav-preorder-item .nav-order-count")).toHaveText(
@@ -121,6 +122,7 @@ test("builds a compact cart and saves one preorder", async ({ page }) => {
   await page.getByRole("button", { name: "Cancel changes" }).click();
   await page.reload();
   await expect(page.locator(".preorder-saved li")).toHaveCount(2);
+  await page.locator("[data-expand]").click();
   const details = page.locator(".saved-contact");
   await expect(details.locator("dl")).toBeHidden();
   await details.locator("summary").click();
@@ -141,7 +143,8 @@ test("updates only saved contact details without reopening checkout", async ({
   await addBake(page, "Sourdough Loaf");
   await choosePickup(page, "2026-12-08");
   await fillContact(page);
-  await page.getByRole("button", { name: "Save preorder" }).click();
+  await page.locator("#preorder-form button[type=submit]").click();
+  await page.locator("[data-confirm]").click();
   await expect(page.locator(".preorder-saved")).toBeVisible();
   const mobilePreorder = page.getByRole("link", {
     name: "Preorder, 1 saved item",
@@ -165,6 +168,7 @@ test("updates only saved contact details without reopening checkout", async ({
   const stored = () =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key)), savedKey);
   const before = await stored();
+  await page.locator("[data-expand]").click();
   const details = page.locator(".saved-contact");
   await details.locator("summary").click();
   const pencil = details.getByRole("button", { name: "Edit contact details" });
@@ -184,12 +188,13 @@ test("updates only saved contact details without reopening checkout", async ({
   await save.click();
   await expect(pencil).toBeFocused();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(await stored()).toEqual({
-    ...before,
+  expect((await stored())[0]).toEqual({
+    ...before[0],
     customer: "Ama Doe",
     contact: "+233201234567",
   });
   await page.reload();
+  await page.locator("[data-expand]").click();
   await details.locator("summary").click();
   await expect(details.locator("dd")).toHaveText(["Ama Doe", "+233201234567"]);
 });
@@ -293,11 +298,12 @@ test("retains details on a storage error and retries the same preorder", async (
   await page.goto("/");
   await addBake(page, "Sourdough Loaf");
   await choosePickup(page, "2026-12-08");
-  await page.getByRole("button", { name: "Save preorder" }).click();
+  await page.locator("#preorder-form button[type=submit]").click();
   await expect(page.locator(".field-error")).toHaveText("Enter your name.");
   await fillContact(page);
-  const save = page.getByRole("button", { name: "Save preorder" });
+  const save = page.locator("#preorder-form button[type=submit]");
   await save.click();
+  await page.locator("[data-confirm]").click();
   await expect(page.locator("[data-save-feedback]")).toContainText(
     "Your details are still here",
   );
@@ -305,13 +311,14 @@ test("retains details on a storage error and retries the same preorder", async (
     window.allowPreorderSave = true;
   });
   await save.click();
+  await page.locator("[data-confirm]").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".preorder-saved")).toBeVisible();
   const stored = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key)),
     savedKey,
   );
-  expect(stored.items).toEqual([
+  expect(stored[0].items).toEqual([
     {
       key: "sourdough:loaf",
       bake: "Sourdough Loaf",
@@ -374,6 +381,7 @@ test("migrates the latest usable saved preorder and edits it in place", async ({
   await expect(card.locator("li")).toHaveCount(1);
   await edit.click();
   await addBake(page, "Chin Chin");
+  await page.getByRole("button", { name: "Review changes" }).click();
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog).toBeHidden();
   await remove.click();
@@ -495,4 +503,80 @@ test("ignores impossible pickup dates and times in saved orders", async ({
     await expect(page.locator("#preorder-form")).toBeVisible();
     await expect(page.locator(".preorder-saved")).toBeHidden();
   }
+});
+
+test("reviews separate pickups, edits one and removes the other", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(monday);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  const review = page.locator("#order-review");
+  const submit = page.locator("#preorder-form button[type=submit]");
+  const cards = page.locator(".preorder-saved");
+  for (const date of ["2026-12-11", "2026-12-08"]) {
+    await addBake(page, "Sourdough Loaf");
+    await choosePickup(page, date);
+    await fillContact(page);
+    await submit.click();
+    await expect(review).toContainText("Ama Mensah");
+    if (date.endsWith("11")) {
+      const scan = await new AxeBuilder({ page })
+        .include("#order-review")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      expect(scan.violations.map((v) => v.id)).toEqual([]);
+    }
+    await expect(review.locator("[data-order-total]")).toHaveText("GH₵ 35.00");
+    await review.getByText("Go back").click();
+    await expect(page.getByLabel("Your name")).toHaveValue("Ama Mensah");
+    await submit.click();
+    await review.getByRole("button", { name: "Confirm", exact: true }).click();
+    await expect(page.locator("#order-toast")).toContainText(
+      "Preorder sent successfully",
+    );
+    await expect(page.locator("#order-toast")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#order-toast")).toHaveCSS("position", "fixed");
+    await expect(cards.first().locator(".preorder-review-items")).toBeHidden();
+    await cards.first().locator("[data-expand]").click();
+    await expect(cards.first().locator(".preorder-review-items")).toBeVisible();
+    await cards.first().locator("[data-expand]").click();
+    if (date.endsWith("11"))
+      await page.getByText("New preorder", { exact: true }).click();
+  }
+  await page.reload();
+  await expect(cards).toHaveCount(2);
+  for (const width of [1126, 360]) {
+    await page.setViewportSize({ width, height: 740 });
+    const list = await page.locator("#preorder-list").boundingBox();
+    const button = await page.locator("[data-new-order]").boundingBox();
+    expect(button.y).toBeGreaterThan(list.y + list.height);
+    expect(
+      Math.abs(button.x + button.width / 2 - list.x - list.width / 2),
+    ).toBeLessThan(1);
+    if (width > 1000)
+      expect((await cards.first().boundingBox()).width).toBeGreaterThan(800);
+  }
+  const scan = await new AxeBuilder({ page })
+    .include("#preorder-history")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(scan.violations.map((v) => v.id)).toEqual([]);
+  await expect(cards.first()).toContainText("Tue 8 Dec");
+  await cards.first().locator("[data-saved-edit]").click();
+  await page
+    .getByRole("button", { name: "Increase Sourdough Loaf quantity" })
+    .click();
+  await page.reload();
+  await submit.click();
+  await review.getByText("Save changes").click();
+  await expect(cards.locator("[data-order-total]")).toHaveText([
+    "GH₵ 70.00",
+    "GH₵ 35.00",
+  ]);
+  await cards.last().locator("[data-saved-remove]").click();
+  await page.locator("[data-remove]").click();
+  await page.reload();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("Tue 8 Dec");
 });

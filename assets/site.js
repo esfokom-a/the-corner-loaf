@@ -528,14 +528,14 @@ function z(e, t, n = /* @__PURE__ */ new Date()) {
 	for (let e = o.opens + 60; e <= o.closes - 60; e += 60) a.getTime() === r.getTime() && e <= i || c.push((/* @__PURE__ */ new Date(e * 6e4)).toISOString().slice(11, 16));
 	return c;
 }
-function re(e) {
+function B(e) {
 	return N.format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`));
 }
-function B(e) {
+function V(e) {
 	return I.format(/* @__PURE__ */ new Date(`1970-01-01T${e}:00Z`)).replace(":00", "");
 }
 // ts/preorder-compatibility.ts
-function V(e, t, n) {
+function H(e, t, n) {
 	let r = s(n).date.toISOString().slice(0, 10), i = new Map(t), a = L(t, n), o = "9999-12-31";
 	for (let { days: t, season: n } of e) {
 		for (let e of i.keys()) t.includes(e) || i.delete(e);
@@ -558,31 +558,31 @@ function V(e, t, n) {
 		sharedHours: i
 	};
 }
-function ie(e, t, n) {
-	return V(e, t, n).sharedHours.size > 0;
+function U(e, t, n) {
+	return H(e, t, n).sharedHours.size > 0;
 }
 // ts/preorder-basket.ts
-function H(e) {
+function W(e) {
 	let t = e.content.firstElementChild?.cloneNode(!0);
 	if (!(t instanceof HTMLElement)) throw Error("Invalid template: " + e.id);
 	return t;
 }
-var ae = new Intl.NumberFormat("en-GH", {
+var G = new Intl.NumberFormat("en-GH", {
 	minimumFractionDigits: 2,
 	maximumFractionDigits: 2
 });
-function U(e) {
-	return `GH₵\u00a0${ae.format(e / 100)}`;
+function K(e) {
+	return `GH₵\u00a0${G.format(e / 100)}`;
 }
-function W(t, n) {
+function q(t, n) {
 	let r = 0, i = 0;
 	for (let e of n) r += e.quantity, i += e.quantity * e.unitPrice;
-	e(t, "[data-order-count]").textContent = String(r), e(t, "[data-order-total]").textContent = U(i);
+	e(t, "[data-order-count]").textContent = String(r), e(t, "[data-order-total]").textContent = K(i);
 }
-function oe(t, n, r) {
+function re(t, n, r) {
 	t.replaceChildren(...n.map(({ key: t, bake: n, quantity: i, unitPrice: a }) => {
 		let o = document.createElement("li"), s = document.createElement("span"), c = document.createElement("strong"), l = document.createElement("span");
-		s.className = "order-item-name", s.textContent = n, c.textContent = `× ${i}`, l.textContent = U(i * a);
+		s.className = "order-item-name", s.textContent = n, c.textContent = `× ${i}`, l.textContent = K(i * a);
 		let u = r.get(t);
 		if (u) {
 			let t = e(u.row, "img", HTMLImageElement).cloneNode();
@@ -592,11 +592,11 @@ function oe(t, n, r) {
 		return o.append(s, c, l), o;
 	}));
 }
-function se(t, n, r) {
+function ie(t, n, r) {
 	let i = s().date.toISOString().slice(0, 10), a = _(T), o = e(t, ".preorder-bakes"), c = e(t, "#bake-option-template", HTMLTemplateElement), l = e(t, ".preorder-cart-items"), u = e(t, "#cart-bake-template", HTMLTemplateElement), d = Number(e(u.content, "input", HTMLInputElement).max), f = e(t, "[data-open-bakes]", HTMLButtonElement), p = e(t, ".preorder-order-totals"), h = e(t, ".preorder-cart-empty"), g = /* @__PURE__ */ new Map(), v = h.textContent, y = e(t, "[type=\"submit\"]", HTMLButtonElement);
 	function b(e) {
 		let { quantity: t, unitPrice: n, input: r, row: a, option: o, increase: s, decrease: c, lineTotal: l } = e;
-		r.value = String(t), a.hidden = t === 0, o.hidden = t > 0 || !m(e.season, i), c.disabled = t <= 1, l.textContent = U(t * n), s.disabled = t >= d;
+		r.value = String(t), a.hidden = t === 0, o.hidden = t > 0 || !m(e.season, i), c.disabled = t <= 1, l.textContent = K(t * n), s.disabled = t >= d;
 	}
 	function x() {
 		return [...g.values()].filter(({ quantity: e }) => e > 0).map(({ key: e, name: t, quantity: n, unitPrice: r }) => ({
@@ -610,12 +610,12 @@ function se(t, n, r) {
 		let t = [...g.values()].filter(({ quantity: e }) => e);
 		for (let r of g.values()) {
 			let i = r.compatibility;
-			i.textContent = r.quantity || r.option.hidden || !t.length ? "" : ie([...t, r], n, e) ? "Can share a pickup" : "Needs a separate pickup", r.add.setAttribute("aria-describedby", ["price-" + r.key, i.textContent ? i.id : ""].filter(Boolean).join(" "));
+			i.textContent = r.quantity || r.option.hidden || !t.length ? "" : U([...t, r], n, e) ? "Can share a pickup" : "Needs a separate pickup", r.add.setAttribute("aria-describedby", ["price-" + r.key, i.textContent ? i.id : ""].filter(Boolean).join(" "));
 		}
 	}
 	function C() {
 		let e = x();
-		f.disabled = ![...g.values()].some((e) => !e.option.hidden), y.disabled = f.disabled && e.length === 0, h.textContent = y.disabled ? "No bakes are available for preorder." : v, h.hidden = e.length > 0, W(p, e);
+		f.disabled = ![...g.values()].some((e) => !e.option.hidden), y.disabled = f.disabled && e.length === 0, h.textContent = y.disabled ? "No bakes are available for preorder." : v, h.hidden = e.length > 0, q(p, e);
 	}
 	function w(e, t) {
 		let n = e.quantity !== t, i = document.activeElement;
@@ -624,14 +624,14 @@ function se(t, n, r) {
 	for (let t of a) {
 		let { key: n, name: r, id: i } = t, a = document.getElementById("bake-" + i);
 		if (!a) throw Error("Missing card: " + i);
-		let s = H(c), f = H(u), p = e(a, "img", HTMLImageElement);
+		let s = W(c), f = W(u), p = e(a, "img", HTMLImageElement);
 		for (let [t, n] of [[s, "48px"], [f, "72px"]]) {
 			let r = e(t, "img", HTMLImageElement);
 			r.src = p.src, r.srcset = p.srcset, r.sizes = n;
 		}
 		e(s, ".bake-card-name").textContent = r;
 		let m = document.createElement("small");
-		m.textContent = U(t.unitPrice), e(s, ".bake-card-copy").append(m), m.id = "price-" + n;
+		m.textContent = K(t.unitPrice), e(s, ".bake-card-copy").append(m), m.id = "price-" + n;
 		let h = e(s, ".bake-compatibility");
 		h.id = "compat-" + n, e(f, ".cart-bake-name").textContent = r;
 		let _ = e(s, ".bake-card", HTMLButtonElement);
@@ -686,29 +686,29 @@ function se(t, n, r) {
 	};
 }
 // ts/pickup-calendar.ts
-var ce = new Intl.DateTimeFormat("en-GH", {
+var J = new Intl.DateTimeFormat("en-GH", {
 	timeZone: "UTC",
 	month: "long",
 	year: "numeric"
-}), le = {
+}), Y = {
 	ArrowLeft: -1,
 	ArrowRight: 1,
 	ArrowUp: -7,
 	ArrowDown: 7
-}, ue = "9999-12";
-function de(n) {
+}, ae = "9999-12";
+function oe(n) {
 	let r = t(n, "pickup"), i = e(n, "#pickup-calendar"), a = e(i, ".pickup-month"), o = e(i, ".pickup-days"), s = e(i, "[data-month-step=\"-1\"]", HTMLButtonElement), c = e(i, "[data-month-step=\"1\"]", HTMLButtonElement), l = /* @__PURE__ */ new Map(), u = "", d = "", f = "", p = "";
 	function m(e) {
 		e && o.querySelector(`[value="${e}"]`)?.focus();
 	}
 	function h() {
 		let e = /* @__PURE__ */ new Date(`${f}-01T00:00:00Z`);
-		a.textContent = ce.format(e), s.disabled = f <= d.slice(0, 7), c.disabled = f >= ue || f >= u.slice(0, 7);
+		a.textContent = J.format(e), s.disabled = f <= d.slice(0, 7), c.disabled = f >= ae || f >= u.slice(0, 7);
 		let t = document.createDocumentFragment();
 		for (let n = 0; n < (e.getUTCDay() + 6) % 7; n += 1) t.append(document.createElement("span"));
 		for (let n = new Date(e); n.getUTCMonth() === e.getUTCMonth(); n.setUTCDate(n.getUTCDate() + 1)) {
 			let e = n.toISOString().slice(0, 10), i = document.createElement("button");
-			i.type = "button", i.value = e, i.textContent = String(n.getUTCDate()), i.disabled = e > u || e < d || !l.has(n.getUTCDay()), i.setAttribute("aria-label", re(e)), i.setAttribute("aria-pressed", String(e === r.value)), t.append(i);
+			i.type = "button", i.value = e, i.textContent = String(n.getUTCDate()), i.disabled = e > u || e < d || !l.has(n.getUTCDay()), i.setAttribute("aria-label", B(e)), i.setAttribute("aria-pressed", String(e === r.value)), t.append(i);
 		}
 		o.replaceChildren(t);
 	}
@@ -722,7 +722,7 @@ function de(n) {
 			} else R(i.value, d, l) && (r.value !== i.value && (t(n, "pickupTime").value = ""), r.value = i.value, r.dispatchEvent(new Event("input", { bubbles: !0 })));
 		}
 	}), i.addEventListener("keydown", (e) => {
-		let t = le[e.key];
+		let t = Y[e.key];
 		if (!(e.target instanceof HTMLButtonElement) || !t || !o.contains(e.target)) return;
 		e.preventDefault();
 		let n = /* @__PURE__ */ new Date(`${e.target.value}T00:00:00Z`);
@@ -748,16 +748,16 @@ function de(n) {
 	};
 }
 // ts/preorder-options.ts
-function fe(e, t, n) {
+function se(e, t, n) {
 	let r = s(n).date.toISOString().slice(0, 10);
-	return e.refreshSeason(r), e.refreshCompatibility(n), V(e.getItems().map(({ key: t }) => {
+	return e.refreshSeason(r), e.refreshCompatibility(n), H(e.getItems().map(({ key: t }) => {
 		let n = e.catalog.get(t);
 		if (!n) throw Error("Unknown portion: " + t);
 		return n;
 	}), t, n);
 }
-function pe(n, r, i) {
-	let a = t(n, "pickup"), o = t(n, "pickupTime"), s = e(n, "#pickup-calendar"), c = de(n), l = e(n, ".preorder-pickup-summary"), u = e(n, "[data-open-pickup]", HTMLButtonElement), d = e(n, "#pickup-time");
+function ce(n, r, i) {
+	let a = t(n, "pickup"), o = t(n, "pickupTime"), s = e(n, "#pickup-calendar"), c = oe(n), l = e(n, ".preorder-pickup-summary"), u = e(n, "[data-open-pickup]", HTMLButtonElement), d = e(n, "#pickup-time");
 	d.addEventListener("click", (e) => {
 		if (!(e.target instanceof Element)) return;
 		let t = e.target.closest("button");
@@ -765,14 +765,14 @@ function pe(n, r, i) {
 	});
 	let f = "", p;
 	function m(t = o.value) {
-		let n = /* @__PURE__ */ new Date(), { earliest: p, latest: m, sharedHours: h } = fe(i, r, n), g = !h.size;
+		let n = /* @__PURE__ */ new Date(), { earliest: p, latest: m, sharedHours: h } = se(i, r, n), g = !h.size;
 		u.disabled = g, (a.value > m || !R(a.value, p, h)) && (a.value = ""), c(p, m, h);
 		let _ = z(a.value, h, n), v = _.join();
 		if (v !== f) {
 			let e = d.contains(document.activeElement);
 			d.replaceChildren(..._.map((e) => {
 				let t = document.createElement("button");
-				return t.type = "button", t.value = e, t.textContent = B(e), t;
+				return t.type = "button", t.value = e, t.textContent = V(e), t;
 			})), e && (d.querySelector("button") ?? s).focus(), f = v;
 		}
 		d.hidden = !_.length, o.value = _.includes(t) ? t : "";
@@ -783,7 +783,7 @@ function pe(n, r, i) {
 				let e = document.createElement("span");
 				e.textContent = F(a.value);
 				let t = document.createElement("strong");
-				t.textContent = B(y), l.append(e, " ", t);
+				t.textContent = V(y), l.append(e, " ", t);
 			} else l.textContent = g ? "No shared pickup day. Remove a bake or place separate orders." : "No pickup date or time selected.";
 		}
 		let x = y ? "Edit pickup" : "Choose pickup";
@@ -801,11 +801,11 @@ function pe(n, r, i) {
 	return document.addEventListener("visibilitychange", h), h(), a.addEventListener("input", () => m()), o.addEventListener("input", () => m()), m;
 }
 // ts/preorder-storage.ts
-function G(e) {
+function X(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-var K = "corner-loaf:preorder-draft", q = "corner-loaf:preorder", me = "corner-loaf:preorder-list";
-function J(e, t = "sessionStorage") {
+var Z = "corner-loaf:preorder-draft", Q = "corner-loaf:preorder", le = "corner-loaf:preorder-list";
+function $(e, t = "sessionStorage") {
 	try {
 		let n = window[t].getItem(e);
 		return n ? JSON.parse(n) : null;
@@ -813,21 +813,21 @@ function J(e, t = "sessionStorage") {
 		return null;
 	}
 }
-function Y(e, t, n = "sessionStorage") {
+function ue(e, t, n = "sessionStorage") {
 	try {
 		return window[n].setItem(e, JSON.stringify(t)), !0;
 	} catch {
 		return !1;
 	}
 }
-function X(e, t, n = !1) {
-	if (!G(e)) return null;
+function de(e, t, n = !1) {
+	if (!X(e)) return null;
 	let r = typeof e.quantity == "string" ? Number(e.quantity) : e.quantity, i = Array.isArray(e.items) ? e.items : [{
 		bake: e.bake,
 		quantity: r
 	}], a = /* @__PURE__ */ new Map();
 	for (let e of i) {
-		if (!G(e) || typeof e.quantity != "number") continue;
+		if (!X(e) || typeof e.quantity != "number") continue;
 		let r = e.key === void 0 ? [...t.values()].find((t) => t.name === e.bake) : typeof e.key == "string" ? t.get(e.key) : void 0, i = e.quantity;
 		if (!Number.isInteger(i) || i < 1 || i > (r?.maxQuantity ?? 99)) continue;
 		let o = e.unitPrice, s = e.key ?? r?.key ?? (typeof e.bake == "string" ? "legacy:" + e.bake : void 0);
@@ -854,87 +854,109 @@ function X(e, t, n = !1) {
 		contact: o("contact")
 	};
 }
-function he(e) {
-	return X(J(K), e);
+function fe(e) {
+	let t = $(Z), n = de(t, e);
+	return n && X(t) ? {
+		...n,
+		editing: typeof t.editing == "string" ? t.editing : null
+	} : null;
 }
-function Z(e) {
-	Y(K, e);
+function pe(e, t) {
+	ue(Z, {
+		...e,
+		editing: t
+	});
 }
-function ge() {
+function me() {
 	try {
-		window.sessionStorage.removeItem(K);
+		window.sessionStorage.removeItem(Z);
 	} catch {}
 }
-function _e(e) {
-	let t = J(q, "localStorage"), n = t ?? J(q);
-	if (n === !1) return null;
-	let r = X(n, e, !0), i = (e) => !!(e?.items.length && e.customer && e.contact && M(e.pickup) && (!e.pickupTime || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(e.pickupTime)));
-	if (i(r)) return t === null && Q(r), r;
-	let a = J(me);
-	if (!Array.isArray(a)) return null;
-	let o = a.map((t) => G(t) ? X(t.order, e, !0) : null).reverse().find(i) ?? null;
-	return o && Q(o), o;
+function he(e) {
+	let t = $(Q, "localStorage"), n = t ?? $(Q);
+	if (n === !1) return [];
+	let r = (e) => !!(e?.items.length && e.customer && e.contact && M(e.pickup) && (!e.pickupTime || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(e.pickupTime))), i = $(le), a = Array.isArray(n) ? n : [n];
+	function o(t) {
+		return t.flatMap((t, n) => {
+			let i = de(t, e, !0);
+			if (!r(i)) return [];
+			let a = X(t) && typeof t.id == "string" && t.id ? t.id : "legacy-" + n;
+			return [{
+				...i,
+				id: a
+			}];
+		});
+	}
+	let s = o(a);
+	return !Array.isArray(n) && !s.length && Array.isArray(i) && (s = o(i.map((e) => X(e) ? e.order : null).reverse())), s.length && t === null && ge(s), s;
 }
-function Q(e) {
-	return Y(q, e, "localStorage");
-}
-function ve() {
-	return Y(q, !1, "localStorage");
+function ge(e) {
+	return ue(Q, e, "localStorage");
 }
 // ts/preorder.ts
-function ye(e, t) {
+function _e(e, t) {
 	let n = document.createElement("span");
 	if (n.textContent = F(t.pickup), !t.pickupTime) {
 		e.replaceChildren(n, " Select a time when editing.");
 		return;
 	}
 	let r = document.createElement("strong");
-	r.textContent = B(t.pickupTime);
+	r.textContent = V(t.pickupTime);
 	let i = document.createElement("small");
 	i.textContent = "Accra time", e.replaceChildren(n, " ", r, " ", i);
 }
-function be(n, r) {
+function ve(n, r) {
 	let i = {
 		pickup: t(n, "pickup"),
 		pickupTime: t(n, "pickupTime"),
 		customer: t(n, "customer"),
 		contact: t(n, "contact")
-	}, a = e(n, "[data-open-bakes]", HTMLButtonElement), o = e(n, "#preorder-bake-dialog", HTMLDialogElement), s = e(n, "[data-open-pickup]", HTMLButtonElement), c = e(n, "#preorder-pickup-dialog", HTMLDialogElement), l = e(n, ".preorder-cancel-edit"), u = e(document, ".preorder-saved"), d = e(u, "[data-saved-edit]"), f = e(u, "[data-saved-remove]"), p = e(document, "#preorder-remove", HTMLDialogElement), m = e(n, "[data-save-label]"), h = e(n, "[data-save-feedback]"), g = te(), _ = null, v = se(n, r, () => {
-		g.clear(), y(), w();
-	}), y = pe(n, r, v), b = _e(v.catalog), x = document.querySelectorAll(".nav-order-count");
-	function S(e) {
-		let t = e?.items.reduce((e, t) => e + t.quantity, 0) ?? 0;
-		for (let e of x) e.hidden = !t, e.textContent = String(t), e.parentElement?.setAttribute("aria-label", t ? `Preorder, ${t} saved ${t === 1 ? "item" : "items"}` : "Preorder");
+	}, a = e(n, "[data-open-bakes]", HTMLButtonElement), o = e(n, "#preorder-bake-dialog", HTMLDialogElement), s = e(n, "[data-open-pickup]", HTMLButtonElement), c = e(n, "#preorder-pickup-dialog", HTMLDialogElement), l = e(n, ".preorder-cancel-edit"), u = e(document, "#preorder-history"), d = e(u, "#preorder-list"), f = e(u, "[data-new-order]"), p = e(document, "#order-template", HTMLTemplateElement), m = e(document, "#order-review", HTMLDialogElement), h = e(m, "[data-confirm]"), g = e(document, "#order-toast"), _;
+	function v(e) {
+		clearTimeout(_), g.textContent = e, _ = window.setTimeout(() => {
+			g.textContent = "";
+		}, 4e3);
 	}
-	S(b);
-	function C() {
+	let y = e(document, "#preorder-remove", HTMLDialogElement), b = e(n, "[data-save-label]"), x = e(n, "[data-save-feedback]"), S = te(), C = null, w = ie(n, r, () => {
+		S.clear(), T(), F();
+	}), T = ce(n, r, w), E = he(w.catalog), D = null, O = null;
+	function j(e) {
+		return ge(e) ? (E = e, N(), !0) : !1;
+	}
+	let M = document.querySelectorAll(".nav-order-count");
+	function N() {
+		let e = E.flatMap((e) => e.items).reduce((e, t) => e + t.quantity, 0);
+		for (let t of M) t.hidden = !e, t.textContent = String(e), t.parentElement?.setAttribute("aria-label", e ? `Preorder, ${e} saved ${e === 1 ? "item" : "items"}` : "Preorder");
+	}
+	N();
+	function P() {
 		return {
-			items: v.getItems(),
+			items: w.getItems(),
 			pickup: i.pickup.value,
 			pickupTime: i.pickupTime.value,
 			customer: i.customer.value,
 			contact: i.contact.value
 		};
 	}
-	function w() {
-		let e = C();
-		Z(_ ? {
+	function F() {
+		let e = P();
+		pe(C ? {
 			...e,
-			..._
-		} : e);
+			...C
+		} : e, D);
 	}
-	function T(e) {
-		v.restore(e.items);
+	function I(e) {
+		w.restore(e.items);
 		for (let t of [
 			"pickup",
 			"customer",
 			"contact"
 		]) i[t].value = e[t];
-		y(e.pickupTime);
+		T(e.pickupTime);
 	}
-	function E() {
-		let e = y(), t = {
-			...C(),
+	function L() {
+		let e = T(), t = {
+			...P(),
 			...A(n)
 		};
 		return {
@@ -942,77 +964,106 @@ function be(n, r) {
 			issue: ee(n, t, e)
 		};
 	}
-	function D() {
-		_ = {
+	function R() {
+		C = {
 			pickup: i.pickup.value,
 			pickupTime: i.pickupTime.value
 		}, c.showModal();
 	}
-	function O(e) {
+	function z(e) {
 		let t;
-		!e && _ && (i.pickup.value = _.pickup, t = _.pickupTime), _ = null, g.clear(), y(t), w(), c.close(), s.focus();
+		!e && C && (i.pickup.value = C.pickup, t = C.pickupTime), C = null, S.clear(), T(t), F(), c.close(), s.focus();
 	}
-	function j(e) {
-		c.contains(e[0]) && !c.open && D(), g.show(...e), w();
+	function B(e) {
+		c.contains(e[0]) && !c.open && R(), S.show(...e), F();
 	}
-	let M = ne(e(u, ".saved-contact", HTMLDetailsElement), g, (e) => {
-		if (!b) return !1;
-		let t = {
-			...b,
+	let V = "Some portions are no longer available. Review the remaining items and pickup date.";
+	function H(t, n) {
+		re(e(t, ".preorder-review-items"), n.items, w.catalog), q(e(t, ".order-totals"), n.items);
+	}
+	function U(t, n) {
+		let r = e(document.importNode(p.content, !0), ".preorder-saved");
+		for (let t of r.querySelectorAll("input[id]")) {
+			let i = e(r, "label[for=\"" + t.id + "\"]", HTMLLabelElement);
+			t.id += "-" + n, i.htmlFor = t.id;
+		}
+		e(r, "[data-order-heading]").textContent = "Pickup " + (n + 1);
+		let i = e(r, "[data-saved-notice]");
+		i.hidden = !t.missingItems, i.textContent = t.missingItems ? V : "", _e(e(r, "[data-saved-pickup]"), t), H(r, t);
+		let o = e(r, "[data-order-count]").textContent, s = e(r, "[data-order-total]").textContent;
+		e(r, "[data-order-summary]").textContent = o + (o === "1" ? " item" : " items") + " · " + s;
+		let c = e(r, "[data-expand]"), l = e(r, "[data-breakdown]");
+		return l.id = "pickup-details-" + n, c.setAttribute("aria-controls", l.id), c.addEventListener("click", () => {
+			l.hidden = !l.hidden, c.setAttribute("aria-expanded", String(!l.hidden)), c.textContent = l.hidden ? "Details" : "Hide details";
+		}), ne(e(r, ".saved-contact", HTMLDetailsElement), S, (e) => j(E.map((n) => n.id === t.id ? {
+			...n,
 			...e
-		};
-		return Q(t) ? (b = t, !0) : !1;
-	}), N = "Some portions are no longer available. Review the remaining items and pickup date.";
-	function P() {
-		if (!b) return;
-		n.hidden = !0;
-		let t = e(u, "[data-saved-notice]");
-		t.hidden = !b.missingItems, t.textContent = b.missingItems ? N : "", ye(e(u, "[data-saved-pickup]"), b), oe(e(u, ".preorder-review-items"), b.items, v.catalog), W(e(u, ".order-totals"), b.items), M.render(b), u.hidden = !1, ge();
+		} : n)) ? (v("Contact details updated"), !0) : !1).render(t), e(r, "[data-saved-edit]").addEventListener("click", () => {
+			let e = E.find((e) => e.id === t.id);
+			e && (D = e.id, I(e), G(), e.missingItems && J("Unavailable portions were left out of this edit. Cancel to keep the original preorder."), a.focus(), F());
+		}), e(r, "[data-saved-remove]").addEventListener("click", () => {
+			O = t.id, e(y, "[role=\"alert\"]").textContent = "", y.showModal();
+		}), r;
 	}
-	function F() {
-		u.hidden = !0, n.hidden = !1, l.hidden = !b, m.textContent = b ? "Save changes" : "Save preorder", L(""), g.clear();
+	function W(t) {
+		me(), S.clear(), D = null, n.hidden = !0, u.hidden = !1;
+		let r = [...E].sort((e, t) => (e.pickup + e.pickupTime).localeCompare(t.pickup + t.pickupTime)), i = r.map(U);
+		d.replaceChildren(...i);
+		let a = i[r.findIndex((e) => e.id === t)];
+		a ? e(a, "[data-saved-edit]").focus() : t && f.focus();
 	}
-	function I() {
-		b && (M.close(), T(b), F(), b.items.some(({ key: e }) => !v.catalog.has(e)) && L("Unavailable portions were left out of this edit. Cancel to keep the original preorder."), a.focus(), w());
+	function G() {
+		u.hidden = !0, n.hidden = !1, l.hidden = !E.length, l.textContent = D ? "Cancel changes" : "Cancel", b.textContent = D ? "Review changes" : "Preorder", h.textContent = D ? "Save changes" : "Confirm", J(""), S.clear();
 	}
-	function L(e, t = "") {
-		h.dataset.kind = t, h.textContent = e;
+	function K() {
+		D = null, n.reset(), w.restore([]), i.pickup.value = "", i.pickupTime.value = "", T(), G(), a.focus();
 	}
-	let R = he(v.catalog);
-	b && !R ? P() : (R && T(R), F(), R?.missingItems && L(N)), n.noValidate = !0, a.addEventListener("click", () => o.showModal()), e(o, "[data-close-bakes]").addEventListener("click", () => o.close()), s.addEventListener("click", () => {
-		y(), D();
-	}), e(c, "[data-close-pickup]").addEventListener("click", () => O(!1)), c.addEventListener("cancel", (e) => {
-		e.preventDefault(), O(!1);
+	f.addEventListener("click", K);
+	function J(e, t = "") {
+		x.dataset.kind = t, x.textContent = e;
+	}
+	let Y = fe(w.catalog);
+	E.length && !Y ? W() : (Y && (D = E.find((e) => e.id === Y.editing)?.id ?? null, I(Y)), G(), Y?.missingItems && J(V)), n.noValidate = !0, a.addEventListener("click", () => o.showModal()), e(o, "[data-close-bakes]").addEventListener("click", () => o.close()), s.addEventListener("click", () => {
+		T(), R();
+	}), e(c, "[data-close-pickup]").addEventListener("click", () => z(!1)), c.addEventListener("cancel", (e) => {
+		e.preventDefault(), z(!1);
 	}), e(c, "[data-apply-pickup]").addEventListener("click", () => {
-		let e = y(), t = k(n, C(), e);
-		t ? j(t) : O(!0);
-	}), l.addEventListener("click", () => {
-		P(), d.focus();
-	}), d.addEventListener("click", I);
-	let z = e(p, "[role=\"alert\"]");
-	f.addEventListener("click", () => {
-		z.textContent = "", p.showModal();
-	}), e(p, "[data-keep]").addEventListener("click", () => p.close()), e(p, "[data-remove]").addEventListener("click", () => {
-		ve() ? (M.close(), b = null, S(b), p.close(), n.reset(), v.restore([]), y(), F(), a.focus()) : z.textContent = "We couldn’t remove the saved preorder. Try again.";
+		let e = T(), t = k(n, P(), e);
+		t ? B(t) : z(!0);
+	}), l.addEventListener("click", () => W(D ?? "new")), e(y, "[data-keep]").addEventListener("click", () => y.close()), e(y, "[data-remove]").addEventListener("click", () => {
+		O && (j(E.filter((e) => e.id !== O)) ? (y.close(), E.length ? W(O) : K(), O = null, v("Preorder removed")) : e(y, "[role=\"alert\"]").textContent = "We couldn’t remove the saved preorder. Try again.");
 	}), e(document, "#bakes").addEventListener("click", (e) => {
 		if (!(e.target instanceof Element)) return;
 		let t = e.target.closest(".card-preorder");
-		!t?.dataset.offer || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (n.hidden && b && I(), v.add(t.dataset.offer));
+		!t?.dataset.offer || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (n.hidden && K(), w.add(t.dataset.offer));
 	}), n.addEventListener("input", ({ target: e }) => {
-		e instanceof HTMLInputElement && e.name && (g.clearIfMatching(e.name), w());
-	}), n.addEventListener("submit", (e) => {
-		if (e.preventDefault(), o.open || c.open) return;
-		g.clear(), L("");
-		let { order: t, issue: n } = E();
-		n ? j(n) : Q(t) ? (b = t, S(b), P(), d.focus()) : L("We couldn’t save your preorder on this device. Your details are still here. Try again.", "error");
+		e instanceof HTMLInputElement && e.name && (S.clearIfMatching(e.name), F());
+	}), n.addEventListener("submit", (t) => {
+		if (t.preventDefault(), o.open || c.open) return;
+		S.clear(), J("");
+		let { order: n, issue: r } = L();
+		r ? B(r) : (H(m, n), _e(e(m, "[data-review-pickup]"), n), e(m, "[data-review-contact]").textContent = n.customer + " · " + n.contact, m.showModal());
+	}), e(m, "[data-back]").addEventListener("click", () => m.close()), h.addEventListener("click", () => {
+		if (!m.open) return;
+		m.close();
+		let { order: e, issue: t } = L();
+		if (t) {
+			B(t);
+			return;
+		}
+		let n = D ?? crypto.randomUUID(), r = {
+			...e,
+			id: n
+		};
+		j(D ? E.map((e) => e.id === n ? r : e) : [...E, r]) ? (v(D ? "Preorder updated" : "Preorder sent successfully"), W(n)) : J("We couldn’t save your preorder on this device. Your details are still here. Try again.", "error");
 	});
 }
 // ts/script.ts
 n();
-var $ = l(e(document, ".hours-list"));
+var ye = l(e(document, ".hours-list"));
 try {
-	be(e(document, "#preorder-form", HTMLFormElement), $);
+	ve(e(document, "#preorder-form", HTMLFormElement), ye);
 } catch (e) {
 	console.error("Could not initialize the preorder form.", e);
 }
-D($), r();
+D(ye), r();

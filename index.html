@@ -16,7 +16,7 @@
     />
     <link href="css/styles.css?v=dark-brown-scrollbar" rel="stylesheet" />
     <link href="css/header-footer.css?v=shared-tokens" rel="stylesheet" />
-    <link href="css/bakes.css?v=shared-tokens" rel="stylesheet" />
+    <link href="css/bakes.css?v=compact-weekdays" rel="stylesheet" />
     <link href="css/visit.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/preorder-contact.css?v=shared-tokens" rel="stylesheet" />
     <link href="css/preorder-picker.css?v=shared-tokens" rel="stylesheet" />
@@ -168,42 +168,6 @@
           <div class="section-heading">
             <p class="eyebrow">Our small-batch staples</p>
             <h2 id="bakes-heading">Weekly bakes</h2>
-            <button
-              type="button"
-              id="open-planner"
-              class="pill-link"
-              aria-haspopup="dialog"
-              hidden
-            >
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="16" rx="3" />
-                <path d="M7 3v4m10-4v4M3 10h18M7 15h3m4 0h3" />
-              </svg>
-              Plan your week
-            </button>
-            <dialog
-              class="preorder-dialog"
-              id="bake-planner"
-              aria-labelledby="planner-heading"
-            >
-              <header class="preorder-dialog-header">
-                <h2 id="planner-heading">Weekly bake planner</h2>
-                <button
-                  class="preorder-dialog-close"
-                  type="button"
-                  aria-label="Close planner"
-                >
-                  ×
-                </button>
-              </header>
-              <div
-                class="planner-days"
-                role="group"
-                aria-label="Next seven days"
-              ></div>
-              <h3 class="planner-status" aria-live="polite"></h3>
-              <ul role="list"></ul>
-            </dialog>
           </div>
           <ul class="product-list" role="list" id="today-bakes">
             <!-- menu:start -->
@@ -507,6 +471,12 @@
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </summary>
+            <div
+              class="planner-days"
+              role="group"
+              aria-label="Filter bakes by day"
+            ></div>
+            <p class="planner-status" aria-live="polite"></p>
             <ul class="product-list" role="list"></ul>
           </details>
         </div>

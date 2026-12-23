@@ -13,7 +13,7 @@ I treated one bake as one menu item. Sometimes Marcus sells the same bake by the
 | Banana Bread      | GH₵15 per slice            | Thursday and Saturday        |
 | Meat Pies         | GH₵12 per piece*           | Wednesday and Friday         |
 
-\* “Serving” and “piece” are working labels. The [current menu](../index.html#bakes) gives no count or pack size for these three bakes, so Marcus needs to confirm what each price buys. I kept banana bread slice-only because the menu gives no whole-loaf price.
+\* “Serving” and “piece” are working labels. The [current menu](../../index.html#bakes) gives no count or pack size for these three bakes, so Marcus needs to confirm what each price buys. I kept banana bread slice-only because the menu gives no whole-loaf price.
 
 ## TypeScript model
 
@@ -60,7 +60,7 @@ I chose `type` because it lets me define `Sale` as a union of valid choices. For
 | Decision                                                                                                                                                                 | What it prevents                                                                                                                                                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Each bake has a stable `id` as well as the name customers see. A basket line is identified by the bake and the portion selected.                                         | A name change will not make an existing selection point to the wrong bake, and choosing a slice will remain distinct from choosing a whole loaf.                                        |
-| A photo source and alt text are required; a written description is optional. The [basket](../ts/preorder-basket.ts) uses the photo, while a description is extra detail. | A missing image or alternative text cannot leave the basket card incomplete for sighted or screen-reader users. The menu can still include a bake when Marcus has no description ready. |
+| A photo source and alt text are required; a written description is optional. The [basket](../../ts/preorder-basket.ts) uses the photo, while a description is extra detail. | A missing image or alternative text cannot leave the basket card incomplete for sighted or screen-reader users. The menu can still include a bake when Marcus has no description ready. |
 | `Sale` uses `kind` to pair each bake with the correct portion offer, and prices are recorded as whole pesewas.                                                           | A record cannot accidentally omit its price or list a two-form bake with only one offer. Pesewas avoid fractional-cedi arithmetic, such as calculating two GH₵15 slices.                |
 | Each offer records whether customers may preorder it.                                                                                                                    | The preorder choices can be filtered from the menu data, so an item or portion intended only for walk-in customers is not offered for advance ordering.                                 |
 | A selected-day schedule must contain at least one open day. Daily baking uses its own schedule case, and morning-only availability has a separate flag.                  | The data cannot claim an item follows a selected schedule with no days. Croissants can be marked as Saturday morning baking without implying they are available throughout Saturday.    |
@@ -68,9 +68,9 @@ I chose `type` because it lets me define `Sale` as a union of valid choices. For
 
 ## How the menu is driven by the data
 
-The six current bakes are stored as `MenuItem` records in [menu-data.ts](../ts/menu-data.ts), using the types in [menu-model.ts](../ts/menu-model.ts). Prices are whole pesewas, and each offer records whether it can be preordered. The current catalogue marks the six published products as preorderable and year-round; the model also supports counter-only portions and seasonal products when Marcus needs them.
+The six current bakes are stored as `MenuItem` records in [menu-data.ts](../../ts/menu-data.ts), using the types in [menu-model.ts](../../ts/menu-model.ts). Prices are whole pesewas, and each offer records whether it can be preordered. The current catalogue marks the six published products as preorderable and year-round; the model also supports counter-only portions and seasonal products when Marcus needs them.
 
-The [menu renderer](../ts/menu-renderer.ts) generates the bake cards and the daily menu from this catalogue. The preorder picker and basket use the same records, so product names, prices, portions and availability are not maintained in a separate hand-written list. Pickup validation checks the requested date against the schedule of every selected portion.
+The [menu renderer](../../ts/menu-renderer.ts) generates the bake cards and the daily menu from this catalogue. The preorder picker and basket use the same records, so product names, prices, portions and availability are not maintained in a separate hand-written list. Pickup validation checks the requested date against the schedule of every selected portion.
 
 ## Additional improvement: smart preorder compatibility
 
@@ -82,7 +82,7 @@ The regression case uses the current catalogue: Sourdough Loaf can share a picku
 
 Seasonal dates must include at least one scheduled bake day. `morningOnly` describes when baking happens; pickup continues to follow the shop's published pickup hours. Price labels state the unit, including piece and serving. Saved receipts retain removed or newly counter-only products with their original price and an unavailable notice.
 
-The application modules are TypeScript, with strict checking enabled. `allowJs` is disabled, and [check-sources.mjs](../scripts/check-sources.mjs) fails the type-check if JavaScript application files remain in `ts/`. The build runs type-checking before Vite creates the static site. Because GitHub Pages serves `index.html` directly, `npm run menu:sync` regenerates the HTML menu and browser bundle from the catalogue; menu changes are made in `menu-data.ts` and then published through the normal project workflow. Marcus still needs someone with repository access to make and publish that update.
+The application modules are TypeScript, with strict checking enabled. `allowJs` is disabled, and [check-sources.mjs](../../scripts/check-sources.mjs) fails the type-check if JavaScript application files remain in `ts/`. The build runs type-checking before Vite creates the static site. Because GitHub Pages serves `index.html` directly, `npm run menu:sync` regenerates the HTML menu and browser bundle from the catalogue; menu changes are made in `menu-data.ts` and then published through the normal project workflow. Marcus still needs someone with repository access to make and publish that update.
 
 ## Verification
 

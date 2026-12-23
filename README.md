@@ -18,7 +18,7 @@ Use the custom properties in [css/styles.css](css/styles.css) for shared styles.
 
 - **Type.** Use `--font-heading` (Fraunces) for headings, `--font-body` (Inter) for body copy, form labels and pickup summaries, and `--font-nav` (Barlow Semi Condensed) for navigation and compact actions. The `--text-*` and `--leading-*` properties define shared sizes and line heights.
 - **Colour.** Use `--color-text` for brown text, `--color-accent` for orange navigation and highlights, and `--color-visit-background` for the green visit section and preorder shortcut. Footer colours reference the shared palette.
-- **Layout and motion.** Use `--space-*`, `--page-gutter` and `--radius-*` for shared spacing and corners. Use `--motion-fast` for short transitions and respect reduced motion. The mobile menu switches to desktop navigation at 59rem. Keep the media query in `ts/navigation.ts` in sync with `css/header-footer.css`.
+- **Layout and motion.** Use `--space-*`, `--page-gutter` and `--radius-*` for shared spacing and corners. Use `--motion-fast` for short transitions and respect reduced motion. The mobile menu switches to desktop navigation at 59rem. CSS controls the breakpoint. Navigation watches the visibility of the menu toggle.
 
 ## Stylesheet caching
 
@@ -51,8 +51,8 @@ Run `npm run build` to type-check first and then bundle the site with Vite. A ty
 
 ## Linting and formatting
 
-- **ESLint** checks the browser scripts in `ts/` when you run `npm run lint`. The config applies ESLint's recommended rules, adds typescript-eslint's recommended rules for TypeScript, and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, the TypeScript compiler flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
-- **Prettier** gives `index.html` and the files in `css/` and `ts/` a consistent format. The empty `.prettierrc` uses Prettier's defaults. Without a shared formatter, contributors' editor settings can produce different indentation and line wrapping, making it harder to spot functional changes in a review. Run `npm run format:check` to detect differences or `npm run format` to apply the formatting. To format a single file, run `npx prettier --write path/to/file`.
+- **ESLint** checks application code, tests, tooling scripts and module configuration when you run `npm run lint`. The config applies ESLint's recommended rules, adds typescript-eslint's recommended rules for TypeScript, and recognizes browser globals such as `document`. If a script uses `documnt` by mistake, the TypeScript compiler flags the undefined name. Without the check, the typo can reach the browser and throw a `ReferenceError` only when that code runs.
+- **Prettier** gives `index.html` and CSS, TypeScript, tests, tooling scripts and module configuration a consistent format. The empty `.prettierrc` uses Prettier's defaults. Without a shared formatter, contributors' editor settings can produce different indentation and line wrapping, making it harder to spot functional changes in a review. Run `npm run format:check` to detect differences or `npm run format` to apply the formatting. To format a single file, run `npx prettier --write path/to/file`.
 
 Existing site files may report formatting differences. Keep the initial formatting pass and future formatting-only changes in separate commits so reviewers can focus on behavior changes in a pull request. Commit `package-lock.json` when changing tool dependencies so contributors install the same versions.
 
@@ -78,13 +78,23 @@ The suite runs axe scans for automatically detectable WCAG 2.1 A and AA violatio
 
 ## Git hooks
 
-Husky sets up the Git hooks during `npm ci`. The `pre-commit` hook runs `npm run lint:staged`, which uses lint-staged to run ESLint on staged TypeScript files in `ts/`. When a file has both staged and unstaged edits, lint-staged temporarily hides the unstaged edits so ESLint sees what will be committed. Without that step, an unstaged fix could hide an error in the commit. Run `npm run lint` to check all browser scripts.
+Husky sets up the Git hooks during `npm ci`. The `pre-commit` hook runs `npm run lint:staged`, which uses lint-staged to check staged application, test and tooling files with ESLint and Prettier, and HTML and CSS with Prettier. When a file has both staged and unstaged edits, lint-staged temporarily hides the unstaged edits so ESLint sees what will be committed. Without that step, an unstaged fix could hide an error in the commit. Run `npm run lint` to check all browser scripts.
+
+The pre-commit hook regenerates the static menu and browser bundle when source edits are fully staged. It skips generation if related files have unstaged changes. CI checks both outputs independently.
 
 The `commit-msg` hook checks that the first line uses an allowed type, a scope, and a subject as described in the [commit message guide](CONTRIBUTING.md#commit-messages). For example, use `fix(hours): correct opening hours`. The hook rejects subjects that omit the scope.
 
 GitHub Actions runs `npm run lint`, `npm run format:check` and `npm run build` on pushes and on pull requests targeting `develop` or `main`. It also checks that those pull requests follow the [title format](CONTRIBUTING.md#pull-requests).
 
 On machines with AmaliTech-managed Git hooks, the managed `pre-commit` hook runs the repository's lint check. Automatic message validation there requires the managed hooks to forward `commit-msg`. To check a message file manually, run `node .husky/check-commit-message.mjs path/to/message.txt`.
+
+## Publishing checks
+
+Opening days come from the numbered `data-open-days` rows in index.html (Sunday is 0). Use 24-hour HH:MM values and list each open day once. Update the visible labels too. Run `npm run menu:sync` after editing hours or menu data. A day shorter than two hours has no pickup slot.
+
+Supply a 640px image and a 176px variant in each product's `photo.src` and `photo.smallSrc`. The build runs `npm run assets:check`, allowing 120 KB per product image, 20 KB per thumbnail and 1.5 MB total in assets. These budgets leave headroom over the measured 1.22 MB directory. The hero loads immediately and product images use native lazy loading.
+
+When a tab becomes visible again, it checks the published menu and hours version. A change offers a refresh in the Bakes section. Reloading is the customer's choice so an edit is never interrupted. Offline checks retry on the next return. A continuously visible page still needs a manual refresh to pick up publication changes.
 
 ## Project notes
 
@@ -107,4 +117,5 @@ AI helped with brainstorming, low-level Markdown formatting and wording, and ass
 - EE02 review of this site. [Audit received from Ansah Frederick](https://github.com/AnsFredd/the-corner-loaf-redesign/blob/main/docs/ee02/audit-of-elvis-fosu.md) and [write-up of my fixes and further improvement](docs/ee02/write-up.md).
 - EE03 [project setup](docs/ee03/ee03-setup.md) and [team conventions](CONTRIBUTING.md).
 - EE04 Applied JavaScript write-ups by [Elvis Fosu Owusu](docs/ee04/ee04-elvis-summary.md) and [Frederick Ansah](docs/ee04/ee04-ansah-frederick-writeup.md).
-- EE05 TypeScript summaries by [Elvis Fosu Owusu](docs/ee05-elvis-summary.md) and [Frederick Ansah](docs/ee05-frederick-ansah-summary.md).
+- EE05 TypeScript summaries by [Elvis Fosu Owusu](docs/ee05/elvis-summary.md) and [Frederick Ansah](docs/ee05/frederick-summary.md).
+- EE06 [Elvis's investigation and test review](docs/ee06/elvis-writeup.md), [Frederick's Jest setup](docs/ee06/frederick-jest-setup.md), [customer investigation](docs/ee06/frederick-investigation.md) and [test coverage](docs/ee06/frederick-test-coverage.md).

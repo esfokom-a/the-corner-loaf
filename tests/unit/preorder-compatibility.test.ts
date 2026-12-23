@@ -1,3 +1,4 @@
+import type { CalendarDate } from "../../ts/menu-model";
 import { expect, test } from "@jest/globals";
 import type { Hours } from "../../ts/bakery-schedule";
 import {
@@ -16,13 +17,13 @@ const hours: Hours = new Map([
 ]);
 const thursday = new Date("2026-12-17T09:00:00Z");
 const sourdough: PickupConstraint = {
-  days: [2, 5],
+  days: [2, 5] as const,
   season: { kind: "year-round" },
 };
 
 test("sourdough and whole wheat can share a Friday pickup", () => {
   const wholeWheat: PickupConstraint = {
-    days: [1, 3, 5],
+    days: [1, 3, 5] as const,
     season: { kind: "year-round" },
   };
   expect(canSharePickup([sourdough, wholeWheat], hours, thursday)).toBe(true);
@@ -30,15 +31,15 @@ test("sourdough and whole wheat can share a Friday pickup", () => {
 
 test("sourdough and banana bread need separate pickups", () => {
   const bananaBread: PickupConstraint = {
-    days: [4, 6],
+    days: [4, 6] as const,
     season: { kind: "year-round" },
   };
   expect(canSharePickup([sourdough, bananaBread], hours, thursday)).toBe(false);
 });
 
 test("sourdough, whole wheat and chin chin share Friday 18 December", () => {
-  const wholeWheat = { ...sourdough, days: [1, 3, 5] };
-  const chinChin = { ...sourdough, days: [1, 2, 3, 4, 5, 6] };
+  const wholeWheat = { ...sourdough, days: [1, 3, 5] as const };
+  const chinChin = { ...sourdough, days: [1, 2, 3, 4, 5, 6] as const };
   const basket = [sourdough, wholeWheat, chinChin];
   expect(canSharePickup(basket, hours, thursday)).toBe(true);
   expect(getSharedPickupWindow(basket, hours, thursday).earliest).toBe(
@@ -47,8 +48,8 @@ test("sourdough, whole wheat and chin chin share Friday 18 December", () => {
 });
 
 test("pairwise matches are insufficient for a single three-bake pickup", () => {
-  const tueThu = { ...sourdough, days: [2, 4] };
-  const thuFri = { ...sourdough, days: [4, 5] };
+  const tueThu = { ...sourdough, days: [2, 4] as const };
+  const thuFri = { ...sourdough, days: [4, 5] as const };
   expect(canSharePickup([sourdough, tueThu, thuFri], hours, thursday)).toBe(
     false,
   );
@@ -57,14 +58,14 @@ test("pairwise matches are insufficient for a single three-bake pickup", () => {
 test("a shared Friday is unavailable when the bakery closes that day", () => {
   const reducedHours = new Map(hours);
   reducedHours.delete(5);
-  const monFri = { ...sourdough, days: [1, 5] };
+  const monFri = { ...sourdough, days: [1, 5] as const };
   expect(canSharePickup([sourdough, monFri], reducedHours, thursday)).toBe(
     false,
   );
 });
 
-function fridayBake(start: string, end: string): PickupConstraint {
-  return { days: [5], season: { kind: "seasonal", start, end } };
+function fridayBake(start: CalendarDate, end: CalendarDate): PickupConstraint {
+  return { days: [5] as const, season: { kind: "seasonal", start, end } };
 }
 
 test("checkout includes the last shared seasonal date in either basket order", () => {
@@ -96,9 +97,21 @@ test("the final Friday slot expires at 16:00 Accra time", () => {
 });
 
 test("after the final slot a year-round basket can wait until next year", () => {
-  const friday = { ...sourdough, days: [5] };
+  const friday = { ...sourdough, days: [5] as const };
   const now = new Date("2026-12-25T16:00:00Z");
   expect(getSharedPickupWindow([sourdough, friday], hours, now).earliest).toBe(
     "2027-01-01",
   );
+});
+
+test("a short opening cannot offer a pickup without room for both buffers", () => {
+  const short = new Map([[5, { opens: 540, closes: 630 }]]);
+  expect(canSharePickup([sourdough, sourdough], short, thursday)).toBe(false);
+  expect(
+    canSharePickup(
+      [sourdough],
+      new Map([[5, { opens: 540, closes: 660 }]]),
+      thursday,
+    ),
+  ).toBe(true);
 });

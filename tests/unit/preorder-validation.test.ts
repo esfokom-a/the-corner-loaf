@@ -1,8 +1,8 @@
-import { describe, expect, test } from '@jest/globals';
-import { readContact } from '../../ts/preorder-validation';
+import { describe, expect, test } from "@jest/globals";
+import { readContact } from "../../ts/preorder-validation";
 
-describe('Preorder contact validation', () => {
-  test('formats a Ghanaian phone number correctly', () => {
+describe("Preorder contact validation", () => {
+  test("formats a Ghanaian phone number correctly", () => {
     document.body.innerHTML = `
       <form id="preorder-form">
         <input name="customer" value="  Frederick  ">
@@ -10,15 +10,15 @@ describe('Preorder contact validation', () => {
       </form>
     `;
 
-    const form = document.querySelector<HTMLFormElement>('#preorder-form');
+    const form = document.querySelector<HTMLFormElement>("#preorder-form");
 
     if (!form) {
-      throw new Error('Preorder form not found');
+      throw new Error("Preorder form not found");
     }
 
     const result = readContact(form);
 
-    expect(result.customer).toBe('Frederick');
-    expect(result.contact).toBe('+233241234567');
+    expect(result.customer).toBe("Frederick");
+    expect(result.contact).toBe("+233241234567");
   });
 });

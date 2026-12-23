@@ -1,3 +1,4 @@
+import { watchMenuVersion } from "./menu-update";
 import { required } from "./dom";
 import { setupNavigation } from "./navigation";
 import { setupScrollbar } from "./scrollbar";
@@ -15,3 +16,5 @@ try {
 }
 setupBakeryToday(hours);
 setupScrollbar();
+
+watchMenuVersion();

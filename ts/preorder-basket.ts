@@ -1,3 +1,4 @@
+import { formatPreorderPrice, renderOrderTotals } from "./order-summary";
 import type { OrderItem } from "./preorder-model";
 import { inSeason, preorderCatalog } from "./menu-catalog";
 import { menuItems } from "./menu-data";
@@ -26,67 +27,13 @@ function cloneRow(template: HTMLTemplateElement) {
   return row;
 }
 
-const priceNumber = new Intl.NumberFormat("en-GH", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-function formatPreorderPrice(pesewas: number) {
-  return `GH₵\u00a0${priceNumber.format(pesewas / 100)}`;
-}
-
-export function renderOrderTotals(summary: HTMLElement, items: OrderItem[]) {
-  let quantity = 0;
-  let total = 0;
-  for (const item of items) {
-    quantity += item.quantity;
-    total += item.quantity * item.unitPrice;
-  }
-  required(summary, "[data-order-count]").textContent = String(quantity);
-  required(summary, "[data-order-total]").textContent =
-    formatPreorderPrice(total);
-}
-
-export function renderOrderItems(
-  list: HTMLElement,
-  items: OrderItem[],
-  catalog: ReadonlyMap<string, BasketEntry>,
-) {
-  list.replaceChildren(
-    ...items.map(({ key, bake, quantity, unitPrice }) => {
-      const row = document.createElement("li");
-      const name = document.createElement("span");
-      const count = document.createElement("strong");
-      const price = document.createElement("span");
-      name.className = "order-item-name";
-      name.textContent = bake;
-      count.textContent = `× ${quantity}`;
-      price.textContent = formatPreorderPrice(quantity * unitPrice);
-      const entry = catalog.get(key);
-      if (entry) {
-        const image = required(entry.row, "img", HTMLImageElement).cloneNode();
-        if (!(image instanceof HTMLImageElement))
-          throw new Error("Missing thumbnail");
-        image.sizes = "44px";
-        row.append(image);
-      } else {
-        row.dataset.unavailable = "true";
-        row.append(document.createElement("span"));
-        name.textContent += " (unavailable for new orders)";
-      }
-      row.append(name, count, price);
-      return row;
-    }),
-  );
-}
-
 export function setupPreorderBasket(
   form: HTMLFormElement,
   hours: Hours,
   onChange: () => void,
 ) {
   let today = getAccraClock().date.toISOString().slice(0, 10);
-  const offers = preorderCatalog(menuItems);
+  const offers = preorderCatalog(menuItems, [...hours.keys()]);
   const list = required(form, ".preorder-bakes");
   const template = required(form, "#bake-option-template", HTMLTemplateElement);
   const cart = required(form, ".preorder-cart-items");

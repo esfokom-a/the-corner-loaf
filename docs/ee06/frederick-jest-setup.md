@@ -1,5 +1,7 @@
 # EE06 Testing Write-up — Frederick Ansah
 
+> Historical EE06 results reflect the branch at the time of testing. See the [current checks](../../README.md#unit-tests) for how to rerun the suite.
+
 ## Evidence from the Jest setup
 
 I successfully configured Jest to run TypeScript tests in the Corner Loaf project. Both test suites passed, confirming that Jest is working locally and that the initial preorder contact validation test behaves as expected.

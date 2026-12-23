@@ -1,10 +1,10 @@
 import { inSeason } from "./menu-catalog";
 import { getAccraClock, type Hours } from "./bakery-schedule";
-import type { Season } from "./menu-model";
-import { getEarliestPickupDate } from "./pickup-dates";
+import type { Season, Weekday } from "./menu-model";
+import { getPickupTimes, hasPickupSlot } from "./pickup-dates";
 
 export type PickupConstraint = {
-  days: number[];
+  readonly days: readonly Weekday[];
   season: Season;
 };
 
@@ -14,13 +14,14 @@ export function getSharedPickupWindow(
   now: Date,
 ) {
   const today = getAccraClock(now).date.toISOString().slice(0, 10);
-  const sharedHours = new Map(hours);
-  const earliest = getEarliestPickupDate(hours, now);
+  const sharedHours = new Map(
+    [...hours].filter(([, range]) => hasPickupSlot(range)),
+  );
   let latest = "9999-12-31";
 
   for (const { days, season } of offers) {
     for (const day of sharedHours.keys()) {
-      if (!days.includes(day)) sharedHours.delete(day);
+      if (!days.some((value) => value === day)) sharedHours.delete(day);
     }
     if (season.kind === "seasonal") {
       if (!inSeason(season, today)) sharedHours.clear();
@@ -28,16 +29,20 @@ export function getSharedPickupWindow(
     }
   }
 
-  const first = new Date(earliest + "T00:00:00Z");
-  for (let offset = 0; offset < 7; offset++) {
+  // Include next week’s matching day if today’s final slot has passed.
+  const first = new Date(today + "T00:00:00Z");
+  for (let offset = 0; offset <= 7; offset++) {
     const date = first.toISOString().slice(0, 10);
     if (date > latest) break;
-    if (sharedHours.has(first.getUTCDay()))
+    if (
+      sharedHours.has(first.getUTCDay()) &&
+      getPickupTimes(date, sharedHours, now).length
+    )
       return { earliest: date, latest, sharedHours };
     first.setUTCDate(first.getUTCDate() + 1);
   }
   sharedHours.clear();
-  return { earliest, latest, sharedHours };
+  return { earliest: today, latest, sharedHours };
 }
 
 export function canSharePickup(

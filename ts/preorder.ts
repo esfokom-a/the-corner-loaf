@@ -2,12 +2,12 @@ import type { Order, Issue } from "./preorder-model";
 import type { Hours } from "./bakery-schedule";
 import { input, required } from "./dom";
 import { setupContactEditor } from "./preorder-contact";
-import { formatCompactDate, formatPickupTime } from "./pickup-dates";
 import {
   renderOrderItems,
   renderOrderTotals,
-  setupPreorderBasket,
-} from "./preorder-basket";
+  renderOrderPickup,
+} from "./order-summary";
+import { setupPreorderBasket } from "./preorder-basket";
 import { setupPreorderOptions } from "./preorder-options";
 import {
   readContact,
@@ -23,20 +23,6 @@ import {
   savePreorders,
   savePreorderDraft,
 } from "./preorder-storage";
-
-function renderOrderPickup(container: HTMLElement, order: Order) {
-  const date = document.createElement("span");
-  date.textContent = formatCompactDate(order.pickup);
-  if (!order.pickupTime) {
-    container.replaceChildren(date, " Select a time when editing.");
-    return;
-  }
-  const time = document.createElement("strong");
-  time.textContent = formatPickupTime(order.pickupTime);
-  const zone = document.createElement("small");
-  zone.textContent = "Accra time";
-  container.replaceChildren(date, " ", time, " ", zone);
-}
 
 export function setupPreorder(form: HTMLFormElement, hours: Hours) {
   const fields = {

@@ -231,3 +231,25 @@ test.describe("without JavaScript", () => {
     await expect(page.locator(".hours-list")).toContainText("Closed");
   });
 });
+
+test("offers a reload when a returning tab finds a newer menu", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const notice = page.locator("#menu-update");
+  const button = page.getByRole("button", { name: "Refresh menu" });
+  await expect(notice).toBeHidden();
+  await page.route("**/", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<ul data-menu-version="' + "a".repeat(64) + '"></ul>',
+    }),
+  );
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  await expect(button).toBeVisible();
+  await page.unroute("**/");
+  await Promise.all([page.waitForEvent("load"), button.click()]);
+  await expect(notice).toBeHidden();
+});

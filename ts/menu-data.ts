@@ -6,6 +6,7 @@ export const menuItems: MenuItem[] = [
     name: "Sourdough Loaf",
     photo: {
       src: "assets/sourdough-loaf-cutout.webp",
+      smallSrc: "assets/sourdough-loaf-cutout-small.webp",
       alt: "Round sourdough loaf with a golden, scored crust",
     },
     description: "Crusty, soft and chewy.",
@@ -19,6 +20,7 @@ export const menuItems: MenuItem[] = [
     name: "Whole Wheat Loaf",
     photo: {
       src: "assets/whole-wheat-loaf-cutout.webp",
+      smallSrc: "assets/whole-wheat-loaf-cutout-small.webp",
       alt: "Rustic whole wheat loaf with a flour-dusted crust",
     },
     description: "Hearty with a nutty flavour.",
@@ -32,6 +34,7 @@ export const menuItems: MenuItem[] = [
     name: "Chin Chin",
     photo: {
       src: "assets/chin-chin-cutout.webp",
+      smallSrc: "assets/chin-chin-cutout-small.webp",
       alt: "Pile of golden chin chin pieces",
     },
     description: "Crunchy, lightly sweet bites.",
@@ -45,6 +48,7 @@ export const menuItems: MenuItem[] = [
     name: "Butter Croissants",
     photo: {
       src: "assets/butter-croissants-cutout.webp",
+      smallSrc: "assets/butter-croissants-cutout-small.webp",
       alt: "Golden butter croissant",
     },
     description: "Buttery, flaky croissants.",
@@ -58,6 +62,7 @@ export const menuItems: MenuItem[] = [
     name: "Banana Bread",
     photo: {
       src: "assets/banana-bread-cutout.webp",
+      smallSrc: "assets/banana-bread-cutout-small.webp",
       alt: "Two slices of banana bread",
     },
     description: "Moist banana bread with a light sweetness.",
@@ -71,6 +76,7 @@ export const menuItems: MenuItem[] = [
     name: "Meat Pies",
     photo: {
       src: "assets/meat-pies-cutout.webp",
+      smallSrc: "assets/meat-pies-cutout-small.webp",
       alt: "Golden meat pie with a crimped edge",
     },
     description:

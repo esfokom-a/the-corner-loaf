@@ -1,5 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 import {
+  readBakeryHours,
   getAccraClock,
   getOpeningStatus,
   type Hours,
@@ -38,4 +39,25 @@ describe("bakery schedule", () => {
     expect(status.open).toBe(false);
     expect(status.beforeTime).toBe("Opens Monday at ");
   });
+});
+
+test.each([
+  ["bad", "17:00", "5"],
+  ["24:00", "17:00", "5"],
+  ["07:60", "17:00", "5"],
+  ["07:00", "07:00", "5"],
+  ["08:00", "07:00", "5"],
+  ["07:00", "17:00", "7"],
+  ["07:00", "17:00", "1 1"],
+])("rejects invalid hours %s to %s for %s", (start, end, days) => {
+  const list = document.createElement("div");
+  list.innerHTML =
+    '<div data-open-days="' +
+    days +
+    '"><time datetime="' +
+    start +
+    '"></time><time datetime="' +
+    end +
+    '"></time></div>';
+  expect(() => readBakeryHours(list)).toThrow();
 });

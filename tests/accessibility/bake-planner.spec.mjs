@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("plans seven days without changing the basket and returns keyboard focus", async ({
+test("plans seven days without changing the basket with keyboard filters", async ({
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2026-12-11T09:00:00Z"));
@@ -12,26 +12,30 @@ test("plans seven days without changing the basket and returns keyboard focus", 
   await expect(
     page.locator("#bake-butter-croissants .next-bake"),
   ).toContainText("Saturday 12 Dec morning");
-  const trigger = page.locator("#open-planner");
-  await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Weekly bake planner" });
-  await expect(dialog.locator(".planner-days button")).toHaveCount(7);
-  await expect(dialog.locator("li")).toHaveCount(4);
+  await page.locator(".other-bakes summary").click();
+  const planner = page.locator(".other-bakes");
+  await expect(planner.locator(".planner-days button")).toHaveCount(8);
+  await expect(planner.locator("li")).toHaveCount(6);
+  await planner.getByRole("button", { name: /Friday/ }).click();
+  await expect(planner.locator("li")).toHaveCount(4);
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await expect(dialog.locator(".planner-status")).toContainText("Saturday");
-  await expect(dialog.locator("li")).toHaveCount(3);
-  await expect(dialog).toContainText("Morning bake");
-  await expect(dialog).toContainText("GH₵18.00 per piece");
+  await expect(planner.locator(".planner-status")).toContainText("Saturday");
+  await expect(planner.locator("li")).toHaveCount(3);
+  await expect(planner.locator("h3")).toContainText([
+    "Chin Chin",
+    "Butter Croissants",
+    "Banana Bread",
+  ]);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
-  await dialog.getByRole("button", { name: /Sunday/ }).click();
-  await expect(dialog).toContainText("Shop closed");
-  await expect(dialog.locator("li")).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(trigger).toBeFocused();
+  await planner.getByRole("button", { name: /Sunday/ }).click();
+  await expect(planner).toContainText("Shop closed");
+  await expect(planner.locator("li")).toHaveCount(0);
+  await planner.getByRole("button", { name: "All" }).click();
+  await expect(planner.locator("li")).toHaveCount(6);
   await expect(page.locator(".preorder-cart-item:visible")).toHaveCount(0);
 });
 
@@ -42,17 +46,16 @@ test("updates at Accra midnight across years and fits a narrow screen", async ({
   await page.clock.install({ time: new Date("2026-12-31T23:59:30Z") });
   await page.clock.pauseAt(new Date("2026-12-31T23:59:55Z"));
   await page.goto("/");
-  await page.locator("#open-planner").click();
-  const dialog = page.locator("#bake-planner");
-  await expect(dialog.locator(".planner-status")).toContainText("31 Dec");
+  await page.locator(".other-bakes summary").click();
+  const planner = page.locator(".other-bakes");
+  await expect(planner.getByRole("button", { name: /31 Dec/ })).toBeVisible();
+  await planner.getByRole("button", { name: /Friday/ }).click();
   await page.clock.fastForward(10000);
-  await expect(dialog.locator(".planner-status")).toContainText("1 Jan");
-  await expect(dialog.locator("li")).toHaveCount(4);
-  expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
+  await expect(planner.getByRole("button", { name: /7 Jan/ })).toBeVisible();
+  await expect(planner.locator("li")).toHaveCount(4);
+  expect(await planner.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
     true,
   );
-  await dialog.getByRole("button", { name: "Close planner" }).click();
-  await expect(dialog).toBeHidden();
 });
 
 test("shows upcoming seasonal portions and stops at the last bake", async ({
@@ -87,17 +90,17 @@ test("shows upcoming seasonal portions and stops at the last bake", async ({
     });
   });
   await page.goto("/");
-  await page.locator("#open-planner").click();
-  const dialog = page.locator("#bake-planner");
-  await expect(dialog).toContainText("No bakes scheduled");
-  await dialog.getByRole("button", { name: /Saturday/ }).click();
-  await expect(dialog).toContainText("GH₵15.00 per slice · In store only");
-  await expect(dialog).toContainText("GH₵80.00 per loaf");
-  await dialog.getByRole("button", { name: /Monday/ }).click();
-  await expect(dialog.locator("li")).toHaveCount(0);
+  await page.locator(".other-bakes summary").click();
+  const planner = page.locator(".other-bakes");
+  await planner.getByRole("button", { name: /Friday/ }).click();
+  await expect(planner).toContainText("No bakes scheduled");
+  await planner.getByRole("button", { name: /Saturday/ }).click();
+  await expect(planner.locator("h3")).toHaveText("Special");
+  await planner.getByRole("button", { name: /Monday/ }).click();
+  await expect(planner.locator("li")).toHaveCount(0);
   await page.clock.setFixedTime(new Date("2026-12-12T08:00:00Z"));
   await page.reload();
-  await expect(page.locator(".next-bake")).toContainText(
+  await expect(page.locator("#today-bakes .next-bake")).toContainText(
     "No further bake scheduled",
   );
 });

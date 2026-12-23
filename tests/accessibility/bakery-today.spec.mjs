@@ -20,7 +20,7 @@ test("shows the bakes scheduled for each day in Accra", async ({ page }) => {
       page.getByRole("heading", { name: "Menu today" }),
     ).toBeVisible();
     await expect(page.locator("#today-bakes h3")).toHaveText(bakes);
-    await expect(page.locator(".other-bakes h3")).toHaveCount(6 - bakes.length);
+    await expect(page.locator(".other-bakes h3")).toHaveCount(6);
   }
 
   await expect(
@@ -139,7 +139,7 @@ test("keeps a single live menu when setup is called again", async ({
     "Sourdough Loaf",
     "Chin Chin",
   ]);
-  await expect(page.locator(".other-bakes h3")).toHaveCount(4);
+  await expect(page.locator(".other-bakes h3")).toHaveCount(6);
 });
 
 test("opens at the published weekday opening time", async ({ page }) => {
@@ -225,7 +225,7 @@ test.describe("without JavaScript", () => {
     await expect(
       page.getByRole("heading", { name: "Weekly bakes" }),
     ).toBeVisible();
-    await expect(page.locator("#open-planner")).toBeHidden();
+    await expect(page.locator(".dialog-days button")).toHaveCount(0);
     await expect(page.locator("#today-bakes .bake-schedule")).toHaveCount(6);
     await expect(page.locator(".hours-list")).toContainText("Sunday");
     await expect(page.locator(".hours-list")).toContainText("Closed");

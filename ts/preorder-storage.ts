@@ -29,7 +29,7 @@ function readJson(
 
 function writeJson(
   key: string,
-  value: Order | false,
+  value: unknown,
   storage: StorageName = "sessionStorage",
 ) {
   try {
@@ -120,11 +120,18 @@ function normalizeOrder(
 }
 
 export function loadPreorderDraft(catalog: Catalog) {
-  return normalizeOrder(readJson(draftKey), catalog);
+  const raw = readJson(draftKey);
+  const order = normalizeOrder(raw, catalog);
+  return order && isRecord(raw)
+    ? {
+        ...order,
+        editing: typeof raw.editing === "string" ? raw.editing : null,
+      }
+    : null;
 }
 
-export function savePreorderDraft(order: Order) {
-  writeJson(draftKey, order);
+export function savePreorderDraft(order: Order, editing: string | null) {
+  writeJson(draftKey, { ...order, editing });
 }
 
 export function clearPreorderDraft() {
@@ -135,12 +142,11 @@ export function clearPreorderDraft() {
   }
 }
 
-export function loadSavedPreorder(catalog: Catalog) {
+export type SavedOrder = Order & { id: string };
+export function loadSavedPreorders(catalog: Catalog): SavedOrder[] {
   const persisted = readJson(orderKey, "localStorage");
   const stored = persisted ?? readJson(orderKey);
-  // A cleared order also suppresses the legacy order from this tab.
-  if (stored === false) return null;
-  const current = normalizeOrder(stored, catalog, true);
+  if (stored === false) return [];
   const isSavedOrder = (order: Order | null): order is Order =>
     Boolean(
       order?.items.length &&
@@ -150,28 +156,31 @@ export function loadSavedPreorder(catalog: Catalog) {
       (!order.pickupTime ||
         /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(order.pickupTime)),
     );
-  if (isSavedOrder(current)) {
-    if (persisted === null) savePreorder(current);
-    return current;
-  }
 
   const legacy = readJson(legacyListKey);
-  if (!Array.isArray(legacy)) return null;
-  const migrated =
-    legacy
-      .map((record: unknown) =>
-        isRecord(record) ? normalizeOrder(record.order, catalog, true) : null,
-      )
-      .reverse()
-      .find(isSavedOrder) ?? null;
-  if (migrated) savePreorder(migrated);
-  return migrated;
+  const records: unknown[] = Array.isArray(stored) ? stored : [stored];
+  function usable(values: unknown[]) {
+    return values.flatMap((value, index) => {
+      const order = normalizeOrder(value, catalog, true);
+      if (!isSavedOrder(order)) return [];
+      const id =
+        isRecord(value) && typeof value.id === "string" && value.id
+          ? value.id
+          : "legacy-" + index;
+      return [{ ...order, id }];
+    });
+  }
+  let orders = usable(records);
+  if (!Array.isArray(stored) && !orders.length && Array.isArray(legacy)) {
+    orders = usable(
+      legacy
+        .map((record: unknown) => (isRecord(record) ? record.order : null))
+        .reverse(),
+    );
+  }
+  if (orders.length && persisted === null) savePreorders(orders);
+  return orders;
 }
-
-export function savePreorder(order: Order) {
-  return writeJson(orderKey, order, "localStorage");
-}
-
-export function removePreorder() {
-  return writeJson(orderKey, false, "localStorage");
+export function savePreorders(orders: SavedOrder[]) {
+  return writeJson(orderKey, orders, "localStorage");
 }

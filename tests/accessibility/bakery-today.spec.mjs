@@ -225,7 +225,7 @@ test.describe("without JavaScript", () => {
     await expect(
       page.getByRole("heading", { name: "Weekly bakes" }),
     ).toBeVisible();
-    await expect(page.locator(".dialog-days button")).toHaveCount(0);
+    await expect(page.locator(".planner-days button")).toHaveCount(0);
     await expect(page.locator("#today-bakes .bake-schedule")).toHaveCount(6);
     await expect(page.locator(".hours-list")).toContainText("Sunday");
     await expect(page.locator(".hours-list")).toContainText("Closed");

@@ -53,9 +53,15 @@ test("updates at Accra midnight across years and fits a narrow screen", async ({
   await page.clock.fastForward(10000);
   await expect(planner.getByRole("button", { name: /7 Jan/ })).toBeVisible();
   await expect(planner.locator("li")).toHaveCount(4);
-  expect(await planner.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
-    true,
-  );
+  const buttonsFit = await planner
+    .locator(".planner-days button")
+    .evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= window.innerWidth;
+      }),
+    );
+  expect(buttonsFit).toBe(true);
 });
 
 test("shows upcoming seasonal portions and stops at the last bake", async ({
@@ -103,4 +109,45 @@ test("shows upcoming seasonal portions and stops at the last bake", async ({
   await expect(page.locator("#today-bakes .next-bake")).toContainText(
     "No further bake scheduled",
   );
+});
+
+test("uses the inline Bakes filters to start a preorder", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-11T09:00:00Z"));
+  await page.goto("/");
+
+  const bakes = page.locator("#bakes");
+  const otherBakes = bakes.locator(".other-bakes");
+  await expect(
+    bakes.getByRole("heading", { name: "Menu today" }),
+  ).toBeVisible();
+  await otherBakes.locator("summary").click();
+  const filters = otherBakes.getByRole("group", {
+    name: "Filter bakes by day",
+  });
+  const saturday = filters.getByRole("button", { name: /Saturday/ });
+  await saturday.focus();
+  await page.keyboard.press("Space");
+  await expect(saturday).toHaveAttribute("aria-pressed", "true");
+  await expect(otherBakes.locator(".planner-status")).toContainText("3 bakes");
+  await expect(otherBakes.getByRole("heading", { level: 3 })).toHaveText([
+    "Chin Chin",
+    "Butter Croissants",
+    "Banana Bread",
+  ]);
+  await expect(page.locator(".preorder-cart-item:visible")).toHaveCount(0);
+
+  await otherBakes
+    .getByRole("link", { name: "Preorder Butter Croissants" })
+    .click();
+  await expect(
+    page.getByRole("spinbutton", { name: "Quantity for Butter Croissants" }),
+  ).toHaveValue("1");
+  await filters.getByRole("button", { name: /Sunday/ }).click();
+  await expect(saturday).toHaveAttribute("aria-pressed", "false");
+  await expect(otherBakes.locator(".planner-status")).toContainText(
+    "Shop closed",
+  );
+  await expect(
+    page.getByRole("spinbutton", { name: "Quantity for Butter Croissants" }),
+  ).toHaveValue("1");
 });

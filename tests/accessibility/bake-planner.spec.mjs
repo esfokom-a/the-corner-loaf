@@ -62,6 +62,13 @@ test("updates at Accra midnight across years and fits a narrow screen", async ({
       }),
     );
   expect(buttonsFit).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    )
+    .toBe(true);
 });
 
 test("shows upcoming seasonal portions and stops at the last bake", async ({

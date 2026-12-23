@@ -62,7 +62,9 @@ test("prices portions independently and drops a counter-only slice on reload", a
   await expect(page.locator("[data-save-feedback]")).toContainText(
     "no longer available",
   );
-  await expect(page.locator(".card-preorder")).toHaveText(["Preorder loaf"]);
+  await expect(page.locator("#today-bakes .card-preorder")).toHaveText([
+    "Preorder loaf",
+  ]);
   await expect(page.locator(".bake-card")).toHaveCount(1);
 });
 
